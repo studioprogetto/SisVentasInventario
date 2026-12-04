@@ -34,7 +34,7 @@ final class BackOfficeQueries
         $warehouseId = isset($filters['id_almacen']) ? (int) $filters['id_almacen'] : null;
         $sortColumn = in_array($sort, ['stock_asc', 'stock_desc'], true) ? ($warehouseId ? 'stock_scope_sum' : 'stock_total') : ($sorts[$sort] ?? 'nombre');
 
-        $products = Producto::query()->with(['categoria', 'almacen'])->withSum('existencias as stock_total', 'stock');
+        $products = Producto::query()->with(['categoria', 'almacen','existencias.almacen'])->withSum('existencias as stock_total', 'stock');
         if ($warehouseId) {
             $products->withSum(['existencias as stock_scope_sum' => fn ($query) => $query->where('id_almacen', $warehouseId)], 'stock');
         }
@@ -42,6 +42,7 @@ final class BackOfficeQueries
         return $products->where('activo', ($filters['estado'] ?? '') !== 'inactivos')
             ->when($filters['q'] ?? '', fn ($query, $term) => $query->where(SearchTerms::matching($term, ['nombre','descripcion','codigo_barra'])))
             ->when($filters['id_categoria'] ?? null, fn ($query, $id) => $query->where('id_categoria', $id))
+            ->when($warehouseId, fn($q) => $q->whereHas('existencias',fn($e)=>$e->where('id_almacen',$warehouseId)))
             ->when($filters['bajo'] ?? false, fn ($query) => $query->lowStock($warehouseId))
             ->orderBy($sortColumn, $direction)->paginate(config('business.pagination'))->withQueryString();
     }
@@ -63,7 +64,7 @@ final class BackOfficeQueries
         }
         $products = DB::table('productos')->where('activo', 1)->where(SearchTerms::matching($term, ['nombre','codigo_barra']))
             ->when($category, fn ($query) => $query->where('id_categoria', $category))
-            ->limit(20)->get(['id_producto as id', 'nombre', 'precio_venta', 'stock', 'id_almacen'])->map(fn ($row) => (array) $row + ['tipo' => 'producto'])->all();
+            ->limit(20)->get(['id_producto as id', 'nombre', 'precio_venta', DB::raw('(SELECT COALESCE(SUM(e.stock),0) FROM existencias e WHERE e.id_producto=productos.id_producto) as stock'), 'id_almacen'])->map(fn ($row) => (array) $row + ['tipo' => 'producto'])->all();
         $services = DB::table('servicios')->where('activo', 1)->where(SearchTerms::matching($term, ['nombre']))->limit(10)->get(['id_servicio as id', 'nombre', 'precio_venta'])->map(fn ($row) => (array) $row + ['tipo' => 'servicio'])->all();
 
         return $category ? $products : array_merge($products, $services);

@@ -19,6 +19,13 @@ final class ProductController extends Controller
         return view('products.index', ['products' => $queries->products($filters), 'stats' => $queries->productStats(isset($filters['id_almacen']) ? (int) $filters['id_almacen'] : null)] + $queries->lookups());
     }
 
+    public function duplicate(Request $request, \App\Services\Products\ProductIdentity $identity): mixed
+    {
+        $data = $request->validate(['nombre'=>'nullable|string|max:255','codigo_barra'=>'nullable|string|max:100','except'=>'nullable|integer']);
+        $row = $identity->duplicate($data,isset($data['except']) ? (int)$data['except'] : null);
+        return response()->json($row ? ['id'=>$row->id_producto,'nombre'=>$row->nombre] : null);
+    }
+
     public function save(SaveProductRequest $request, ProductWriter $products, ?int $id = null): mixed
     {
         $id = $products->save((int) $request->user()->getKey(), $request->validated(), $id, $request->file('imagen'));

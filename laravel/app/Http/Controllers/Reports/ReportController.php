@@ -36,6 +36,7 @@ final class ReportController extends Controller
         if (in_array($data['formato'] ?? '', ['pdf', 'xlsx'], true)) {
             $distribution = ReportPresentation::distribution($query, $type);
             $caption = $type === 'top-productos' ? 'Unidades netas por producto' : 'Distribución de registros · principales grupos';
+            if(in_array($type,['gastos','resultados','recepciones'])) $caption='Importes documentados en PEN';
             $period = in_array($type, ['inventario','stock-bajo','clientes','proveedores','saldos'], true)
                 ? 'Estado actual al '.today()->format('d/m/Y') : $since.' — '.$until;
         }

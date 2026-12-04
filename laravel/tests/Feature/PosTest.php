@@ -73,15 +73,16 @@ final class PosTest extends CommercialTestCase
         $this->assertDatabaseHas('clientes', ['id_cliente' => $this->client, 'sellos' => 1]);
     }
 
-    public function test_external_stock_drift_is_rejected_without_overwriting_stock_or_earning_stamps(): void
+    public function test_sale_uses_warehouse_ledger_and_refreshes_legacy_cached_stock(): void
     {
         app(CashSession::class)->open($this->operator->getKey(), '0');
         DB::table('productos')->where('id_producto', $this->product)->update(['stock' => 7]);
-        $this->actingAs($this->operator)->postJson(route('sales.quote'), $this->cart())->assertUnprocessable()->assertJsonValidationErrors('inventario');
-        $this->postJson(route('sales.store'), $this->cart())->assertUnprocessable()->assertJsonValidationErrors('inventario');
-        $this->assertDatabaseHas('productos', ['id_producto' => $this->product, 'stock' => 7]);
-        $this->assertDatabaseHas('existencias', ['id_producto' => $this->product, 'stock' => 10]);
-        $this->assertDatabaseHas('clientes', ['id_cliente' => $this->client, 'sellos' => 0]);
-        $this->assertDatabaseCount('ventas', 0);
+        $this->actingAs($this->operator)->postJson(route('sales.quote'), $this->cart())->assertOk();
+        $this->postJson(route('sales.store'), $this->cart())->assertOk();
+        $this->assertDatabaseHas('productos', ['id_producto' => $this->product, 'stock' => 8]);
+        $this->assertDatabaseHas('existencias', ['id_producto' => $this->product, 'stock' => 8]);
+        $this->assertDatabaseHas('clientes', ['id_cliente' => $this->client, 'sellos' => 1]);
+        $this->assertDatabaseCount('ventas', 1);
+        $this->assertDatabaseHas('movimientos_inventario',['stock_anterior'=>10,'stock_nuevo'=>8]);
     }
 }

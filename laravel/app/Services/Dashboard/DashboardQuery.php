@@ -106,8 +106,8 @@ final class DashboardQuery
                 'trend_suffix' => 'vs. período previo',
             ],
             [
-                'label' => 'Clientes atendidos',
-                'value' => number_format((int) $clientsServed, 0, ',', '.'),
+                'label' => 'Productos bajos de stock',
+                'value' => number_format(\App\Models\Producto::where('activo',1)->lowStock()->count(), 0, ',', '.'),
                 'trend' => $this->trendDelta((float) $clientsServed, (float) (clone $previousSales)->whereNotNull('id_cliente')->distinct()->count('id_cliente')),
                 'tone' => 'blue',
                 'icon' => 'users',

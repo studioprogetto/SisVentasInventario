@@ -33,9 +33,10 @@ final class OperationController extends Controller
         return $this->result($request, $purchases->order((int) $request->user()->getKey(), $request->validated()), 'purchases.index');
     }
 
-    public function receive(OperationRequest $request, PurchaseReceipt $purchases, int $id): mixed
+    public function receive(\App\Http\Requests\Purchases\ReceivePurchaseRequest $request, PurchaseReceipt $purchases, int $id): mixed
     {
-        return $this->result($request, $purchases->receive((int) $request->user()->getKey(), $id), 'purchases.index');
+        $result = $purchases->receive((int)$request->user()->getKey(),$id,$request->validated());
+        return $request->expectsJson() ? response()->json($result) : to_route('purchases.show',$id)->with('status','Recepción confirmada y existencias actualizadas.');
     }
 
     public function transfer(OperationRequest $request, TransferWorkflow $transfers): mixed

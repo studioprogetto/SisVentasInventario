@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\DB;
 final class ReportQuery
 {
     public const TYPES = [
+        'gastos' => ['Gastos externos', 'gastos_ver'],
+        'resultados' => ['Estado de resultados documentado', 'reportes_ver_rentabilidad'],
+        'recepciones' => ['Recepciones y costo real', 'compras_ver_lista'],
         'ventas' => ['Ventas', 'reportes_ver_ventas'], 'compras' => ['Compras', 'compras_ver_lista'],
         'inventario' => ['Inventario', 'productos_ver_lista'], 'movimientos' => ['Movimientos de inventario', 'reportes_ver_inventario'],
         'top-productos' => ['Productos más vendidos', 'reportes_ver_top_productos'], 'stock-bajo' => ['Stock bajo', 'reportes_ver_stock_bajo'],
@@ -56,6 +59,9 @@ final class ReportQuery
         $sales = DB::table('ventas as v')->whereBetween('v.fecha_venta', [$start, $end]);
 
         return match ($type) {
+            'gastos' => DB::table('gastos_externos as g')->join('categorias_gasto as c','c.id','=','g.categoria')->join('usuarios as u','u.id_usuario','=','g.responsable')->whereBetween('g.fecha',[$since,$until])->where('g.estado','activo')->select('g.id','g.fecha','g.nombre','c.nombre as categoria','g.importe as importe_PEN','g.metodo_pago','u.nombre_completo as responsable','g.comprobante')->orderByDesc('g.fecha'),
+            'resultados' => $this->financialRows($since,$until),
+            'recepciones' => DB::table('lotes_compra as l')->join('recepciones_compra as r','r.id','=','l.recepcion')->join('productos as p','p.id_producto','=','l.producto')->whereBetween('r.fecha',[$start,$end])->select('r.compra','r.id as recepcion','r.fecha','p.nombre as producto','l.cantidad','l.defectuoso','l.costo_unitario_base as costo_unitario_PEN','l.costo_total_base as costo_total_PEN')->orderByDesc('r.id'),
             'ventas' => $sales->leftJoin('clientes as c', 'v.id_cliente', '=', 'c.id_cliente')->leftJoin('usuarios as u', 'u.id_usuario', '=', 'v.id_usuario')
                 ->select('v.id_venta as operacion', 'v.fecha_venta as fecha', 'c.nombre_cliente as cliente', 'u.nombre_completo as usuario', 'v.moneda_codigo as moneda', 'v.total_venta as importe', 'v.metodo_pago as pago', 'v.estado')->orderByDesc('v.id_venta'),
             'compras' => DB::table('compras as c')->leftJoin('proveedores as p', 'p.id_proveedor', '=', 'c.id_proveedor')->whereBetween('c.fecha_compra', [$start, $end])->select('c.id_compra as operacion', 'c.fecha_compra as fecha', 'p.nombre_proveedor as proveedor', 'c.moneda_codigo as moneda', 'c.total_compra as importe', 'c.estado')->orderByDesc('c.id_compra'),
@@ -79,12 +85,40 @@ final class ReportQuery
         $end = $until.' 23:59:59';
 
         return match ($type) {
+            'resultados', 'rentabilidad', 'gastos' => $this->financialSummary($since,$until),
             'ventas' => (array) DB::table('ventas')->whereBetween('fecha_venta', [$start, $end])->whereIn('estado', ['completada', 'parcialmente_devuelta'])->selectRaw('COALESCE(SUM(total_venta), 0) as ingresos, COUNT(*) as ventas')->first(),
             'compras' => (array) DB::table('compras')->whereBetween('fecha_compra', [$start, $end])->selectRaw('COALESCE(SUM(total_compra), 0) as total_compras, COUNT(*) as ordenes')->first(),
-            'inventario', 'stock-bajo' => (array) DB::table('productos as p')->leftJoinSub($this->inventoryTotals(), 'i', 'i.id_producto', '=', 'p.id_producto')->where('p.activo', 1)->selectRaw('COUNT(*) as productos, COALESCE(SUM(i.stock), 0) as unidades, COALESCE(SUM(i.stock * p.precio_compra), 0) as valor_costo, COALESCE(SUM(i.stock * p.precio_venta), 0) as valor_venta, COALESCE(SUM(CASE WHEN COALESCE(i.stock, 0) <= p.stock_minimo THEN 1 ELSE 0 END), 0) as reposicion')->first(),
+            'inventario', 'stock-bajo' => (array) DB::table('productos as p')->leftJoinSub($this->inventoryTotals(), 'i', 'i.id_producto', '=', 'p.id_producto')->where('p.activo', 1)->selectRaw('COUNT(*) as productos, COALESCE(SUM(i.stock), 0) as unidades, COALESCE(SUM(i.stock * COALESCE(p.costo_promedio,p.precio_compra)), 0) as valor_costo, COALESCE(SUM(i.stock * p.precio_venta), 0) as valor_venta, COALESCE(SUM(CASE WHEN COALESCE(i.stock, 0) <= p.stock_minimo THEN 1 ELSE 0 END), 0) as reposicion')->first(),
             'caja', 'movimientos-caja' => (array) DB::table('turnos_caja')->whereBetween('fecha_apertura', [$start, $end])->selectRaw('COUNT(*) as turnos, COALESCE(SUM(monto_final_real), 0) as declarado, COALESCE(SUM(diferencia), 0) as diferencia')->first(),
             default => [],
         };
+    }
+
+    /** Period movements: returns reverse their original revenue and cost on their own date. */
+    public function financialSummary(string $since, string $until): array
+    {
+        $dates=[$since.' 00:00:00',$until.' 23:59:59'];
+        $lines=DB::table('detalle_ventas as d')->join('ventas as v','v.id_venta','=','d.id_venta')->whereBetween('v.fecha_venta',$dates);
+        // Returned sales may be marked anulada; only include those with documented completed returns.
+        $lines->where(function($q){$q->whereIn('v.estado',['completada','parcialmente_devuelta'])->orWhereExists(function($r){$r->selectRaw('1')->from('cambios_ventas as cv')->whereColumn('cv.id_venta_original','v.id_venta')->where('cv.estado','completado');});});
+        $sales=$lines->selectRaw('COALESCE(SUM(d.importe_neto*v.tipo_cambio_aplicado),0) as ingresos, COALESCE(SUM(d.cantidad*d.costo_unitario_base),0) as costo, COALESCE(SUM(CASE WHEN d.costo_unitario_base IS NULL THEN 1 ELSE 0 END),0) as sin_costo, COALESCE(SUM(CASE WHEN d.importe_neto IS NULL OR v.tipo_cambio_aplicado IS NULL THEN 1 ELSE 0 END),0) as sin_ingreso')->first();
+        $returns=DB::table('detalles_cambio as dc')->join('cambios_ventas as cv','cv.id_cambio','=','dc.id_cambio')->join('detalle_ventas as d','d.id_detalle_venta','=','dc.id_detalle_venta')->join('ventas as v','v.id_venta','=','d.id_venta')->where('dc.tipo','devolucion')->where('cv.estado','completado')->whereBetween('cv.fecha_cambio',$dates)
+            ->selectRaw('COALESCE(SUM(dc.cantidad*d.importe_neto*v.tipo_cambio_aplicado/NULLIF(d.cantidad,0)),0) as ingresos, COALESCE(SUM(CASE WHEN dc.reintegrado=1 THEN dc.cantidad*d.costo_unitario_base ELSE 0 END),0) as costo')->first();
+        $income=round((float)$sales->ingresos-(float)$returns->ingresos,2);
+        $cost=round((float)$sales->costo-(float)$returns->costo,2);
+        $expenses=(float)DB::table('gastos_externos')->where('estado','activo')->whereBetween('fecha',[$since,$until])->sum('importe');
+        return ['ingresos_base'=>$income,'costo_ventas'=>$cost,'utilidad_bruta'=>round($income-$cost,2),'gastos_externos'=>$expenses,'utilidad_neta'=>round($income-$cost-$expenses,2),'lineas_sin_costo'=>(int)$sales->sin_costo,'lineas_sin_ingreso'=>(int)$sales->sin_ingreso];
+    }
+
+    private function financialRows(string $since, string $until): Builder
+    {
+        $summary=$this->financialSummary($since,$until);
+        $query=null;
+        foreach($summary as $name=>$amount){
+            $row=DB::query()->selectRaw('? as concepto, ? as valor', [str_replace('_',' ',$name),$amount]);
+            if($query===null) $query=$row; else $query->unionAll($row);
+        }
+        return DB::query()->fromSub($query,'resultado');
     }
 
     private function inventory(string $type): Builder
@@ -94,7 +128,7 @@ final class ReportQuery
         return DB::table('productos as p')->leftJoinSub($totals, 'i', 'i.id_producto', '=', 'p.id_producto')->where('p.activo', 1)
             ->when($type === 'stock-bajo', fn ($query) => $query->whereRaw('COALESCE(i.stock, 0) <= p.stock_minimo'))
             ->select('p.id_producto as producto', 'p.nombre', 'p.stock_minimo as minimo', 'p.precio_compra as costo_actual', 'p.precio_venta as precio_venta')
-            ->selectRaw('COALESCE(i.stock, 0) as stock')->selectRaw('ROUND(COALESCE(i.stock, 0) * p.precio_compra, 2) as valor_actual')->selectRaw('ROUND(COALESCE(i.stock, 0) * (p.precio_venta - p.precio_compra), 2) as ganancia_potencial')->orderBy('p.nombre');
+            ->selectRaw('COALESCE(i.stock, 0) as stock')->selectRaw('ROUND(COALESCE(i.stock, 0) * COALESCE(p.costo_promedio,p.precio_compra), 2) as valor_actual')->selectRaw('ROUND(COALESCE(i.stock, 0) * (p.precio_venta - COALESCE(p.costo_promedio,p.precio_compra)), 2) as ganancia_potencial')->orderBy('p.nombre');
     }
 
     private function inventoryTotals(): Builder

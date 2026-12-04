@@ -61,8 +61,9 @@ final class ReturnCredit
                 $value = intdiv($net * ($returned + $quantity), $line->cantidad) - intdiv($net * $returned, $line->cantidad);
                 $amount += $value;
                 DB::table('detalles_cambio')->insert(['id_cambio' => $change, 'id_producto' => $line->id_producto, 'id_servicio' => $line->id_servicio,
-                    'id_detalle_venta' => $id, 'cantidad' => $quantity, 'precio' => $line->precio_unitario, 'tipo' => 'devolucion']);
+                    'id_detalle_venta' => $id, 'cantidad' => $quantity, 'precio' => $line->precio_unitario, 'tipo' => 'devolucion','reintegrado'=>$line->id_producto && ($data['condicion'] ?? 'conforme') !== 'defectuoso']);
                 if ($line->id_producto && ($data['condicion'] ?? 'conforme') !== 'defectuoso') {
+                    if ($line->costo_unitario_base !== null) app(\App\Services\Inventory\InventoryCost::class)->receive($line->id_producto,$quantity,bcmul((string)$line->costo_unitario_base,(string)$quantity,6));
                     $this->stock->move($line->id_producto, $line->id_almacen, $quantity, 'devolucion', $user, $change);
                 }
             }

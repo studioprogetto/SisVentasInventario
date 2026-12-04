@@ -11,7 +11,7 @@ use LogicException;
 final class StockLedger
 {
     /** Caller owns the surrounding transaction; all product locks use ascending ids. */
-    public function move(int $product, int $warehouse, int $delta, string $cause, int $user, ?int $reference = null): void
+    public function move(int $product, int $warehouse, int $delta, string $cause, int $user, ?int $reference = null, ?string $reason = null): void
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('Stock movements require a transaction.');
@@ -30,9 +30,12 @@ final class StockLedger
         DB::table('movimientos_inventario')->insert([
             'id_producto' => $product, 'id_almacen' => $warehouse, 'tipo_movimiento' => $cause,
             'cantidad' => abs($delta), 'stock_anterior' => $before, 'stock_nuevo' => $before + $delta,
-            'id_usuario' => $user, 'referencia_id' => $reference,
+            'id_usuario' => $user, 'referencia_id' => $reference, 'motivo'=>$reason,
         ]);
-        DB::table('productos')->where('id_producto', $product)->update(['stock' => DB::table('existencias')->where('id_producto', $product)->sum('stock')]);
+        $total = (int) DB::table('existencias')->where('id_producto', $product)->sum('stock');
+        $values = ['stock'=>$total];
+        if ($record->producto_original_id) $values['activo'] = $total > 0;
+        DB::table('productos')->where('id_producto', $product)->update($values);
     }
 
     public function lockProducts(array $ids): void

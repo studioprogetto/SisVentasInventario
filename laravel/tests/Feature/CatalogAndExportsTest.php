@@ -56,6 +56,8 @@ final class CatalogAndExportsTest extends CommercialTestCase
     {
         Storage::fake('local');
         $actor = $this->userWithPermissions(['categorias_crear_editar', 'categorias_ver_lista', 'categorias_cambiar_estado', 'productos_crear', 'productos_editar', 'productos_cambiar_estado']);
+        DB::table('roles')->where('id_rol',$actor->id_rol)->update(['nombre_rol'=>'administrador']);
+        $actor->unsetRelation('rol');
         $this->actingAs($actor)->post('/categoria/guardar', ['nombre' => 'Nueva categoría', 'publicado' => 1])->assertRedirect();
         $category = DB::table('categorias')->where('nombre', 'Nueva categoría')->value('id_categoria');
         $fields = ['nombre' => 'Nuevo producto', 'id_categoria' => $category, 'id_almacen' => $this->warehouse, 'precio_compra' => '2.00', 'precio_venta' => '5.00', 'stock_minimo' => 1, 'stock_inicial' => 2, 'publicado' => 1];

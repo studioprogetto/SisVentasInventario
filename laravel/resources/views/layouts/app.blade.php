@@ -161,6 +161,8 @@
 <link rel="stylesheet" href="{{ asset('css/lectura.css') }}?v={{ filemtime(public_path('css/lectura.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/search.css') }}?v={{ filemtime(public_path('css/search.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/scrollbars.css') }}?v={{ filemtime(public_path('css/scrollbars.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
+<script defer src="{{ asset('js/business.js') }}?v={{ filemtime(public_path('js/business.js')) }}"></script>
 </head>
 <body class="admin-app sidebar-collapsed">
 <a class="skip-link" href="#content">Saltar al contenido</a>

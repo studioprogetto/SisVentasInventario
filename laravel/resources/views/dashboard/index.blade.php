@@ -23,7 +23,7 @@
                 @elseif($loop->index === 1)
                 <small>{{ $summary['sales_count'] }} ventas completadas</small>
                 @elseif($loop->index === 2)
-                <small>Clientes registrados únicos del periodo</small>
+                <a href="{{ route('products.index',['bajo'=>1]) }}">Ver productos por reponer · stock actual</a>
                 @else
                 <small>Solo costo histórico documentado · {{ $summary['profit_missing'] }} líneas sin documentación. No es utilidad neta.</small>
                 @endif
@@ -31,7 +31,7 @@
                 <small class="{{ $card['trend'] < 0 ? 'negative' : 'positive' }}">{{ $card['trend'] > 0 ? '+' : '' }}{{ $card['trend'] }}% vs. base documentada previa</small>
                 @endif
             </div>
-            @if($loop->index < 3)<div class="spark"><canvas id="executive-spark-{{ $loop->index }}" role="img" aria-label="Tendencia diaria de {{ $card['label'] }}"></canvas></div>@endif
+            @if($loop->index < 2)<div class="spark"><canvas id="executive-spark-{{ $loop->index }}" role="img" aria-label="Tendencia diaria de {{ $card['label'] }}"></canvas></div>@endif
         </article>
         @endforeach
     </div>

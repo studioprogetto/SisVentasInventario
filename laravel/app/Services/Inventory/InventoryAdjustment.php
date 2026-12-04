@@ -13,9 +13,10 @@ final class InventoryAdjustment
 
     public function adjust(int $user, array $data): array
     {
+        abort_unless(\App\Models\Usuario::findOrFail($user)->isAdministrator(),403);
         return $this->requests->execute($user, 'ajuste', $data['idempotency_key'], $data, function () use ($user, $data): array {
             $delta = (int) $data['delta'];
-            $this->stock->move((int) $data['id_producto'], (int) $data['id_almacen'], $delta, $delta > 0 ? 'ajuste_positivo' : 'ajuste_negativo', $user);
+            $this->stock->move((int) $data['id_producto'], (int) $data['id_almacen'], $delta, $delta > 0 ? 'ajuste_positivo' : 'ajuste_negativo', $user, null, $data['motivo']);
             $this->audit->record($user, 'ajuste', 'productos', $data['id_producto'], ['delta' => $delta, 'id_almacen' => $data['id_almacen'], 'motivo' => $data['motivo']]);
 
             return ['success' => true];

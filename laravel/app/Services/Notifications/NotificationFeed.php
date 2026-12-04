@@ -30,7 +30,7 @@ class NotificationFeed
             if ($count) $add('Inventario bajo mínimo', "$count productos alcanzaron su mínimo de reposición.", route('products.index', ['bajo' => 1]));
         }
         if ($user->can('compras_ver_lista')) {
-            $count = DB::table('compras')->where('estado','solicitada')->count();
+            $count = DB::table('compras')->whereIn('estado',['solicitada','pedido_realizado','recepcion_parcial'])->count();
             if ($count) $add('Compras por recibir', "$count órdenes pendientes de recepción.", route('purchases.index'));
         }
         if ($user->can('transferencias_crear')) {

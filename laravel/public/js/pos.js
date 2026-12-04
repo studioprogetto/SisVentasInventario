@@ -167,6 +167,7 @@
         const addButton = button('+','pos-add',()=>add(item)); addButton.setAttribute('aria-label',`Agregar ${item.nombre} de ${item.almacen}`);
         addButton.disabled = item.stock !== null && item.stock < 1;
         footer.append(node('strong','',money(item.precio_venta)),addButton);
+        if(item.defectuoso){card.append(node('span','defective-badge','DEFECTUOSO'),node('p','',item.falla || 'Revisar condición antes de vender'));if(Number(item.precio_original)>Number(item.precio_venta)){const original=node('del','',money(item.precio_original));footer.prepend(original);card.append(node('small','',`${money(Number(item.precio_original)-Number(item.precio_venta))} de ahorro · ${Math.round((1-Number(item.precio_venta)/Number(item.precio_original))*100)}% menos que el producto original`));}}
         card.append(visual,name,location,stock,footer); grid.append(card);
       });
       if (!data.data.length) grid.append(node('p','empty-state','No hay resultados. Prueba otro nombre, código o almacén.'));

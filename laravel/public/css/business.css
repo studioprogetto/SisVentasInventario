@@ -1,0 +1,35 @@
+/* Shared business modules: the document owns colors, type and surfaces. */
+body.admin-app {font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.5}
+body.admin-app :is(input,select,textarea,button){font:inherit}
+body.admin-app #content :is(.module-shell,.panel,.filters,.form-grid,.table-wrap){min-width:0;max-width:100%}
+body.admin-app .module-shell{display:grid;gap:1rem;width:100%}
+body.admin-app .module-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+body.admin-app .module-header h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:.25rem 0}
+body.admin-app .module-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+body.admin-app .business-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}
+body.admin-app .business-kpis .panel{padding:1.25rem;display:grid;gap:.5rem}
+body.admin-app .business-kpis strong{font-size:clamp(1.25rem,2vw,1.7rem);overflow-wrap:anywhere}
+body.admin-app .panel{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:1.25rem;box-shadow:var(--shadow)}
+body.admin-app .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem;align-items:end}
+body.admin-app #content :is(th,td){overflow-wrap:anywhere;white-space:normal}
+body.admin-app #content table{width:100%;min-width:0;table-layout:fixed}
+body.admin-app #content table small{display:block}
+body.admin-app #content caption{text-align:left;padding:.75rem;font-weight:600}
+body.admin-app #content .table-wrap{overflow-x:hidden}
+body.admin-app .receipt-line{border:1px solid var(--line);border-radius:16px;margin:1rem 0;padding:1rem;min-width:0}
+body.admin-app .receipt-line legend{font-weight:600;overflow-wrap:anywhere;max-width:100%;padding:.25rem}
+body.admin-app .create-dialog :is(p,.check-row,details){grid-column:1/-1}
+body.admin-app label.check-row{display:flex;align-items:start;gap:.75rem}
+body.admin-app .check-row input{width:1.2rem;flex-shrink:0}
+body.admin-app .defective-badge{display:block;color:var(--red);font-weight:700;font-size:.85rem}
+body.admin-app .business-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+body.admin-app .business-chart{height:20rem;position:relative;width:100%;min-width:0}
+body.admin-app .business-chart canvas{max-width:100%}
+body.admin-app .duplicate-message{grid-column:1/-1;color:var(--red);margin:0}
+body.admin-app #content .sort-column{font-size:inherit;background:transparent;color:inherit;border:0;box-shadow:none;padding:0;min-height:44px;text-align:left;max-width:100%}
+body.admin-app #content :is(a.btn,button){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body.admin-app .topbar :is(.topbar-context,.topbar-actions,.neo-search){min-width:0}
+body.admin-app .topbar .user-meta strong{white-space:normal;max-width:14rem}
+@media(max-width:1023px){body.admin-app .topbar .breadcrumb{display:none}body.admin-app .topbar{padding:12px;gap:10px}body.admin-app .topbar-actions{max-width:100%}}
+@media(max-width:767px){body.admin-app .business-chart-grid{grid-template-columns:minmax(0,1fr)}body.admin-app .business-chart{height:16rem}body.admin-app .panel{padding:1rem;box-shadow:4px 4px 8px var(--shadow-dark),-4px -4px 8px var(--shadow-light)}body.admin-app #content :is(button,.btn,summary){min-height:44px}}
+@media(hover:none){body.admin-app [data-tilt],body.admin-app .kpi{transform:none!important}}

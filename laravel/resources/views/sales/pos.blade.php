@@ -67,7 +67,8 @@
                 <div class="pos-breakdown" data-pos-breakdown hidden></div>
                 <div class="pos-total"><span>TOTAL</span><strong data-pos-total>—</strong></div>
                 <p class="pos-quote-status" data-pos-quote-status role="status" aria-live="polite">Agrega un producto para calcular el total.</p>
-                <button type="button" class="btn btn-secondary pos-requote" data-pos-quote>Actualizar total</button><button type="submit" class="btn btn-success pos-checkout" data-confirm-sale disabled><x-icon name="shield" />Finalizar venta</button>
+                <button type="button" class="btn btn-secondary pos-requote" data-pos-quote>Actualizar total</button>@if(auth()->user()->isAdministrator())<details class="below-cost-authorization"><summary>Autorización excepcional de defectuosos</summary><label><input type="checkbox" name="autorizar_bajo_costo" value="1">Autorizo vender por debajo del costo real</label><label>Motivo de autorización<input name="motivo_bajo_costo" minlength="10" maxlength="255"></label></details>@endif
+<button type="submit" class="btn btn-success pos-checkout" data-confirm-sale disabled><x-icon name="shield" />Finalizar venta</button>
                 <p class="financial-note">El total incluye los descuentos aplicables. Confirma después de revisar el resumen.</p>
             </div>
         </section>

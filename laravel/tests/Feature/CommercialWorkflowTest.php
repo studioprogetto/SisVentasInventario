@@ -65,10 +65,10 @@ final class CommercialWorkflowTest extends CommercialTestCase
         $purchase = app(PurchaseReceipt::class)->order($this->operator->getKey(), ['idempotency_key' => (string) Str::uuid(), 'id_proveedor' => $supplier,
             'id_almacen' => $this->destination, 'productos' => [['id_producto' => $this->product, 'cantidad' => 5, 'costo_unitario' => '12']]]);
         $this->assertDatabaseHas('productos', ['id_producto' => $this->product, 'stock' => 10]);
-        app(PurchaseReceipt::class)->receive($this->operator->getKey(), $purchase['id_compra']);
+        app(PurchaseReceipt::class)->receive($this->operator->getKey(), $purchase['id_compra'], ['idempotency_key'=>(string)Str::uuid(),'transporte'=>'0','lineas'=>[['detalle'=>DB::table('detalle_compras')->where('id_compra',$purchase['id_compra'])->value('id_detalle_compra'),'buenas'=>5,'defectuosas'=>0]]]);
         $this->assertDatabaseHas('existencias', ['id_producto' => $this->product, 'id_almacen' => $this->destination, 'stock' => 5]);
         try {
-            app(PurchaseReceipt::class)->receive($this->operator->getKey(), $purchase['id_compra']);
+            app(PurchaseReceipt::class)->receive($this->operator->getKey(), $purchase['id_compra'], ['idempotency_key'=>(string)Str::uuid(),'transporte'=>'0','lineas'=>[['detalle'=>DB::table('detalle_compras')->where('id_compra',$purchase['id_compra'])->value('id_detalle_compra'),'buenas'=>5,'defectuosas'=>0]]]);
             $this->fail('Duplicate receipt must fail.');
         } catch (ValidationException) {
             $this->assertDatabaseCount('productos', 1);

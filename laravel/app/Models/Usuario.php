@@ -54,6 +54,7 @@ final class Usuario extends Authenticatable
     {
         if (! $this->activo) return false;
         if ($this->isAdministrator()) return true;
+        if (in_array($permission, ['productos_crear','productos_editar','productos_cambiar_estado','inventario_ajustar'], true)) return false;
         if ($this->isMultifunctional()) return in_array($permission, [
             'dashboard_ver','ventas_crear','ventas_ver_listado','solicitar_devolucion',
             'productos_ver_lista','productos_ver_detalle','categorias_ver_lista',

@@ -81,6 +81,13 @@ final class SaleCheckout
             foreach ($lines as $index => $line) {
                 $net = $index === array_key_last($lines) ? $total - $allocated : ($gross === 0 ? 0 : (int) bcdiv(bcmul((string) $total, (string) (Money::cents($line['precio']) * $line['cantidad']), 0), (string) $gross, 0));
                 $allocated += $net;
+                if (($line['defectuoso'] ?? false) && bccomp(bcmul(Money::decimal($net),$quote['tipo_cambio_aplicado'],6),bcmul($line['costo'],(string)$line['cantidad'],6),6)<0) {
+                    if (!\App\Models\Usuario::findOrFail($user)->isAdministrator() || empty($data['autorizar_bajo_costo']) || mb_strlen(trim($data['motivo_bajo_costo'] ?? ''))<10) {
+                        throw ValidationException::withMessages(['descuento_manual'=>'Un artículo defectuoso quedaría por debajo de su costo real. Requiere autorización del administrador con un motivo de al menos 10 caracteres.']);
+                    }
+                    $this->audit->record($user,'venta_bajo_costo','ventas',$id,['producto'=>$line['id'],'motivo'=>$data['motivo_bajo_costo'],'neto'=>Money::decimal($net),'costo'=>$line['costo']]);
+                }
+
                 DB::table('detalle_ventas')->insert(['id_venta' => $id, 'id_producto' => $line['tipo'] === 'producto' ? $line['id'] : null,
                     'id_servicio' => $line['tipo'] === 'servicio' ? $line['id'] : null, 'tipo_item' => $line['tipo'], 'cantidad' => $line['cantidad'],
                     'precio_unitario' => $line['precio'], 'importe_neto' => Money::decimal($net), 'costo_unitario_base' => $line['costo'], 'id_almacen' => $line['almacen'], 'descuento' => '0.00']);

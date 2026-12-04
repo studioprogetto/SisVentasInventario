@@ -15,6 +15,7 @@
         @endforeach
         @can('transferencias_crear')<x-nav-link :href="route('transfers.index')" :active="request()->routeIs('transfers.*')" icon="swap">Transferencias</x-nav-link>@endcan
         @can('compras_ver_lista')<x-nav-link :href="route('purchases.index')" :active="request()->routeIs('purchases.*')" icon="cart">Compras</x-nav-link>@endcan
+        @can('gastos_ver')<x-nav-link :href="route('expenses.index')" :active="request()->routeIs('expenses.*')" icon="wallet">Gastos externos</x-nav-link>@endcan
         @can('caja_gestionar')<x-nav-link :href="route('cash.index')" :active="request()->routeIs('cash.*')" icon="wallet">Caja</x-nav-link>@endcan
         @unless(auth()->user()->isMultifunctional())<x-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')" icon="chart">Reportes</x-nav-link>@endunless
         @unless(auth()->user()->isMultifunctional())<p class="nav-group">ADMINISTRACIÓN</p>@endunless

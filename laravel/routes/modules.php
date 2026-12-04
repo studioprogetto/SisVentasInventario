@@ -14,6 +14,8 @@ use App\Http\Controllers\Users\ProfileController;
 use App\Http\Controllers\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('gastos', [\App\Http\Controllers\ExpenseController::class,'index'])->middleware('can:gastos_ver')->name('expenses.index');
+Route::get('gastos/{id}/sustento', [\App\Http\Controllers\ExpenseController::class,'attachment'])->whereNumber('id')->middleware('can:gastos_ver')->name('expenses.attachment');
 Route::get('venta', [PageController::class, 'pos'])->middleware('can:ventas_crear')->name('sales.pos');
 Route::middleware(['can:ventas_crear', 'throttle:120,1'])->group(function (): void {
     Route::get('pos/items', [PosController::class, 'items'])->name('pos.items');
@@ -25,11 +27,13 @@ Route::get('venta/historial', [PageController::class, 'history'])->middleware('c
 Route::get('venta/cambios', [PageController::class, 'exchanges'])->name('sales.exchanges');
 Route::get('venta/ticket/{id}', [PageController::class, 'sale'])->whereNumber('id')->name('sales.ticket');
 Route::get('venta/buscar', [PageController::class, 'search'])->middleware(['can:ventas_crear', 'throttle:120,1'])->name('sales.search');
-Route::get('compra', [PageController::class, 'purchases'])->middleware('can:compras_ver_lista')->name('purchases.index');
+Route::get('compra', [\App\Http\Controllers\PurchaseController::class, 'index'])->middleware('can:compras_ver_lista')->name('purchases.index');
+Route::get('compra/{id}', [\App\Http\Controllers\PurchaseController::class,'show'])->whereNumber('id')->middleware('can:compras_ver_lista')->name('purchases.show');
 Route::get('transferencia', [PageController::class, 'transfers'])->middleware('can:transferencias_crear')->name('transfers.index');
 Route::get('caja', [PageController::class, 'cash'])->middleware('can:caja_gestionar')->name('cash.index');
 Route::get('producto', [ProductController::class, 'index'])->middleware('can:productos_ver_lista')->name('products.index');
 Route::get('producto/{product}/imagen', [ProductController::class, 'image'])->whereNumber('product')->middleware('can:productos_ver_lista')->name('products.image');
+Route::get('producto/duplicado',[ProductController::class,'duplicate'])->middleware('can:productos_crear')->name('products.duplicate');
 Route::get('producto/generarEtiquetas', LabelController::class)->middleware('can:productos_ver_lista')->name('products.labels');
 Route::get('producto/{id}/kardex', [ProductController::class, 'ledger'])->whereNumber('id')->middleware('can:productos_ver_detalle')->name('products.ledger');
 Route::get('usuario', [UserController::class, 'index'])->middleware('can:usuarios_ver_lista')->name('users.index');
@@ -48,6 +52,11 @@ Route::get('caja/backups/{name}', [BackupController::class, 'download'])->middle
 Route::get('{maestro}', [MasterController::class, 'index'])->whereIn('maestro', array_keys(config('masters')))->name('masters.index');
 
 Route::middleware('writable')->group(function (): void {
+    Route::post('gastos', [\App\Http\Controllers\ExpenseController::class,'save'])->middleware('can:gastos_crear')->name('expenses.store');
+    Route::put('gastos/{id}', [\App\Http\Controllers\ExpenseController::class,'save'])->whereNumber('id')->middleware('can:gastos_editar')->name('expenses.update');
+    Route::post('gastos/{id}/anular', [\App\Http\Controllers\ExpenseController::class,'cancel'])->whereNumber('id')->middleware('can:gastos_anular')->name('expenses.cancel');
+    Route::post('gastos/categorias', [\App\Http\Controllers\ExpenseController::class,'category'])->middleware('can:admin_gestionar_roles')->name('expenses.category');
+
     Route::post('notificaciones/preferencia', [\App\Http\Controllers\NotificationsController::class,'preference'])->name('notifications.preference');
     Route::patch('notificaciones/{id}', [\App\Http\Controllers\NotificationsController::class,'update'])->whereNumber('id')->name('notifications.update');
     Route::post('solicitudes/devolucion', [\App\Http\Controllers\NotificationsController::class,'requestReturn'])->middleware('can:solicitar_devolucion')->name('returns.request');
@@ -65,6 +74,7 @@ Route::middleware('writable')->group(function (): void {
     Route::post('venta/procesarDevolucion', [OperationController::class, 'refund'])->middleware('can:ventas_devolver')->name('sales.return');
     Route::post('venta/procesarCambio', [OperationController::class, 'exchange'])->middleware(['can:ventas_devolver', 'can:ventas_crear'])->name('sales.exchange');
     Route::post('compra/guardar', [OperationController::class, 'purchase'])->middleware('can:compras_crear')->name('purchases.store');
+    Route::post('compra/{id}/estado',[\App\Http\Controllers\PurchaseController::class,'transition'])->whereNumber('id')->middleware('can:compras_crear')->name('purchases.transition');
     Route::post('compra/recibir/{id}', [OperationController::class, 'receive'])->whereNumber('id')->middleware('can:compras_recibir')->name('purchases.receive');
     Route::post('transferencia/guardar', [OperationController::class, 'transfer'])->middleware('can:transferencias_crear')->name('transfers.store');
     Route::post('transferencia/{id}/estado', [OperationController::class, 'transition'])->whereNumber('id')->middleware('can:transferencias_crear')->name('transfers.transition');

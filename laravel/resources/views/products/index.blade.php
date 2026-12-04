@@ -106,7 +106,7 @@
                     <img src="{{ $imageUrl }}" alt="Imagen de {{ $product->nombre }}" loading="lazy">
                     <span class="inventory-category-chip">{{ $product->categoria?->nombre ?? 'Sin categoría' }}</span>
                     <span class="inventory-status-chip {{ $product->activo ? ($isLow ? 'is-low' : 'is-active') : 'is-inactive' }}">
-                        {{ !$product->activo ? 'Inactivo' : ($isLow ? 'Stock bajo' : 'Activo') }}
+                        {{ !$product->activo ? 'Inactivo' : ($stock <= 0 ? 'Agotado' : ($isLow ? 'Stock bajo' : 'Activo')) }}
                     </span>
                 </div>
                 <div class="inventory-product-body">
@@ -118,6 +118,8 @@
                         <div class="inventory-stock-value"><span>{{ $warehouseFilter ? 'Stock en almacén' : 'Stock total' }}</span><strong class="{{ $isLow ? 'is-low' : '' }}">{{ number_format($stock) }} <small>/ mín. {{ number_format((int) $product->stock_minimo) }}</small></strong></div>
                     </div>
                     <div class="inventory-stock-track" role="meter" aria-label="Nivel de stock de {{ $product->nombre }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $stockPercent }}"><span class="{{ $isLow ? 'is-low' : '' }}" style="width: {{ $stockPercent }}%"></span></div>
+                    @if($product->producto_original_id)<p class="defective-badge">DEFECTUOSO · {{ $product->falla }}</p><small>Costo real: S/ {{ number_format($product->costo_promedio ?? $product->precio_compra,6) }} · Margen: {{ $product->margen_recuperacion }}%</small>@endif
+                    <details><summary>Existencias por almacén</summary>@forelse($product->existencias as $existence)<p>{{ $existence->almacen?->nombre }}: {{ $existence->stock }}</p>@empty<p>Sin existencias documentadas por almacén.</p>@endforelse</details>
                     <p class="inventory-default-warehouse">Almacén predeterminado: <strong>{{ $product->almacen?->nombre ?? 'No asignado' }}</strong></p>
                 </div>
                 <footer class="inventory-card-actions">
@@ -142,7 +144,7 @@
                     <td><div class="inventory-table-product"><img src="{{ route('products.image', $product->id_producto) }}" alt="" loading="lazy"><span><strong>{{ $product->nombre }}</strong><small>{{ $product->codigo_barra ?: 'Sin código' }}</small></span></div></td>
                     <td>{{ $product->categoria?->nombre ?? 'Sin categoría' }}</td><td>{{ $product->almacen?->nombre ?? 'No asignado' }}</td><td>{{ $money($product->precio_venta) }}</td>
                     <td class="{{ $isLow ? 'is-low' : '' }}">{{ number_format($stock) }} / {{ number_format((int) $product->stock_minimo) }}</td>
-                    <td><span class="inventory-status-chip {{ $product->activo ? ($isLow ? 'is-low' : 'is-active') : 'is-inactive' }}">{{ !$product->activo ? 'Inactivo' : ($isLow ? 'Stock bajo' : 'Activo') }}</span></td>
+                    <td><span class="inventory-status-chip {{ $product->activo ? ($isLow ? 'is-low' : 'is-active') : 'is-inactive' }}">{{ !$product->activo ? 'Inactivo' : ($stock <= 0 ? 'Agotado' : ($isLow ? 'Stock bajo' : 'Activo')) }}</span></td>
                     <td class="inventory-table-actions">
                         @can('productos_ver_detalle')<a href="{{ route('products.ledger', $product->id_producto) }}">Kardex</a>@endcan
                         <a href="{{ route('products.labels', ['ids' => [$product->id_producto]]) }}" target="_blank" rel="noopener">Etiqueta</a>
