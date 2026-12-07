@@ -16,6 +16,11 @@ final class Producto extends Model
 
     public $timestamps = false;
 
+    public function catalogSlug(): string
+    {
+        return trim((string) $this->slug) !== '' ? $this->slug : 'item-'.$this->getKey();
+    }
+
     protected function casts(): array
     {
         return [

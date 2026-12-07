@@ -1,7 +1,9 @@
 Options -Indexes
-DirectoryIndex index.php
-RedirectMatch 302 ^/ProyectoWeb/index\.html$ /ProyectoWeb/index.php
-RedirectMatch 404 /\.(git|codex|agents)(/|$)
-<FilesMatch "(?i)(^\.env|^composer\.(json|lock)$|\.(zip|sql|log)$)">
-    Require all denied
-</FilesMatch>
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^(.+)/sitioweb/
+RewriteRule ^(?:index\.(?:html|php)|/?)$ %1/public/sitioweb [R=302,L]
+RewriteCond %{REQUEST_URI} ^(.+)/sitioweb/
+RewriteRule ^(nosotros|contacto|preguntasFrecuentes|terminosCondiciones|politicasPrivacidad|lista-deseo)\.html$ %1/public/sitioweb/$1.html [R=302,L]
+RewriteCond %{REQUEST_URI} ^(.+)/sitioweb/
+RewriteRule ^productos\.php$ %1/public/sitioweb/productos.php [R=302,L]
+RewriteRule ^ - [F,L]

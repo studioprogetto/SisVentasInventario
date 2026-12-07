@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        view()->addNamespace('store', base_path('sitioweb/views'));
         BusinessConfig::apply();
         Event::listen(CashSessionClosed::class, GenerateCashBackup::class);
         DB::prohibitDestructiveCommands(! $this->app->environment('testing'));

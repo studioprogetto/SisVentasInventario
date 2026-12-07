@@ -42,7 +42,7 @@
                 const isOrdinal = label => !normalize(label) || isSequenceLabel(label) || normalize(label) === 'id';
                 const isAction = label => /^(?:acciones?|opciones?|operaciones?|comandos?|acciones disponibles)$/.test(normalize(label));
                 const preferredName = /\b(?:nombre|producto|articulo|cliente|proveedor|archivo|servicio|descripcion|concepto|razon social|comprobante)\b/;
-                table.tHead?.rows[0]?.cells.forEach(cell => cell.setAttribute('scope', 'col'));
+                for (const cell of table.tHead.rows[0].cells) cell.setAttribute('scope', 'col');
                 table.classList.add('adaptive-list');
                 for (const body of table.tBodies) for (const row of body.rows) {
                     if (row.hasAttribute('x-data') || row.cells.length < 2) continue;

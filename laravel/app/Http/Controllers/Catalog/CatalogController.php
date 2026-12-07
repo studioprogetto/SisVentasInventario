@@ -12,6 +12,42 @@ use Illuminate\Http\Request;
 
 final class CatalogController extends Controller
 {
+    public function legacy(Request $request): mixed
+    {
+        $filters = $request->only(['q', 'categoria', 'orden', 'minimo', 'maximo', 'page']);
+        foreach (['min_price' => 'minimo', 'max_price' => 'maximo'] as $old => $new) {
+            if (is_numeric($request->query($old))) {
+                $filters[$new] = $request->query($old);
+            }
+        }
+        $category = collect((array) $request->query('cat'))->first();
+        if (is_numeric($category)) {
+            $filters['categoria'] = (int) $category;
+        }
+        if ($request->has('order')) {
+            $filters['orden'] = match ($request->query('order')) {
+                'price-asc' => 'precio_asc', 'price-desc' => 'precio_desc', default => 'nombre',
+            };
+        }
+
+        return redirect()->route('catalog.index', $filters);
+    }
+
+    public function home(CatalogQuery $catalog): mixed
+    {
+        return view('store::home', [
+            'categories' => $catalog->categories(),
+            'products' => $catalog->published()->orderByDesc('id_producto')->limit(8)->get(),
+        ]);
+    }
+
+    public function selection(Request $request, CatalogQuery $catalog): mixed
+    {
+        $data = $request->validate(['ids' => ['required','array','max:40'], 'ids.*' => ['integer','min:1']]);
+
+        return CatalogProductResource::collection($catalog->published()->whereKey($data['ids'])->get());
+    }
+
     public function index(Request $request, CatalogQuery $catalog): mixed
     {
         $filters = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'categoria' => ['nullable', 'integer'], 'orden' => ['nullable', 'in:nombre,precio_asc,precio_desc'], 'minimo' => ['nullable', 'numeric', 'min:0', 'max:99999999'], 'maximo' => ['nullable', 'numeric', 'min:0', 'max:99999999']]);
@@ -25,7 +61,12 @@ final class CatalogController extends Controller
 
     public function show(Request $request, CatalogQuery $catalog, string $slug): mixed
     {
-        $product = $catalog->published()->where('slug', $slug)->firstOrFail();
+        $product = $catalog->published()->where('slug', $slug)->first();
+        if (! $product && preg_match('/^item-([0-9]+)$/D', $slug, $matches)) {
+            $product = $catalog->published()->find($matches[1]);
+            abort_unless($product && $product->catalogSlug() === $slug, 404);
+        }
+        abort_unless($product, 404);
 
         return $request->routeIs('catalog.api.product') ? new CatalogProductResource($product) : view('catalog.product', ['product' => $product]);
     }
