@@ -19,14 +19,46 @@ final class TicketDelivery
 
     public function publicUrl(string $path): string
     {
-        $base = config('business.ticket_public_url') ?: config('app.url');
-        $runtime = storage_path('framework/ticket-public-url.txt');
-        $temporary = is_file($runtime) ? trim((string) file_get_contents($runtime)) : '';
-        if (preg_match('~^https://[a-z0-9-]+\.trycloudflare\.com$~D', $temporary)) {
-            $base = $temporary;
-        }
+        $base = $this->configuredPublicBase() ?: (config('business.ticket_public_url') ?: config('app.url'));
 
         return rtrim($base, '/').'/'.ltrim($path, '/');
+    }
+
+    public function hasPublicBase(): bool
+    {
+        if (config('business.ticket_public_url') === false) {
+            return false;
+        }
+
+        $base = $this->configuredPublicBase() ?: config('business.ticket_public_url') ?: config('app.url');
+        $parts = parse_url((string) $base);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (! in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+            || $host === ''
+            || in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+            || preg_match('/\.(?:local|localhost|internal|test|invalid|example)$/', $host)) {
+            return false;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP) && ! filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function configuredPublicBase(): ?string
+    {
+        if (config('business.ticket_public_url') === false) {
+            return null;
+        }
+
+        $runtime = storage_path('framework/ticket-public-url.txt');
+        $temporary = is_file($runtime) ? trim((string) file_get_contents($runtime)) : '';
+        if (preg_match('#^https://[a-z0-9-]+\.trycloudflare\.com(?:/[a-zA-Z0-9._~%/-]*)?$#D', $temporary)) {
+            return $temporary;
+        }
+
+        return null;
     }
 
     public function active(int $cashier): ?object
@@ -38,6 +70,9 @@ final class TicketDelivery
     public function display(int $cashier): array
     {
         $row = $this->active($cashier);
+        if (! $this->hasPublicBase()) {
+            return ['url' => null, 'status' => 'El enlace público no está activo; inicia el túnel seguro antes de mostrar el QR.'];
+        }
 
         return $row ? ['url' => $this->publicUrl('ticket/acceso/'.$this->token($row->nonce)),
             'remaining' => $row->vence ? max(0, strtotime($row->vence) - now()->timestamp) : null,

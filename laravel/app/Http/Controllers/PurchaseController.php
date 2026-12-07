@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Compra;
+use App\Models\Proveedor;
 use App\Services\Purchases\PurchaseReceipt;
 use App\Services\Queries\BackOfficeQueries;
 use App\Support\SearchTerms;
@@ -36,16 +37,16 @@ final class PurchaseController extends Controller
             'transporte' => $receipts->sum('transporte_base'), 'costo' => $lots->sum('costo_total_base'),
             'defectuosas' => (clone $lots)->where('defectuoso', 1)->sum('cantidad')];
 
-        return view('purchases.index', ['purchases' => $query->orderByDesc('id_compra')->paginate(12)->withQueryString(), 'stats' => $stats, 'states' => self::STATES] + $lookups->lookups());
+        return view('purchases.index', ['purchases' => $query->orderBy(Proveedor::select('nombre_proveedor')->whereColumn('proveedores.id_proveedor', 'compras.id_proveedor'))->orderBy('fecha_compra')->paginate(12)->withQueryString(), 'stats' => $stats, 'states' => self::STATES] + $lookups->lookups());
     }
 
     public function show(int $id)
     {
-        $purchase = Compra::with(['proveedor', 'almacen', 'usuario', 'detalles.producto'])->findOrFail($id);
-        $receipts = DB::table('recepciones_compra as r')->join('usuarios as u', 'u.id_usuario', '=', 'r.usuario')->where('compra', $id)->select('r.*', 'u.nombre_completo')->orderByDesc('r.id')->get();
-        $lots = DB::table('lotes_compra as l')->join('productos as p', 'p.id_producto', '=', 'l.producto')->whereIn('recepcion', $receipts->pluck('id'))->select('l.*', 'p.nombre')->get();
+        $purchase = Compra::with(['proveedor', 'almacen', 'usuario', 'detalles.producto', 'detalles.almacen'])->findOrFail($id);
+        $receipts = DB::table('recepciones_compra as r')->join('usuarios as u', 'u.id_usuario', '=', 'r.usuario')->where('compra', $id)->select('r.*', 'u.nombre_completo')->orderBy('r.fecha')->get();
+        $lots = DB::table('lotes_compra as l')->join('productos as p', 'p.id_producto', '=', 'l.producto')->leftJoin('almacenes as a', 'a.id', '=', 'l.almacen')->whereIn('recepcion', $receipts->pluck('id'))->select('l.*', 'p.nombre', 'a.nombre as almacen_nombre')->orderBy('p.nombre')->get();
         $received = $lots->groupBy('detalle_compra')->map(fn ($rows) => $rows->sum('cantidad'));
-        $events = DB::table('auditoria_operaciones')->where(['entidad' => 'compras', 'referencia' => (string) $id])->orderByDesc('id')->get();
+        $events = DB::table('auditoria_operaciones as ao')->leftJoin('usuarios as u', 'u.id_usuario', '=', 'ao.id_usuario')->where(['ao.entidad' => 'compras', 'ao.referencia' => (string) $id])->select('ao.created_at', 'ao.accion', 'u.nombre_completo')->orderBy('ao.created_at')->get();
 
         $defectiveMargins = DB::table('productos')->whereIn('producto_original_id', $purchase->detalles->pluck('id_producto'))->pluck('margen_recuperacion', 'producto_original_id');
 

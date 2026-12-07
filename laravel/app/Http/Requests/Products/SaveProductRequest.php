@@ -25,4 +25,23 @@ final class SaveProductRequest extends FormRequest
             'stock_minimo' => ['required', 'integer', 'min:0', 'max:100000'], 'stock_inicial' => [$this->route('id') ? 'prohibited' : 'nullable', 'integer', 'min:0', 'max:100000'],
             'publicado' => ['required', 'boolean'], 'imagen_url' => ['nullable', 'url:http,https', 'max:511'], 'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048']];
     }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            '_product_form' => $this->route('id') ? 'edit' : 'new',
+            '_product_id' => $this->route('id'),
+        ]);
+    }
+
+    public function messages(): array
+    {
+        return [
+            'codigo_barra.unique' => 'Ya existe un producto con ese código de barras. Revisa el inventario antes de continuar.',
+            'imagen.image' => 'Selecciona un archivo de imagen válido.',
+            'imagen.mimes' => 'La imagen debe ser JPG, PNG, WEBP o GIF.',
+            'imagen.max' => 'La imagen no puede superar los 2 MB.',
+            'imagen_url.url' => 'La dirección de la imagen debe ser un enlace HTTP o HTTPS válido.',
+        ];
+    }
 }

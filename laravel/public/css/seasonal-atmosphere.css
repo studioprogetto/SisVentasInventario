@@ -1,0 +1,19 @@
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere){--season-ink:#277b63;--season-wash:#d9eee4;--season-glow:#eff8f2;--accent:#277b63;--accent-soft:#d9eee4;--season-on-accent:#fff}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=christmas]){--season-ink:#177052;--season-wash:#d9f0e4;--season-glow:#f4f8ed;--accent:#17684c;--accent-soft:#d9f0e4}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=new-year]){--season-ink:#876222;--season-wash:#f3e7c8;--season-glow:#fbf7e9;--accent:#765311;--accent-soft:#f3e7c8}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=peru]){--season-ink:#a23d48;--season-wash:#f3dfe0;--season-glow:#fbf0ed;--accent:#982f3c;--accent-soft:#f3dfe0}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=valentine]){--season-ink:#a54669;--season-wash:#f3e0e8;--season-glow:#fff2f5;--accent:#913754;--accent-soft:#f3e0e8}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=remembrance]){--season-ink:#80644e;--season-wash:#ebe3d8;--season-glow:#f7f3eb;--accent:#725b45;--accent-soft:#ebe3d8}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=saints]){--season-ink:#785d79;--season-wash:#eee3f0;--season-glow:#f9f4fa;--accent:#704f72;--accent-soft:#eee3f0}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=criolla]){--season-ink:#8d4c38;--season-wash:#f1e1d7;--season-glow:#fbf4eb;--accent:#83452f;--accent-soft:#f1e1d7}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=earth]){--season-ink:#3e8061;--season-wash:#e0eee1;--season-glow:#f2f7ee;--accent:#347251;--accent-soft:#e0eee1}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=spring]){--season-ink:#587e55;--season-wash:#e2efdd;--season-glow:#f4f8ee;--accent:#4e7049;--accent-soft:#e2efdd}
+body:is(.admin-app,.customer-display-page):has(.seasonal-atmosphere[data-season=birthday]){--season-ink:#7355a4;--season-wash:#e8e0f5;--season-glow:#f8f3ff;--accent:#6648a0;--accent-soft:#e8e0f5}
+body:is(.admin-app,.customer-display-page) .seasonal-atmosphere{pointer-events:none;position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;background:radial-gradient(ellipse at 10% 12%,color-mix(in srgb,var(--season-wash) 35%,transparent),transparent 42%),radial-gradient(ellipse at 90% 75%,color-mix(in srgb,var(--season-glow) 44%,transparent),transparent 48%)}
+body:is(.admin-app,.customer-display-page) .season-doodles{position:absolute;inset:2% -5% auto;display:block;white-space:nowrap;overflow:hidden;max-width:110%;color:var(--season-ink);opacity:.18;font-size:clamp(1.5rem,4vw,3.4rem);letter-spacing:1.05rem;line-height:1.6;transform:rotate(-7deg);user-select:none}
+body:is(.admin-app,.customer-display-page) .season-doodles-bottom{inset:auto -8% 5%;opacity:.14;transform:rotate(5deg);letter-spacing:1.4rem}
+body:is(.admin-app,.customer-display-page) .season-lineart{position:absolute;inset:0;width:100%;height:100%;color:var(--season-ink);opacity:.12;pointer-events:none}
+body:is(.admin-app,.customer-display-page) .season-silhouette-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));grid-auto-rows:minmax(165px,1fr);align-content:space-around;justify-items:center;align-items:center;gap:1rem 1.5rem;padding:1.5rem 2.5rem;color:var(--season-ink);opacity:.28;pointer-events:none;user-select:none}
+body:is(.admin-app,.customer-display-page) .season-silhouette{display:block;width:clamp(48px,4.5vw,84px);height:clamp(48px,4.5vw,84px);overflow:visible;filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--season-ink) 22%,transparent))}
+body:is(.admin-app,.customer-display-page) .season-balloons{display:none}
+body:is(.admin-app,.customer-display-page) .seasonal-atmosphere[data-season=birthday] .season-balloons{display:inline}

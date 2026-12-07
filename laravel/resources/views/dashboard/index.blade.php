@@ -7,21 +7,20 @@
 @endphp
 <div class="studio-dashboard" data-legacy="{{ json_encode($summary['legacy_series']) }}" data-sales_series="{{ json_encode($summary['sales_series']) }}" data-spark_series="{{ json_encode($summary['spark_series']) }}" data-payments="{{ json_encode($summary['payments']) }}">
     <div class="dashboard-silhouette-background" aria-hidden="true">@include('layouts.season-art')</div>
-    <div class="executive-command">
-        <div><h1>¡Hola, {{ explode(' ', auth()->user()->nombre_completo)[0] }}!</h1><p>Resumen ejecutivo · {{ $summary['period_label'] }}</p></div>
-    </div>
-    <form method="GET" action="{{ route('home') }}" class="executive-filter dashboard-filter-row">
-        <label>Desde<input type="date" name="desde" required value="{{ $summary['since'] }}"></label>
-        <label>Hasta<input type="date" name="hasta" max="{{ today()->toDateString() }}" required value="{{ $summary['until'] }}"></label>
-        <label>Método de pago<select name="metodo_pago"><option value="">Todos los métodos</option>@foreach(config('business.payment_methods') as $method)<option value="{{ $method }}" @selected(request('metodo_pago') === $method)>{{ ucfirst($method) }}</option>@endforeach</select></label>
-        <button type="submit">Aplicar segmentos</button>
-    </form>
+    <div class="dashboard-controls">
     <nav class="dashboard-segments" aria-label="Segmentar por periodo">
         @foreach(['Hoy'=>[today(),today()], 'Últimos 7 días'=>[today()->subDays(6),today()], 'Este mes'=>[today()->startOfMonth(),today()], 'Mes anterior'=>[today()->subMonthNoOverflow()->startOfMonth(),today()->startOfMonth()->subDay()]] as $label=>$range)
         <a class="btn btn-secondary" href="{{ route('home', ['desde'=>$range[0]->toDateString(),'hasta'=>$range[1]->toDateString(),'metodo_pago'=>request('metodo_pago')]) }}" @if($summary['since']===$range[0]->toDateString() && $summary['until']===$range[1]->toDateString()) aria-current="true" @endif>{{ $label }}</a>
         @endforeach
         <a href="{{ route('home') }}">Restablecer</a>
     </nav>
+    <form method="GET" action="{{ route('home') }}" class="executive-filter dashboard-filter-row">
+        <label>Desde<input type="date" name="desde" required value="{{ $summary['since'] }}"></label>
+        <label>Hasta<input type="date" name="hasta" max="{{ today()->toDateString() }}" required value="{{ $summary['until'] }}"></label>
+        <label>Método de pago<select name="metodo_pago"><option value="">Todos los métodos</option>@foreach(config('business.payment_methods') as $method)<option value="{{ $method }}" @selected(request('metodo_pago') === $method)>{{ ucfirst($method) }}</option>@endforeach</select></label>
+        <button type="submit" class="btn btn-primary">Aplicar segmentos</button>
+        <a class="btn btn-secondary filter-clear" href="{{ route('home') }}">Limpiar</a>
+    </form></div>
     <div class="executive-kpis">
         @foreach($summary['cards'] as $card)
         <article class="executive-card kpi">
@@ -48,7 +47,7 @@
             <div class="executive-heading"><h2><x-icon name="chart" /> Ingresos por día</h2><button type="button" id="income-cumulative" aria-pressed="false">Ver acumulado</button><button type="button" id="executive-chart-mode" aria-pressed="false">Barras / Área</button></div>
             <p class="data-note">Ventas completadas por día. Importes registrados en soles (PEN). Los importes son anteriores a devoluciones.</p>
             <div class="sales-chart"><canvas id="executive-sales" role="img" aria-label="Ventas diarias en soles documentados"></canvas></div>
-            <details><summary>Ver importes diarios</summary><div class="executive-scroll"><table><thead><tr><th>Fecha</th><th>Ingreso PEN</th><th>Sin moneda</th></tr></thead><tbody>@foreach($summary['sales_series'] as $point)<tr><td>{{ $point['label'] }}</td><td>S/ {{ number_format($point['value'], 2, ',', '.') }}</td><td>{{ number_format($summary['legacy_series'][$loop->index]['value'], 2, ',', '.') }}</td></tr>@endforeach</tbody></table></div></details>
+            <details><summary>Ver importes diarios</summary><div class="executive-scroll"><table><thead><tr><th>N.º</th><th>Fecha</th><th>Ingreso PEN</th><th>Sin moneda</th></tr></thead><tbody>@foreach($summary['sales_series'] as $point)<tr><td>{{ $loop->iteration }}</td><td>{{ $point['label'] }}</td><td>S/ {{ number_format($point['value'], 2, ',', '.') }}</td><td>{{ number_format($summary['legacy_series'][$loop->index]['value'], 2, ',', '.') }}</td></tr>@endforeach</tbody></table></div></details>
         </section>
         <section class="executive-card products-panel">
             <div class="executive-heading"><h2><x-icon name="box" /> Productos más vendidos</h2>@can('productos_ver_lista')<a href="{{ route('products.index') }}">Inventario</a>@endcan</div>
@@ -63,8 +62,8 @@
             <div class="executive-heading"><h2><x-icon name="wallet" /> Métodos de pago</h2>@can('reportes_ver_metodos_pago')<a href="{{ route('reports.show', ['type' => 'metodos-pago'] + $reportDates) }}">Detalle</a>@endcan</div>
             <div class="payment-chart"><canvas id="executive-payments" role="img" aria-label="Operaciones por canal y moneda"></canvas><span>{{ $summary['sales_count'] }}<small>OPERACIONES</small></span></div>
             <p class="data-note">Moneda de venta / cobro base en PEN, no saldo de caja.</p>
-            <div class="executive-scroll"><table><thead><tr><th>Canal / moneda</th><th>Ops.</th><th>Base PEN</th></tr></thead><tbody>
-                @forelse($summary['payments'] as $payment)<tr><td>{{ $payment->metodo_pago }} / {{ $payment->moneda_codigo ?: 'Sin documentar' }}</td><td>{{ $payment->operaciones }}</td><td>{{ $payment->cobro_base === null ? 'Sin base' : 'S/ '.number_format((float) $payment->cobro_base, 2, ',', '.') }}</td></tr>@empty<tr><td colspan="3">Sin operaciones completadas.</td></tr>@endforelse
+            <div class="executive-scroll"><table><thead><tr><th>N.º</th><th>Canal / moneda</th><th>Ops.</th><th>Base PEN</th></tr></thead><tbody>
+                @forelse($summary['payments'] as $payment)<tr><td>{{ $loop->iteration }}</td><td>{{ $payment->metodo_pago }} / {{ $payment->moneda_codigo ?: 'Sin documentar' }}</td><td>{{ $payment->operaciones }}</td><td>{{ $payment->cobro_base === null ? 'Sin base' : 'S/ '.number_format((float) $payment->cobro_base, 2, ',', '.') }}</td></tr>@empty<tr><td colspan="4">Sin operaciones completadas.</td></tr>@endforelse
             </tbody></table></div>
         </section>
 

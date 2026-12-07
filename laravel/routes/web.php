@@ -18,6 +18,7 @@ Route::middleware(['auth', 'active', 'activity'])->group(function (): void {
     Route::middleware('writable')->group(function (): void {
         Route::post('categoria/guardar', [CategoriaController::class, 'store'])->name('categorias.store');
         Route::put('categoria/{categoria}', [CategoriaController::class, 'update'])->name('categorias.update');
+        Route::patch('categoria/{categoria}/publicacion', [CategoriaController::class, 'publication'])->name('categorias.publication');
         Route::patch('categoria/{categoria}/estado', [CategoriaController::class, 'state'])->name('categorias.state');
     });
 });

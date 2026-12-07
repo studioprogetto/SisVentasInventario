@@ -42,6 +42,57 @@ body.admin-app #content table:not(.pos-cart):not(.ticket-table) :is(th, td) {
     font-size: .9rem;
     line-height: 1.5;
 }
+
+/* Keep the header's live module results above page content and honor hidden. */
+body.admin-app .workspace > .topbar {
+    position: relative !important;
+    z-index: 1000 !important;
+    overflow: visible !important;
+}
+body.admin-app .topbar .neo-search { position: relative; z-index: 1001; }
+body.admin-app .topbar .neo-search-results {
+    position: absolute;
+    inset: calc(100% + 8px) 0 auto;
+    z-index: 1002 !important;
+    width: min(560px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: min(65vh, 420px);
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 18px 42px #09142638;
+}
+body.admin-app .topbar .neo-search-results[hidden] { display: none !important; }
+body.admin-app .topbar .neo-search-results:not([hidden]) { display: block; }
+
+/* A shared button scale for all regular actions and filters. Icon controls keep square geometry. */
+body.admin-app #content :is(button, .btn, .button, .inventory-button, .label-button):not(.icon-button):not(.record-icon-action):not(.table-icon-action):not(.inventory-action-icon):not(.pos-add):not(.pos-remove):not(.voice-trigger) {
+    min-height: 42px;
+    padding: .55rem .9rem;
+    font-size: .82rem;
+    line-height: 1.2;
+}
+body.admin-app #content .filter-clear { min-width: 104px; }
+body:not(.admin-app) .filters :is(button, .btn, .button) {
+    min-height: 42px;
+    padding: .55rem .9rem;
+    font-size: .82rem;
+    line-height: 1.2;
+}
+body:not(.admin-app) :is(button, .btn, .button):not(.icon-button):not(.theme-toggle) {
+    min-height: 42px;
+    padding: .55rem .9rem;
+    font-size: .82rem;
+    line-height: 1.2;
+}
+body:not(.admin-app) .filters .filter-clear { min-width: 104px; }
+@media (max-width: 640px) {
+    body.admin-app #content :is(button, .btn, .button, .inventory-button, .label-button):not(.icon-button):not(.record-icon-action):not(.table-icon-action):not(.inventory-action-icon):not(.pos-add):not(.pos-remove):not(.voice-trigger) { min-height: 44px; }
+    body:not(.admin-app) .filters :is(button, .btn, .button) { min-height: 44px; }
+    body:not(.admin-app) :is(button, .btn, .button):not(.icon-button):not(.theme-toggle) { min-height: 44px; }
+}
 body.admin-app #content .inventory-table-wrap { width: 100%; }
 body.admin-app #content .inventory-table {
     width: 100%;

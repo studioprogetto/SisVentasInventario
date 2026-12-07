@@ -3,12 +3,14 @@
 namespace App\Services\Notifications;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class IncidentCause
 {
     public const TITLE = 'Error reciente del servidor';
     public const UNKNOWN = 'El registro disponible no identifica una causa más precisa.';
+    private static bool $recording = false;
 
     public static function describe(string $message): string
     {
@@ -32,6 +34,8 @@ final class IncidentCause
                 'No se pudo mostrar '.$view.' porque la plantilla contenía un cierre de condición inesperado.',
             str_contains($message, 'syntax error') => 'No se pudo interpretar '.(str_contains($message, '(View:') ? 'la plantilla de '.$view : 'una instrucción del sistema').'.',
             str_contains($message, 'View [') && str_contains($message, 'not found') => 'Faltaba la plantilla necesaria para mostrar '.$view.'.',
+            str_contains($message, 'Missing required parameter for [Route: masters.index]') => 'No se pudo abrir el listado porque el formulario de búsqueda omitió el nombre del módulo requerido por el enlace. Se corrigió para enviar el módulo actual en cada búsqueda.',
+            str_contains($message, 'Missing required parameter') => 'No se pudo preparar un enlace interno porque faltó un dato obligatorio de la dirección. El diagnóstico registra qué ruta y plantilla generaron el enlace.',
             str_contains($message, 'Route [') && str_contains($message, 'not defined') => 'La aplicación intentó abrir un enlace interno que no estaba registrado.',
             str_contains($message, 'Unknown column') => 'La consulta pidió un campo que no existe en la tabla de la base de datos.',
             str_contains($message, 'Base table or view not found') => 'La base de datos no tenía la tabla o vista que necesitaba la consulta.',
@@ -55,33 +59,70 @@ final class IncidentCause
 
     public static function fromException(Throwable $exception): string
     {
-        do {
-            $reason = self::describe($exception->getMessage());
+        $root = $exception;
+        for ($current = $exception; $current; $current = $current->getPrevious()) {
+            $root = $current;
+            $reason = self::describe($current->getMessage());
             if ($reason !== self::UNKNOWN) return $reason;
-        } while ($exception = $exception->getPrevious());
-        return self::UNKNOWN;
+        }
+
+        return match (true) {
+            $root instanceof \Illuminate\Database\ConnectionException,
+            $root instanceof \PDOException => 'No se pudo completar la operación porque la conexión con la base de datos falló. El registro técnico incluye el componente y el punto donde ocurrió.',
+            $root instanceof \Illuminate\Database\QueryException => 'La base de datos rechazó una consulta necesaria para completar la operación. El registro técnico conserva la consulta y el punto de origen para revisarlos.',
+            $root instanceof \Illuminate\Routing\Exceptions\UrlGenerationException => 'No se pudo abrir la página porque un enlace interno se generó sin todos sus datos requeridos.',
+            $root instanceof \Illuminate\View\ViewException => 'No se pudo mostrar la página porque ocurrió un error al preparar su vista.',
+            $root instanceof \Illuminate\Database\Eloquent\ModelNotFoundException => 'El registro solicitado ya no existe o no está disponible para esta operación.',
+            $root instanceof \TypeError => 'La operación recibió datos con un formato distinto al que esperaba el sistema.',
+            $root instanceof \ParseError => 'El sistema encontró un error de sintaxis en una instrucción necesaria para cargar esta página.',
+            $root instanceof \Error => 'La aplicación encontró un fallo interno mientras procesaba la solicitud. Se guardó el punto de origen para localizar la corrección.',
+            default => 'La aplicación no pudo completar la solicitud por un fallo interno. Se registraron la ruta, el componente y el punto de origen para diagnosticarlo sin mostrar datos sensibles.',
+        };
     }
 
     public static function record(Throwable $exception): void
     {
         // Artisan/maintenance errors are not failures encountered by a user in the web app.
-        if (app()->runningInConsole()) return;
+        if (app()->runningInConsole() || self::$recording) return;
+        self::$recording = true;
 
-        $reason = self::fromException($exception);
-        $source = basename($exception->getFile()).':'.$exception->getLine();
-        $fingerprint = hash('sha256', get_class($exception).'|'.$reason.'|'.$source);
-        $bucket = intdiv(now()->timestamp, 3600);
-        $dedupeKey = 'server-incident-seen-'.$fingerprint;
-        $cache = Cache::store('file');
-        if ($cache->has($dedupeKey)) return;
+        try {
+            $reason = self::fromException($exception);
+            $source = basename($exception->getFile()).':'.$exception->getLine();
+            $fingerprint = hash('sha256', get_class($exception).'|'.$reason.'|'.$source);
+            $incidentId = 'INC-'.strtoupper(substr($fingerprint, 0, 10));
+            $bucket = intdiv(now()->timestamp, 3600);
+            $dedupeKey = 'server-incident-seen-'.$fingerprint;
+            $cache = Cache::store('file');
+            if ($cache->has($dedupeKey)) return;
 
-        $notice = [
-            'key' => 'incidente-'.substr($fingerprint, 0, 24).'-'.$bucket,
-            'message' => now()->format('d/m/Y H:i').' · '.$reason,
-        ];
-        // The file cache remains available if the database itself caused the failure.
-        $cache->put('server-incident', $notice, now()->addDay());
-        app(Inbox::class)->admins($notice['key'], self::TITLE, $notice['message']);
-        $cache->put($dedupeKey, true, now()->addHour());
+            $request = app()->bound('request') ? app('request') : null;
+            $routeName = $request?->route()?->getName();
+            $method = $request?->method();
+            $userId = $request?->user()?->getAuthIdentifier();
+            $message = now()->format('d/m/Y H:i').' · '.$reason.' Referencia: '.$incidentId.'.';
+
+            // A concise, searchable diagnostic complements Laravel's full exception stack trace.
+            Log::warning('Diagnóstico de incidente '.$incidentId, [
+                'incident_ref' => $incidentId,
+                'route' => $routeName ?: '(ruta no identificada)',
+                'method' => $method ?: '(método no identificado)',
+                'user_id' => $userId,
+                'exception' => get_class($exception),
+                'source' => $source,
+                'cause' => $reason,
+            ]);
+
+            $notice = [
+                'key' => 'incidente-'.substr($fingerprint, 0, 24).'-'.$bucket,
+                'message' => $message,
+            ];
+            // The file cache remains available if the database itself caused the failure.
+            $cache->put('server-incident', $notice, now()->addDay());
+            app(Inbox::class)->admins($notice['key'], self::TITLE, $notice['message']);
+            $cache->put($dedupeKey, true, now()->addHour());
+        } finally {
+            self::$recording = false;
+        }
     }
 }

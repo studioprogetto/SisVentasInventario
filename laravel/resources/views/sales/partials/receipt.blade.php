@@ -17,7 +17,7 @@
         </div>
         <div class="ticket-divider"></div>
         <div class="ticket-meta">
-            <strong>Ticket #{{ $sale->id_venta }}</strong><br>
+            <strong>Comprobante de venta</strong><br>
             Cliente: {{ $sale->cliente?->nombre_cliente ?? 'Venta genérica' }}<br>
             Atendido por: {{ $ticketUser }}<br>
             Fecha: {{ $saleDate->format('Y-m-d H:i:s') }}
@@ -25,11 +25,12 @@
         <div class="ticket-divider"></div>
         <table class="ticket-table">
             <thead>
-                <tr><th>Cant.</th><th>Producto/Servicio</th><th>Subtotal</th></tr>
+                <tr><th>N.º</th><th>Cant.</th><th>Producto/Servicio</th><th>Subtotal</th></tr>
             </thead>
             <tbody>
                 @foreach($sale->detalles as $line)
                     <tr>
+                        <td>{{ $loop->iteration }}</td>
                         <td>{{ $line->cantidad }}</td>
                         <td>{{ $line->producto?->nombre ?? $line->servicio?->nombre ?? 'Concepto sin nombre' }}</td>
                         <td>{{ $currency }} {{ $line->importe_neto ?? $line->precio_unitario }}</td>

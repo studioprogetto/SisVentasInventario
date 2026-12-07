@@ -92,13 +92,9 @@ final class PdfReport
         $headers = null;
         $rowNumber = 0;
         foreach ($records as $record) {
-            $record = (array) $record;
+            $record = ReportPresentation::numberedRecord((array) $record, ++$rowNumber);
             if ($headers === null) {
                 $headers = array_keys($record);
-                $this->tableHeading($pdf, $headers);
-            }
-            if ($pdf->GetY() > 190) {
-                $pdf->AddPage();
                 $this->tableHeading($pdf, $headers);
             }
             $widths = $this->columnWidths($headers);
@@ -106,18 +102,35 @@ final class PdfReport
             $pdf->SetFont('Helvetica', '', $fontSize);
             $pdf->SetTextColor(35, 52, 76);
             $pdf->SetFillColor($rowNumber % 2 === 0 ? 255 : 243, $rowNumber % 2 === 0 ? 255 : 247, $rowNumber % 2 === 0 ? 255 : 251);
+            $wrapped = [];
+            $lineCount = 1;
             foreach ($headers as $index => $key) {
                 $value = $record[$key] ?? '';
                 $value = is_scalar($value) || $value === null ? (string) ($value ?? '—') : json_encode($value, JSON_UNESCAPED_UNICODE);
                 if (ReportPresentation::isMoneyField((string) $key) && is_numeric($value)) {
                     $value = 'S/ '.number_format((float) $value, 2, '.', ',');
                 }
-                $width = $widths[$index];
-                $text = $this->fitText($pdf, $value, $width - 2);
-                $pdf->Cell($width, 7, $this->text($text), 'B', 0, ReportPresentation::isMoneyField((string) $key) ? 'R' : 'L', true);
+                $wrapped[$index] = $this->wrapText($pdf, $value, $widths[$index] - 3);
+                $lineCount = max($lineCount, count($wrapped[$index]));
             }
-            $pdf->Ln();
-            $rowNumber++;
+            $rowHeight = max(7, $lineCount * 4.5 + 2);
+            if ($pdf->GetY() + $rowHeight > 195) {
+                $pdf->AddPage();
+                $this->tableHeading($pdf, $headers);
+            }
+            $x = $pdf->GetX();
+            $y = $pdf->GetY();
+            foreach ($headers as $index => $key) {
+                $width = $widths[$index];
+                $pdf->Rect($x, $y, $width, $rowHeight, 'DF');
+                $pdf->SetXY($x + 1.5, $y + 1);
+                foreach ($wrapped[$index] as $line => $text) {
+                    $pdf->SetXY($x + 1.5, $y + 1 + ($line * 4.5));
+                    $pdf->Cell($width - 3, 4.5, $this->text($text), 0, 0, ReportPresentation::isMoneyField((string) $key) ? 'R' : 'L');
+                }
+                $x += $width;
+            }
+            $pdf->SetXY(10, $y + $rowHeight);
         }
         if ($headers === null) {
             $pdf->SetFillColor(243, 247, 251);
@@ -153,6 +166,39 @@ final class PdfReport
         $available = 277;
         $sum = array_sum($weights) ?: 1;
         return array_map(static fn ($weight) => $available * $weight / $sum, $weights);
+    }
+
+    private function wrapText(\FPDF $pdf, string $text, float $width): array
+    {
+        $text = preg_replace('/\s+/u', ' ', trim($text)) ?? trim($text);
+        if ($text === '') return ['—'];
+        $lines = [];
+        $line = '';
+        foreach (preg_split('/\s+/u', $text) ?: [] as $word) {
+            $candidate = $line === '' ? $word : $line.' '.$word;
+            if ($line !== '' && $pdf->GetStringWidth($this->text($candidate)) > $width) {
+                $lines[] = $line;
+                $line = $word;
+                continue;
+            }
+            $line = $candidate;
+        }
+        if ($line !== '') $lines[] = $line;
+
+        // Wrap unusually long unbroken codes too, rather than clipping the cell.
+        $result = [];
+        foreach ($lines as $item) {
+            while ($pdf->GetStringWidth($this->text($item)) > $width && mb_strlen($item) > 1) {
+                $chunk = '';
+                while ($item !== '' && $pdf->GetStringWidth($this->text($chunk.mb_substr($item, 0, 1))) <= $width) {
+                    $chunk .= mb_substr($item, 0, 1);
+                    $item = mb_substr($item, 1);
+                }
+                $result[] = $chunk;
+            }
+            if ($item !== '') $result[] = $item;
+        }
+        return $result ?: ['—'];
     }
 
     private function fitText(\FPDF $pdf, string $text, float $width): string

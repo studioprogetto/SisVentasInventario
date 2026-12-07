@@ -38,12 +38,6 @@
         });
         page.querySelector('#cat-close-dialog').addEventListener('click', () => dialog.close());
         const invalidEdit = page.querySelector('.cat-edit[open]');
-        if (invalidEdit) open(invalidEdit);
+        if (invalidEdit && !document.getElementById('system-feedback-dialog')?.open) open(invalidEdit);
     }
-    page.addEventListener('submit', event => {
-        const form = event.target;
-        if (!form.matches('.cat-state-form')) return;
-        const action = form.querySelector('[name="activo"]').value === '0' ? 'Desactivar' : 'Activar';
-        if (!window.confirm(action + ' categoría "' + form.dataset.categoryName + '"?')) event.preventDefault();
-    });
 })();

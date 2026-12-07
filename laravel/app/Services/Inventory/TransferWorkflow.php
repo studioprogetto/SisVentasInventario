@@ -24,7 +24,12 @@ final class TransferWorkflow
                 if ((int) $line['cantidad'] <= 0 || ! DB::table('productos')->where(['id_producto' => $line['id_producto'], 'activo' => 1])->exists()) {
                     throw ValidationException::withMessages(['productos' => 'Seleccione productos activos y cantidades positivas.']);
                 }
-                DB::table('detalle_transferencias')->insert(['id_transferencia' => $id, 'id_producto' => $line['id_producto'], 'cantidad' => $line['cantidad']]);
+                $unit = (string) ($line['unidad_medida'] ?? 'unidad');
+                $customUnit = trim((string) ($line['unidad_personalizada'] ?? ''));
+                if ($unit === 'otro' && $customUnit === '') {
+                    throw ValidationException::withMessages(['productos' => 'Especifica la unidad personalizada para cada producto marcado como «Otro».']);
+                }
+                DB::table('detalle_transferencias')->insert(['id_transferencia' => $id, 'id_producto' => $line['id_producto'], 'cantidad' => $line['cantidad'], 'unidad_medida' => $unit === 'otro' ? $customUnit : $unit]);
             }
             $this->audit->record($user, 'crear', 'transferencias', $id);
 
@@ -45,6 +50,15 @@ final class TransferWorkflow
                 throw ValidationException::withMessages(['productos' => 'Transferencia sin productos.']);
             }
             $this->stock->lockProducts($lines->pluck('id_producto')->all());
+            if ($target === 'enviada') {
+                foreach ($lines as $line) {
+                    $available = (int) DB::table('existencias')->where(['id_producto' => $line->id_producto, 'id_almacen' => $transfer->origen])->lockForUpdate()->value('stock');
+                    if ($available < (int) $line->cantidad) {
+                        $name = DB::table('productos')->where('id_producto', $line->id_producto)->value('nombre') ?? 'Producto';
+                        throw ValidationException::withMessages(['estado' => "No se pudo enviar la transferencia: {$name} tiene {$available} unidades disponibles en el almacén de origen y se solicitaron {$line->cantidad}. Ajusta la cantidad o repón existencias."]);
+                    }
+                }
+            }
             foreach ($lines as $line) {
                 if ($target === 'enviada') {
                     $this->stock->move($line->id_producto, $transfer->origen, -$line->cantidad, 'transferencia_salida', $user, $id);

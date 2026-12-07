@@ -27,7 +27,7 @@ final class BusinessCostsTest extends CommercialTestCase
         $result = app(PurchaseReceipt::class)->order($this->operator->getKey(), [
             'idempotency_key' => (string) Str::uuid(), 'id_proveedor' => $supplier, 'id_almacen' => $this->warehouse,
             'fecha_estimada' => today()->addDays(3)->toDateString(), 'estado' => 'pedido_realizado',
-            'productos' => [['id_producto' => $this->product, 'cantidad' => $quantity, 'costo_unitario' => $cost]],
+            'productos' => [['id_producto' => $this->product, 'cantidad' => $quantity, 'costo_unitario' => $cost, 'id_almacen' => $this->warehouse, 'unidad_medida' => 'unidad']],
         ]);
 
         return [$result['id_compra'], DB::table('detalle_compras')->where('id_compra', $result['id_compra'])->value('id_detalle_compra')];
@@ -137,7 +137,7 @@ final class BusinessCostsTest extends CommercialTestCase
         app(CashSession::class)->open($this->operator->getKey(), '0');
         app(SaleCheckout::class)->checkout($this->operator->getKey(), $this->cart(['id_cliente' => null]));
         $this->post(route('expenses.category'), ['nombre' => 'Servicios'])->assertRedirect();
-        $data = ['idempotency_key' => (string) Str::uuid(), 'nombre' => 'Electricidad', 'categoria' => DB::table('categorias_gasto')->value('id'), 'importe' => '12.00', 'fecha' => today()->toDateString(), 'responsable' => $this->operator->getKey(), 'metodo_pago' => 'efectivo'];
+        $data = ['idempotency_key' => (string) Str::uuid(), 'nombre' => 'Electricidad', 'categoria' => DB::table('categorias_gasto')->value('id'), 'importe' => '12.00', 'fecha' => today()->toDateString(), 'responsable' => $this->operator->getKey(), 'metodo_pago' => 'efectivo', 'periodicidad' => 'unica'];
         $this->post(route('expenses.store'), $data)->assertRedirect();
         $this->post(route('expenses.store'), $data)->assertRedirect();
         $this->assertDatabaseCount('gastos_externos', 1);
@@ -149,7 +149,8 @@ final class BusinessCostsTest extends CommercialTestCase
         $this->assertEquals(31.82, $report['utilidad_neta']);
         $this->put(route('expenses.update', $id), array_replace($data, ['importe' => '15', 'version' => 1]))->assertRedirect();
         $this->putJson(route('expenses.update', $id), array_replace($data, ['importe' => '20', 'version' => 1]))->assertUnprocessable();
-        $this->get(route('expenses.index'))->assertOk()->assertSee('Electricidad')->assertSee('Utilidad neta documentada');
+        $this->get(route('expenses.index'))->assertOk()->assertSee('Utilidad neta documentada');
+        $this->get(route('expenses.list'))->assertOk()->assertSee('Electricidad')->assertDontSee('Evolución del gasto');
         foreach (['gastos', 'resultados', 'recepciones'] as $type) {
             $this->get(route('reports.show', $type))->assertOk();
             $this->get(route('reports.show', ['type' => $type, 'formato' => 'pdf']))->assertOk()->assertHeader('Content-Type', 'application/pdf');
@@ -160,6 +161,29 @@ final class BusinessCostsTest extends CommercialTestCase
         $this->assertEquals(0, app(ReportQuery::class)->financialSummary(today()->toDateString(), today()->toDateString())['gastos_externos']);
     }
 
+    public function test_expense_module_opens_charts_and_links_to_separate_lists(): void
+    {
+        $this->admin();
+        $this->post(route('expenses.category'), ['nombre' => 'Servicios'])->assertRedirect();
+        $this->post(route('expenses.store'), [
+            'idempotency_key' => (string) Str::uuid(),
+            'nombre' => 'Electricidad',
+            'categoria' => DB::table('categorias_gasto')->where('nombre', 'Servicios')->value('id'),
+            'importe' => '12.00',
+            'fecha' => today()->toDateString(),
+            'responsable' => $this->operator->getKey(),
+            'metodo_pago' => 'transferencia',
+            'periodicidad' => 'unica',
+        ])->assertRedirect(route('expenses.list'));
+
+        $this->get(route('expenses.index'))->assertOk()
+            ->assertSeeInOrder(['Ver gastos', 'Ver categorías', 'Evolución del gasto', 'Utilidad neta documentada'])
+            ->assertDontSee('Electricidad');
+        $this->get(route('expenses.list', ['q' => 'Electricidad']))->assertOk()
+            ->assertSee('Electricidad')->assertSee('Ver gráficos')->assertDontSee('Evolución del gasto');
+        $this->get(route('expenses.categories'))->assertOk()->assertSee('Servicios')->assertSee('Nueva categoría');
+    }
+
     public function test_dashboard_low_stock_uses_sum_of_warehouses(): void
     {
         $this->admin();
@@ -167,28 +191,26 @@ final class BusinessCostsTest extends CommercialTestCase
         $summary = app(DashboardQuery::class)->summary();
         $this->assertSame('Productos bajos de stock', $summary['cards'][2]['label']);
         $this->assertSame('1', $summary['cards'][2]['value']);
-        $this->get(route('products.index', ['bajo' => 1]))->assertOk()->assertSee('Papel')->assertSee('Existencias por almacén');
+        $this->get(route('products.index', ['bajo' => 1]))->assertOk()->assertSee('Papel')->assertSee('Stock / mínimo');
         DB::table('existencias')->insert(['id_producto' => $this->product, 'id_almacen' => $this->destination, 'stock' => 1, 'saldo_inicial' => 1, 'created_at' => now()]);
         $this->assertSame('0', app(DashboardQuery::class)->summary()['cards'][2]['value']);
     }
 
-    public function test_multiple_products_receive_freight_in_the_documented_currency(): void
+    public function test_multiple_products_receive_freight_in_the_configured_currency(): void
     {
         $this->admin();
         $supplier = DB::table('proveedores')->insertGetId(['nombre_proveedor' => 'Importador'], 'id_proveedor');
         $second = DB::table('productos')->insertGetId(['nombre' => 'Segundo producto', 'id_almacen' => $this->warehouse, 'precio_compra' => 3, 'precio_venta' => 15, 'stock' => 0, 'stock_minimo' => 1, 'activo' => 1], 'id_producto');
-        $usd = DB::table('tipo_moneda')->insertGetId(['descripcion' => 'Dólares', 'simbolo' => '$', 'codigo' => 'USD', 'principal' => 0]);
-        DB::table('tipo_cambio')->insert(['id_moneda' => $usd, 'tipo_moneda' => 'USD', 'fecha' => today()->toDateString(), 'valor_soles' => '3.5']);
-        $data = ['idempotency_key' => (string) Str::uuid(), 'id_moneda' => $usd, 'id_proveedor' => $supplier, 'id_almacen' => $this->warehouse, 'fecha_estimada' => today()->addDays(2)->toDateString(), 'estado' => 'pedido_realizado',
-            'productos' => [['id_producto' => $this->product, 'cantidad' => 100, 'costo_unitario' => '2'], ['id_producto' => $second, 'cantidad' => 50, 'costo_unitario' => '3']]];
+        $data = ['idempotency_key' => (string) Str::uuid(), 'id_proveedor' => $supplier, 'id_almacen' => $this->warehouse, 'fecha_estimada' => today()->addDays(2)->toDateString(), 'estado' => 'pedido_realizado',
+            'productos' => [['id_producto' => $this->product, 'cantidad' => 100, 'costo_unitario' => '2', 'id_almacen' => $this->warehouse, 'unidad_medida' => 'unidad'], ['id_producto' => $second, 'cantidad' => 50, 'costo_unitario' => '3', 'id_almacen' => $this->destination, 'unidad_medida' => 'unidad']]];
         $order = $this->postJson(route('purchases.store'), $data)->assertOk()->json('id_compra');
         $lines = DB::table('detalle_compras')->where('id_compra', $order)->orderBy('id_producto')->get();
         $payload = ['idempotency_key' => (string) Str::uuid(), 'transporte' => '40', 'lineas' => [
             ['detalle' => $lines[0]->id_detalle_compra, 'buenas' => 100, 'defectuosas' => 0], ['detalle' => $lines[1]->id_detalle_compra, 'buenas' => 50, 'defectuosas' => 0]]];
         $this->postJson(route('purchases.receive', $order), $payload)->assertOk();
         $this->assertEquals(40, DB::table('lotes_compra')->sum('transporte_asignado'));
-        $this->assertEquals(1365, DB::table('lotes_compra')->sum('costo_total_base'));
-        $this->assertDatabaseHas('recepciones_compra', ['compra' => $order, 'transporte_base' => 140]);
+        $this->assertEquals(390, DB::table('lotes_compra')->sum('costo_total_base'));
+        $this->assertDatabaseHas('recepciones_compra', ['compra' => $order, 'transporte_base' => 40]);
     }
 
     public function test_missing_historical_cost_does_not_display_zero_profit_as_a_result(): void

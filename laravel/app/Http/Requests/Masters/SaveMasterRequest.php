@@ -29,4 +29,26 @@ final class SaveMasterRequest extends FormRequest
 
         return $rules;
     }
+
+    public function messages(): array
+    {
+        return [
+            'documento_identidad.unique' => 'No se puede guardar el cliente: ya existe otro cliente con ese DNI o documento de identidad.',
+            'ruc.unique' => 'No se puede guardar el proveedor: ya existe otro proveedor con ese RUC.',
+            'ruc.digits' => 'El RUC debe contener exactamente 11 dígitos.',
+            'nombre.unique' => 'Ya existe un registro con ese nombre. Verifica la información antes de continuar.',
+            'codigo.unique' => 'Ya existe una moneda con ese código ISO.',
+            'codigo.regex' => 'El código ISO debe contener exactamente tres letras mayúsculas, por ejemplo PEN.',
+            'email.email' => 'Ingresa un correo válido, por ejemplo nombre@correo.com.',
+            'precio_venta.min' => 'El precio del servicio debe ser mayor que S/ 0.00.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        $module = $this->route('maestro');
+        $fields = app(MasterData::class)->definition($module)['fields'];
+
+        return array_map(static fn (array $field): string => $field['label'], $fields);
+    }
 }

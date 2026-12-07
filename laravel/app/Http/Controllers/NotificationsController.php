@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Operations\OperationRequest;
 use App\Services\Notifications\Inbox;
+use App\Services\Notifications\LowStockAlerts;
 use App\Services\Sales\ReturnCredit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class NotificationsController extends Controller
 {
-    public function index(Request $request, Inbox $inbox)
+    public function index(Request $request, Inbox $inbox, LowStockAlerts $stockAlerts)
     {
         $user = $request->user();
         $inbox->sync($user);
@@ -22,9 +23,32 @@ class NotificationsController extends Controller
             $inbox->mine($user)->whereIn('id',$items->pluck('id'))->whereNull('leido')->update(['leido'=>now()]);
             foreach ($items as $item) $item->leido ??= now();
         }
+        $unreadCount = $trash ? 0 : $inbox->mine($user)->whereNull('eliminado')->whereNull('leido')->count();
+        $activeCount = $trash ? 0 : $inbox->mine($user)->whereNull('eliminado')->count();
         $requests = $user->isAdministrator() && !$trash
             ? DB::table('solicitudes_devolucion')->where('estado','pendiente')->orderBy('id')->paginate(12,['*'],'solicitudes')->withQueryString() : [];
-        return view('notifications.index',compact('items','trash','requests'));
+        $canSeeStock = ! $trash && $user->can('productos_ver_lista');
+        $lowStockCount = $canSeeStock ? $stockAlerts->count() : null;
+        $stockDetailUrl = $canSeeStock
+            ? ($user->can('reportes_ver_stock_bajo')
+                ? route('reports.show', ['type' => 'stock-bajo'])
+                : route('products.index', ['bajo' => 1, 'estado' => 'activos']))
+            : null;
+        $latest = $inbox->snapshot($user)['latest'];
+
+        return view('notifications.index', compact('items', 'trash', 'requests', 'unreadCount', 'activeCount', 'lowStockCount', 'stockDetailUrl', 'latest'));
+    }
+
+    public function status(Request $request, Inbox $inbox, LowStockAlerts $stockAlerts)
+    {
+        $user = $request->user();
+        $inbox->sync($user);
+        $status = $inbox->snapshot($user);
+        if ($user->can('productos_ver_lista')) {
+            $status['low_stock'] = $stockAlerts->count();
+        }
+
+        return response()->json($status, 200, ['Cache-Control' => 'no-store, private']);
     }
 
     public function preference(Request $request)
@@ -43,6 +67,28 @@ class NotificationsController extends Controller
             'leer'=>['leido'=>now()], 'pendiente'=>['leido'=>null],
         });
         return to_route('notifications.index',['conservar'=>1]);
+    }
+
+    public function bulk(Request $request, Inbox $inbox)
+    {
+        $action = $request->validate(['accion'=>'required|in:leer_todas,eliminar_todas'])['accion'];
+        $user = $request->user();
+        $inbox->sync($user);
+        $notifications = $inbox->mine($user)->whereNull('eliminado');
+
+        if ($action === 'leer_todas') {
+            $count = (clone $notifications)->whereNull('leido')->update(['leido'=>now()]);
+            $message = $count === 1
+                ? 'Se marcó 1 notificación como leída.'
+                : "Se marcaron {$count} notificaciones como leídas.";
+        } else {
+            $count = $notifications->update(['eliminado'=>now()]);
+            $message = $count === 1
+                ? 'Se movió 1 notificación a eliminadas. Se borrará definitivamente en 30 días.'
+                : "Se movieron {$count} notificaciones a eliminadas. Se borrarán definitivamente en 30 días.";
+        }
+
+        return to_route('notifications.index',['conservar'=>1])->with('status',$message);
     }
 
     public function requestReturn(OperationRequest $request, Inbox $inbox)
@@ -80,7 +126,7 @@ class NotificationsController extends Controller
                 }
             }
             DB::table('solicitudes_devolucion')->where('id',$id)->update(['estado'=>$decision,'revisor'=>$admin,'updated_at'=>now()]);
-            $inbox->send($row->usuario,'decision-'.$id,'Solicitud '.$decision,'Venta #'.$row->venta,route('sales.ticket',$row->venta));
+            $inbox->send($row->usuario,'decision-'.$id,'Solicitud '.$decision,'Solicitud de cambio o saldo '.$decision,route('sales.ticket',$row->venta));
         });
         return to_route('notifications.index')->with('status','Solicitud '.$decision.'.');
     }

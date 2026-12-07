@@ -32,4 +32,9 @@ final class DetalleCompra extends Model
     {
         return $this->belongsTo(Producto::class, 'id_producto', 'id_producto');
     }
+
+    public function almacen(): BelongsTo
+    {
+        return $this->belongsTo(Almacen::class, 'id_almacen', 'id');
+    }
 }

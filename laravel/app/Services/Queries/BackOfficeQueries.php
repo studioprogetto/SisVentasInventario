@@ -57,14 +57,14 @@ final class BackOfficeQueries
         return (array) $stats;
     }
 
-    public function search(string $term, ?int $category = null): array
+    public function search(string $term, ?int $category = null, ?int $warehouse = null): array
     {
         if (mb_strlen($term) < 2) {
             return [];
         }
         $products = DB::table('productos')->where('activo', 1)->where(SearchTerms::matching($term, ['nombre','codigo_barra']))
             ->when($category, fn ($query) => $query->where('id_categoria', $category))
-            ->limit(20)->get(['id_producto as id', 'nombre', 'precio_venta', DB::raw('(SELECT COALESCE(SUM(e.stock),0) FROM existencias e WHERE e.id_producto=productos.id_producto) as stock'), 'id_almacen'])->map(fn ($row) => (array) $row + ['tipo' => 'producto'])->all();
+            ->limit(20)->get(['id_producto as id', 'nombre', 'precio_venta', DB::raw('('.($warehouse ? 'SELECT COALESCE(MAX(e.stock),0)' : 'SELECT COALESCE(SUM(e.stock),0)').' FROM existencias e WHERE e.id_producto=productos.id_producto'.($warehouse ? ' AND e.id_almacen='.(int) $warehouse : '').') as stock'), 'id_almacen'])->map(fn ($row) => (array) $row + ['tipo' => 'producto'])->all();
         $services = DB::table('servicios')->where('activo', 1)->where(SearchTerms::matching($term, ['nombre']))->limit(10)->get(['id_servicio as id', 'nombre', 'precio_venta'])->map(fn ($row) => (array) $row + ['tipo' => 'servicio'])->all();
 
         return $category ? $products : array_merge($products, $services);
@@ -87,7 +87,10 @@ final class BackOfficeQueries
             ->when($filters['usuario'] ?? null, fn ($query, $name) => $query->whereHas('usuario', fn ($q) => $q->where(SearchTerms::matching($name, ['nombre_completo']))))
             ->when($filters['id_moneda'] ?? null, fn ($query, $id) => $query->where('id_moneda', $id))
             ->when($filters['metodo_pago'] ?? null, fn ($query, $method) => $query->where('metodo_pago', $method))
-            ->when($filters['estado'] ?? null, fn ($query, $state) => $query->where('estado', $state))->orderByDesc('id_venta')->paginate(config('business.pagination'))->withQueryString();
+            ->when($filters['estado'] ?? null, fn ($query, $state) => $query->where('estado', $state))
+            ->orderByDesc('fecha_venta')
+            ->orderByDesc('id_venta')
+            ->paginate(config('business.pagination'))->withQueryString();
     }
 
     public function sale(int $id): Venta
@@ -97,27 +100,38 @@ final class BackOfficeQueries
 
     public function purchases(): mixed
     {
-        return Compra::query()->with(['proveedor', 'almacen', 'detalles.producto'])->orderByDesc('id_compra')->paginate(config('business.pagination'));
+        return Compra::query()->with(['proveedor', 'almacen', 'detalles.producto'])
+            ->orderBy(Proveedor::select('nombre_proveedor')->whereColumn('proveedores.id_proveedor', 'compras.id_proveedor'))
+            ->orderBy('fecha_compra')->paginate(config('business.pagination'));
     }
 
     public function transfers(): mixed
     {
         return DB::table('transferencias')->join('almacenes as o', 'o.id', '=', 'transferencias.origen')->join('almacenes as d', 'd.id', '=', 'transferencias.destino')
-            ->select('transferencias.*', 'o.nombre as origen_nombre', 'd.nombre as destino_nombre')->orderByDesc('transferencias.id')->paginate(config('business.pagination'));
+            ->select('transferencias.*', 'o.nombre as origen_nombre', 'd.nombre as destino_nombre')->orderBy('o.nombre')->orderBy('d.nombre')->paginate(config('business.pagination'));
     }
 
     public function cash(int $user, bool $history = true): array
     {
         $active = TurnoCaja::query()->where(['id_usuario' => $user, 'estado' => 'abierto'])->with('ventas')->first();
+        $activeExternalExpenses = $active ? (float) DB::table('gastos_externos')->where(['id_turno' => $active->id_turno, 'estado' => 'activo'])->sum('importe') : 0.0;
+        $turns = ! $history ? null : TurnoCaja::query()->where('id_usuario', $user)->orderByDesc('fecha_apertura')->paginate(config('business.pagination'));
+        if ($turns) foreach ($turns as $turn) {
+            $turn->ingresos = (float) DB::table('ventas')->where('id_turno', $turn->id_turno)->whereIn('estado', ['completada', 'parcialmente_devuelta'])->sum('total_base');
+            $turn->costo_ventas = (float) DB::table('detalle_ventas as d')->join('ventas as v', 'v.id_venta', '=', 'd.id_venta')->where('v.id_turno', $turn->id_turno)->sum(DB::raw('d.cantidad * COALESCE(d.costo_unitario_base, 0)'));
+            $turn->gastos_externos = (float) DB::table('gastos_externos')->where(['id_turno' => $turn->id_turno, 'estado' => 'activo'])->sum('importe');
+            $turn->utilidad_bruta = $turn->ingresos - $turn->costo_ventas;
+            $turn->utilidad_neta = $turn->utilidad_bruta - $turn->gastos_externos;
+        }
 
-        return ['active' => $active, 'movements' => ! $history ? null : $active?->movimientos()->orderByDesc('fecha')->paginate(config('business.pagination'), ['*'], 'movimientos')->withQueryString(), 'turns' => ! $history ? null : TurnoCaja::query()->where('id_usuario', $user)->orderByDesc('id_turno')->paginate(config('business.pagination')),
+        return ['active' => $active, 'activeExternalExpenses' => $activeExternalExpenses, 'dailyFinancials' => app(\App\Services\Reports\ReportQuery::class)->financialSummary(today()->toDateString(), today()->toDateString()), 'monthlyExpenses' => (float) DB::table('gastos_externos')->where('estado','activo')->whereBetween('fecha',[today()->startOfMonth()->toDateString(),today()->toDateString()])->sum('importe'), 'monthlyFinancials' => app(\App\Services\Reports\ReportQuery::class)->financialSummary(today()->startOfMonth()->toDateString(), today()->toDateString()), 'movements' => ! $history ? null : $active?->movimientos()->orderBy('descripcion')->orderBy('fecha')->paginate(config('business.pagination'), ['*'], 'movimientos')->withQueryString(), 'turns' => $turns,
             'backupStatus' => DB::table('auditoria_operaciones')->where('id_usuario', $user)->whereIn('accion', ['backup_fallido', 'backup_cierre'])->orderByDesc('id')->first()];
     }
 
     public function ledger(int $id): array
     {
         return ['product' => Producto::with(['categoria', 'almacen'])->findOrFail($id),
-            'stocks' => DB::table('existencias')->join('almacenes', 'existencias.id_almacen', '=', 'almacenes.id')->where('id_producto', $id)->get(['existencias.*', 'almacenes.nombre']),
-            'movements' => DB::table('movimientos_inventario')->where('id_producto', $id)->orderByDesc('id_movimiento')->paginate(config('business.pagination'))];
+            'stocks' => DB::table('existencias')->join('almacenes', 'existencias.id_almacen', '=', 'almacenes.id')->where('id_producto', $id)->orderBy('almacenes.nombre')->get(['existencias.*', 'almacenes.nombre']),
+            'movements' => DB::table('movimientos_inventario as mi')->leftJoin('usuarios as u', 'u.id_usuario', '=', 'mi.id_usuario')->where('mi.id_producto', $id)->select('mi.fecha', 'mi.tipo_movimiento', 'mi.cantidad', 'mi.stock_anterior', 'mi.stock_nuevo', 'mi.motivo', 'u.nombre_completo as usuario')->orderBy('mi.fecha')->paginate(config('business.pagination'))];
     }
 }

@@ -27,7 +27,7 @@ final class OperationRequest extends FormRequest
             'observacion' => ['nullable', 'string', 'max:255'], 'usar_saldo' => ['nullable', 'boolean'],
             'accepted_total' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
         ];
-        $products = ['productos' => ['required', 'array', 'min:1', 'max:200'], 'productos.*.id_producto' => ['required', 'integer', 'distinct', 'exists:productos,id_producto'], 'productos.*.cantidad' => ['required', 'integer', 'min:1', 'max:100000']];
+        $products = ['productos' => ['required', 'array', 'min:1', 'max:200'], 'productos.*.id_producto' => ['required', 'integer', 'distinct', 'exists:productos,id_producto'], 'productos.*.cantidad' => ['required', 'integer', 'min:1', 'max:100000'], 'productos.*.unidad_medida' => ['required', 'string', Rule::in(['unidad','caja','paquete','plancha','botella','bolsa','docena','metro','rollo','otro'])], 'productos.*.unidad_personalizada' => ['required_if:productos.*.unidad_medida,otro','nullable','string','max:30']];
         $return = ['id_venta_original' => ['required', 'integer', 'exists:ventas,id_venta'], 'productos' => ['required', 'array', 'min:1', 'max:200'],
             'productos.*.id_detalle_venta' => ['required', 'integer', 'distinct'], 'productos.*.cantidad' => ['required', 'integer', 'min:1', 'max:100000'], 'observacion' => ['required', 'string', 'max:255']];
         $return['destino'] = ['sometimes', Rule::in(['saldo', 'cambio'])];
@@ -43,7 +43,7 @@ final class OperationRequest extends FormRequest
             'sales.quote' => $sale,
             'returns.request', 'sales.return' => $key + $return,
             'sales.exchange' => $key + $return + $sale,
-            'purchases.store' => $key + $products + ['estado'=>['required',Rule::in(['borrador','pendiente_envio','pedido_realizado'])], 'fecha_estimada'=>['nullable','date_format:Y-m-d','after_or_equal:today'],'observaciones'=>['nullable','string','max:2000'],'id_proveedor' => ['required', 'integer', 'exists:proveedores,id_proveedor'], 'id_almacen' => ['required', 'integer', 'exists:almacenes,id'], 'id_moneda' => ['nullable', 'integer', 'exists:tipo_moneda,id'], 'productos.*.costo_unitario' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999']],
+            'purchases.store' => $key + $products + ['estado'=>['required',Rule::in(['borrador','pendiente_envio','pedido_realizado'])], 'fecha_estimada'=>['nullable','date_format:Y-m-d','after_or_equal:today'],'observaciones'=>['nullable','string','max:2000'],'id_proveedor' => ['required', 'integer', 'exists:proveedores,id_proveedor'], 'productos.*.id_almacen' => ['required','integer',Rule::exists('almacenes','id')->where('activo',1)], 'productos.*.costo_unitario' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999']],
             'transfers.store' => $key + $products + ['origen' => ['required', 'integer', 'exists:almacenes,id'], 'destino' => ['required', 'integer', 'different:origen', 'exists:almacenes,id']],
             'transfers.transition' => ['estado' => ['required', Rule::in(['enviada', 'recibida', 'cancelada'])]],
             'inventory.adjust' => $key + ['id_producto' => ['required', 'integer', 'exists:productos,id_producto'], 'id_almacen' => ['required', 'integer', 'exists:almacenes,id'], 'delta' => ['required', 'integer', 'not_in:0', 'between:-100000,100000'], 'motivo' => ['required', 'string', 'min:5', 'max:255']],
@@ -52,5 +52,20 @@ final class OperationRequest extends FormRequest
             'cash.movement' => $key + ['monto' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999'], 'tipo_movimiento' => ['required', Rule::in(['ingreso', 'egreso'])], 'descripcion' => ['required', 'string', 'min:3', 'max:255']],
             default => [],
         };
+    }
+
+    public function messages(): array
+    {
+        return [
+            'productos.required' => 'Añade al menos un producto antes de guardar.',
+            'productos.*.id_producto.distinct' => 'El producto ya está añadido. Cambia la cantidad de la línea existente.',
+            'productos.*.cantidad.min' => 'La cantidad debe ser al menos 1.',
+            'productos.*.unidad_medida.required' => 'Selecciona la unidad de compra o traslado para cada producto.',
+            'productos.*.unidad_personalizada.required_if' => 'Especifica la unidad personalizada para cada producto marcado como «Otro».',
+            'productos.*.id_almacen.required' => 'Selecciona el almacén receptor para cada producto de la orden.',
+            'productos.*.id_almacen.exists' => 'Uno de los almacenes receptores ya no está disponible. Actualiza la página y vuelve a intentarlo.',
+            'origen.different' => 'El almacén de origen y el de destino deben ser diferentes.',
+            'destino.different' => 'El almacén de origen y el de destino deben ser diferentes.',
+        ];
     }
 }

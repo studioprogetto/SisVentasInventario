@@ -61,4 +61,17 @@ final class CategoriaController extends Controller
 
         return back()->with('status', 'Estado de categoría actualizado.');
     }
+
+    public function publication(Request $request, Categoria $categoria): RedirectResponse
+    {
+        Gate::authorize('update', $categoria);
+        $data = $request->validate(['publicado' => ['required', 'boolean']]);
+        $categoria->setAttribute('publicado', $data['publicado']);
+        $categoria->save();
+        app(AuditTrail::class)->record((int) $request->user()->getKey(), 'publicacion_web', 'categorias', $categoria->getKey(), $data);
+
+        return back()->with('status', $data['publicado']
+            ? 'Categoría publicada en el catálogo del sitio web.'
+            : 'Categoría retirada del catálogo del sitio web.');
+    }
 }

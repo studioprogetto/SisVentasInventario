@@ -37,7 +37,7 @@ final class ArchitectureTest extends TestCase
                 continue;
             }
             $source = file_get_contents($file->getPathname());
-            $this->assertDoesNotMatchRegularExpression('/\$_(?:SESSION|POST|GET|FILES)|\bglobal\s+\$|\bmysqli\b|\brequire_once\b|\bheader\s*\(|\bexit\s*[;(]/', $source, $file->getPathname());
+            $this->assertDoesNotMatchRegularExpression('/\$_(?:SESSION|POST|GET|FILES)|\bglobal\s+\$|\bmysqli\b|\brequire_once\b|(?<!->)\bheader\s*\(|\bexit\s*[;(]/', $source, $file->getPathname());
         }
     }
 }

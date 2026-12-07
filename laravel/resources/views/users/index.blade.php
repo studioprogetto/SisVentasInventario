@@ -60,11 +60,12 @@
         <div class="table-wrap users-table-wrap">
             <table>
                 <caption class="sr-only">Listado de usuarios del sistema</caption>
-                <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <thead><tr><th>N.º</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
                 <tbody>
                 @forelse($users as $user)
                     @php $initials = collect(preg_split('/\s+/', trim($user->nombre_completo)))->filter()->take(2)->map(fn($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode(''); @endphp
                     <tr>
+                        <td>{{ ($users->firstItem() ?? 1) + $loop->index }}</td>
                         <td><div class="user-identity"><span class="user-avatar">{{ $initials ?: 'U' }}</span><div><strong>{{ $user->nombre_completo }}</strong><small>{{ '@'.$user->username }}</small></div></div></td>
                         <td><span class="user-role">{{ $user->rol?->nombre_rol ?? 'Sin rol' }}</span></td>
                         <td><span class="user-status {{ $user->activo ? 'active' : 'inactive' }}">{{ $user->activo ? 'Activo' : 'Inactivo' }}</span></td>
@@ -78,7 +79,7 @@
                         </div></td>
                     </tr>
                 @empty
-                    <tr><td colspan="4"><div class="empty-state"><strong>No hay usuarios registrados</strong><span>Crea el primer usuario para comenzar a gestionar accesos.</span></div></td></tr>
+                    <tr><td colspan="5"><div class="empty-state"><strong>No hay usuarios registrados</strong><span>Crea el primer usuario para comenzar a gestionar accesos.</span></div></td></tr>
                 @endforelse
                 </tbody>
             </table>

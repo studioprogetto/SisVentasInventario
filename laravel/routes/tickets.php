@@ -16,7 +16,14 @@ Route::middleware(['auth', 'active', 'activity', 'can:ventas_crear'])->group(fun
 Route::get('ticket/pantalla/{token}', [Tickets::class, 'customerScreen'])->where('token', '[a-f0-9]{64}')->name('tickets.customerScreen');
 Route::get('ticket/pantalla/{token}/estado', [Tickets::class, 'customerScreen'])->where('token', '[a-f0-9]{64}')->name('tickets.screenData');
 
-Route::middleware('throttle:60,1')->group(function () {
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('pantalla-cliente/{token}', [\App\Http\Controllers\PosCustomerDisplayController::class, 'show'])
+        ->where('token', '[a-f0-9]{64}')->name('pos.customer-display.show');
+    Route::get('pantalla-cliente/{token}/estado', [\App\Http\Controllers\PosCustomerDisplayController::class, 'state'])
+        ->where('token', '[a-f0-9]{64}')->name('pos.customer-display.state');
+});
+
+Route::middleware('throttle:600,1')->group(function () {
     Route::get('ticket/portal', [Tickets::class, 'portal'])->name('tickets.portal');
     Route::get('ticket/acceso/{token}', [Tickets::class, 'confirm'])->where('token', '[a-f0-9]{64}')->name('tickets.confirm');
     Route::post('ticket/acceso/{token}', [Tickets::class, 'claim'])->where('token', '[a-f0-9]{64}')->name('tickets.claim');

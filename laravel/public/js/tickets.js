@@ -2,7 +2,8 @@
     function draw(element, url) {
         element.replaceChildren();
         if (!url) return;
-        const code = qrcode(0, 'M');
+        if (typeof window.qrcode !== 'function') throw new Error('No se pudo cargar el generador del código QR.');
+        const code = window.qrcode(0, 'M');
         code.addData(url);
         code.make();
         const image = new Image();
@@ -60,7 +61,7 @@
                     share.href = 'https://wa.me/?text=' + encodeURIComponent('Tu ticket de compra: ' + state.url);
                     share.hidden = false;
                 }
-                label = 'Ticket #' + state.ticket;
+                label = 'Comprobante listo';
                 expires = state.remaining === null ? null : Date.now() + state.remaining * 1000;
                 status.textContent = label + ' · Disponible para escanear';
                 countdown();

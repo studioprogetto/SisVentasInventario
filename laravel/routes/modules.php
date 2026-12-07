@@ -15,11 +15,17 @@ use App\Http\Controllers\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('gastos', [\App\Http\Controllers\ExpenseController::class,'index'])->middleware('can:gastos_ver')->name('expenses.index');
+Route::get('gastos/listado', [\App\Http\Controllers\ExpenseController::class,'listing'])->middleware('can:gastos_ver')->name('expenses.list');
+Route::get('gastos/categorias', [\App\Http\Controllers\ExpenseController::class,'categories'])->middleware('can:gastos_ver')->name('expenses.categories');
 Route::get('gastos/{id}/sustento', [\App\Http\Controllers\ExpenseController::class,'attachment'])->whereNumber('id')->middleware('can:gastos_ver')->name('expenses.attachment');
 Route::get('venta', [PageController::class, 'pos'])->middleware('can:ventas_crear')->name('sales.pos');
 Route::middleware(['can:ventas_crear', 'throttle:120,1'])->group(function (): void {
     Route::get('pos/items', [PosController::class, 'items'])->name('pos.items');
     Route::get('pos/clientes/{id}', [PosController::class, 'client'])->whereNumber('id')->name('pos.client');
+    Route::post('pos/pantalla-cliente/{token}', [\App\Http\Controllers\PosCustomerDisplayController::class, 'publish'])
+        ->where('token', '[a-f0-9]{64}')->name('pos.customer-display.publish');
+    Route::delete('pos/pantalla-cliente/{token}', [\App\Http\Controllers\PosCustomerDisplayController::class, 'close'])
+        ->where('token', '[a-f0-9]{64}')->name('pos.customer-display.close');
 });
 Route::get('pos/imagenes/{id}', [PosController::class, 'image'])->whereNumber('id')->middleware('can:ventas_crear')->name('pos.image');
 Route::post('venta/cotizar', [\App\Http\Controllers\Operations\SaleController::class, 'quote'])->middleware('can:ventas_crear')->name('sales.quote');
@@ -38,6 +44,7 @@ Route::get('producto/generarEtiquetas', LabelController::class)->middleware('can
 Route::get('producto/{id}/kardex', [ProductController::class, 'ledger'])->whereNumber('id')->middleware('can:productos_ver_detalle')->name('products.ledger');
 Route::get('usuario', [UserController::class, 'index'])->middleware('can:usuarios_ver_lista')->name('users.index');
 Route::get('notificaciones', [\App\Http\Controllers\NotificationsController::class,'index'])->name('notifications.index');
+Route::get('notificaciones/estado', [\App\Http\Controllers\NotificationsController::class,'status'])->middleware('throttle:30,1')->name('notifications.status');
 Route::get('perfil/foto', [ProfileController::class, 'photo'])->name('profile.photo');
 Route::get('perfil', [ProfileController::class, 'index'])->name('profile.index');
 Route::get('configuracion', [BusinessSettingsController::class, 'index'])->middleware('can:admin_gestionar_roles')->name('settings.business');
@@ -56,8 +63,11 @@ Route::middleware('writable')->group(function (): void {
     Route::put('gastos/{id}', [\App\Http\Controllers\ExpenseController::class,'save'])->whereNumber('id')->middleware('can:gastos_editar')->name('expenses.update');
     Route::post('gastos/{id}/anular', [\App\Http\Controllers\ExpenseController::class,'cancel'])->whereNumber('id')->middleware('can:gastos_anular')->name('expenses.cancel');
     Route::post('gastos/categorias', [\App\Http\Controllers\ExpenseController::class,'category'])->middleware('can:admin_gestionar_roles')->name('expenses.category');
+    Route::put('gastos/categorias/{id}', [\App\Http\Controllers\ExpenseController::class,'updateCategory'])->whereNumber('id')->middleware('can:admin_gestionar_roles')->name('expenses.category.update');
+    Route::patch('gastos/categorias/{id}/estado', [\App\Http\Controllers\ExpenseController::class,'categoryState'])->whereNumber('id')->middleware('can:admin_gestionar_roles')->name('expenses.category.state');
 
     Route::post('notificaciones/preferencia', [\App\Http\Controllers\NotificationsController::class,'preference'])->name('notifications.preference');
+    Route::post('notificaciones/acciones-masivas', [\App\Http\Controllers\NotificationsController::class,'bulk'])->name('notifications.bulk');
     Route::patch('notificaciones/{id}', [\App\Http\Controllers\NotificationsController::class,'update'])->whereNumber('id')->name('notifications.update');
     Route::post('solicitudes/devolucion', [\App\Http\Controllers\NotificationsController::class,'requestReturn'])->middleware('can:solicitar_devolucion')->name('returns.request');
     Route::post('solicitudes/{id}/decision', [\App\Http\Controllers\NotificationsController::class,'decide'])->whereNumber('id')->name('returns.decide');

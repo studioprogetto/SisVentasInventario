@@ -42,7 +42,23 @@ final class ReportPresentation
 
     public static function fieldLabel(string $field): string
     {
+        if ($field === 'numero') return 'N.º';
+
         return self::FIELD_LABELS[$field] ?? mb_convert_case(str_replace('_', ' ', $field), MB_CASE_TITLE, 'UTF-8');
+    }
+
+    /** Replace database keys with a presentation-only consecutive row number. */
+    public static function numberedRecord(array $record, int $number): array
+    {
+        $visible = [];
+        foreach ($record as $field => $value) {
+            if (preg_match('/^(?:id(?:_|$)|operacion|venta|compra|recepcion|movimiento|turno|referencia|cambio|venta_original|venta_nueva|registro)$/iu', (string) $field)) {
+                continue;
+            }
+            $visible[$field] = $value;
+        }
+
+        return ['numero' => $number] + $visible;
     }
 
     public static function isMoneyField(string $field): bool
@@ -66,23 +82,22 @@ final class ReportPresentation
         if ($type === 'recepciones') {
             return DB::query()->fromSub(clone $query, 'lote')->selectRaw("CASE WHEN defectuoso=1 THEN 'Defectuoso' ELSE 'Conforme' END as condicion, SUM(costo_total_PEN) as total")->groupBy('defectuoso')->pluck('total', 'condicion')->all();
         }
+        if ($type === 'top-productos') {
+            return (clone $query)->pluck('unidades_netas', 'producto')->all();
+        }
         $field = match ($type) {
             'ventas' => 'pago',
-            'compras', 'caja', 'saldos', 'devoluciones' => 'estado',
+            'compras', 'caja', 'saldos' => 'estado',
             'movimientos', 'movimientos-caja' => 'causa',
             'metodos-pago' => 'pago',
             'proveedores' => 'activo',
             'clientes' => 'sellos',
             'inventario', 'stock-bajo' => 'CASE WHEN stock <= 0 THEN \'Agotado\' WHEN stock <= minimo THEN \'En mínimo\' ELSE \'Sobre mínimo\' END',
-            'top-productos' => 'nombre',
             'rentabilidad' => 'moneda',
+            'devoluciones' => 'tipo',
         };
         $counts = DB::query()->fromSub(clone $query, 'detalle')->selectRaw("$field AS etiqueta, COUNT(*) AS registros")
             ->groupByRaw($field)->orderByDesc('registros')->orderBy('etiqueta')->limit(6)->get();
-        if ($type === 'top-productos') {
-            return (clone $query)->pluck('unidades_netas', 'nombre')->all();
-        }
-
         return $counts->mapWithKeys(fn ($row) => [($type === 'proveedores' ? ($row->etiqueta ? 'Activos' : 'Inactivos') : ($row->etiqueta ?? 'Sin documentar')) => (int) $row->registros])->all();
     }
 }

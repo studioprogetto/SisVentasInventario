@@ -139,6 +139,35 @@
       if (event.key === 'Escape') dismiss();
     });
   }
+  const feedbackDialog = document.getElementById('system-feedback-dialog');
+  if (feedbackDialog) {
+    const resumeForm = () => {
+      const productDialog = document.querySelector('.product-modal[data-reopen]');
+      if (productDialog && !productDialog.open) {
+        productDialog.showModal?.();
+        productDialog.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+        return;
+      }
+      const categoryEdit = document.querySelector('.categories-page .cat-edit[data-reopen] > summary');
+      if (categoryEdit) {
+        categoryEdit.click();
+        return;
+      }
+      const inlineEdit = document.querySelector('details[data-reopen] input:not([type="hidden"]), details[open] input:not([type="hidden"])');
+      if (inlineEdit) {
+        inlineEdit.focus();
+        return;
+      }
+      const createDialog = document.querySelector('.create-dialog[data-reopen]');
+      if (createDialog && !createDialog.open) {
+        createDialog.showModal?.();
+        createDialog.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+      }
+    };
+    feedbackDialog.querySelector('[data-dismiss-feedback]')?.addEventListener('click', () => feedbackDialog.close());
+    feedbackDialog.addEventListener('close', resumeForm, {once:true});
+    feedbackDialog.showModal?.();
+  }
   const printTicket = () => window.print();
   const saveTicketAsPdf = () => {
     const previousTitle = document.title;
@@ -154,8 +183,37 @@
   };
   document.querySelectorAll('[data-print-ticket], [data-print]').forEach(button => button.addEventListener('click', printTicket));
   document.querySelectorAll('[data-save-pdf]').forEach(button => button.addEventListener('click', saveTicketAsPdf));
+  const confirmDialog = document.getElementById('system-confirm-dialog');
+  const confirmMessage = confirmDialog?.querySelector('#system-confirm-message');
+  const confirmAccept = confirmDialog?.querySelector('[data-confirm-accept]');
+  let pendingConfirmation = null;
   document.addEventListener('submit', event => {
-    if (event.target.matches('form[data-confirm]') && !window.confirm(event.target.dataset.confirm)) event.preventDefault();
+    const form = event.target;
+    if (!form.matches('form[data-confirm]')) return;
+    if (form.dataset.confirmApproved === '1') {
+      delete form.dataset.confirmApproved;
+      return;
+    }
+    event.preventDefault();
+    pendingConfirmation = form;
+    if (!confirmDialog || typeof confirmDialog.showModal !== 'function') return;
+    confirmMessage.textContent = form.dataset.confirm || 'Confirma que deseas continuar.';
+    const destructive = /desactiv|elimin|borr|anul|cancel|rechaz/i.test(confirmMessage.textContent);
+    confirmAccept.classList.toggle('is-danger', destructive);
+    confirmAccept.style.background = destructive ? '#ad2940' : '#166b50';
+    confirmDialog.showModal();
+  });
+  confirmDialog?.querySelector('[data-confirm-cancel]')?.addEventListener('click', () => {
+    pendingConfirmation = null;
+    confirmDialog.close();
+  });
+  confirmDialog?.querySelector('[data-confirm-accept]')?.addEventListener('click', () => {
+    const form = pendingConfirmation;
+    pendingConfirmation = null;
+    confirmDialog.close();
+    if (!form) return;
+    form.dataset.confirmApproved = '1';
+    form.requestSubmit();
   });
   const timers = new WeakMap();
   const invalidate=form=>{if(form?.matches('[data-pos]'))return;const button=form?.querySelector('[data-confirm-sale]');if(button){button.disabled=true;form.dataset.revision=String(Number(form.dataset.revision||0)+1);form.querySelector('[name=accepted_total]').value='';}};
@@ -179,29 +237,39 @@
     if (!input) return;
     clearTimeout(timers.get(input));
     const line = input.closest('[data-line]');
-    const select = line.querySelector('[data-item-result]');
-    line.querySelector('[data-item-id]').value = '';
+    const picker = input.closest('[data-item-picker]');
+    const select = (line || picker)?.querySelector('[data-item-result]');
+    if (!select) return;
+    if (line) line.querySelector('[data-item-id]').value = '';
+    if (picker) picker.querySelector('[data-add-selected-item]').disabled = true;
     const term = input.value.trim();
-    select.replaceChildren(new Option('Selecciona un resultado', ''));
+    select.replaceChildren(new Option(picker ? 'Buscando…' : 'Selecciona un resultado', ''));
     if (term.length < 2) return;
     timers.set(input, setTimeout(async () => {
       const url = new URL(input.form.dataset.itemUrl);
       url.searchParams.set('term', term);
       const category=input.form.querySelector('[data-category-filter]')?.value;if(category)url.searchParams.set('categoria',category);
+      const origin=input.form.dataset.transferForm ? input.form.querySelector('[name="origen"]')?.value : null;
+      if(origin)url.searchParams.set('almacen',origin);
       try {
         const response = await fetch(url, {headers:{Accept:'application/json'}, credentials:'same-origin'});
         if (!response.ok) throw new Error('No se pudo consultar el catálogo.');
         const items = await response.json();
         if (input.value.trim() !== term) return;
-        select.replaceChildren(new Option('Selecciona un resultado', ''));
+        select.replaceChildren(new Option(picker ? 'Selecciona el producto que deseas añadir' : 'Selecciona un resultado', ''));
         for (const item of items) {
           if (input.form.hasAttribute('data-products-only') && item.tipo !== 'producto') continue;
           const option = new Option(`${item.nombre} · ${item.tipo}${item.stock !== undefined ? ' · disponible: '+item.stock : ''}`, `${item.tipo}:${item.id}`);
           option.item = item;
           select.add(option);
         }
-        line.querySelector('[data-price]').textContent = select.options.length > 1 ? 'Selecciona el producto encontrado.' : 'No hay coincidencias.';
-      } catch (error) { line.querySelector('[data-price]').textContent = error.message; }
+        const message=select.options.length > 1 ? 'Selecciona un resultado para añadirlo.' : 'No se encontraron productos con ese texto.';
+        if (picker) picker.querySelector('[data-picker-status]').textContent=message;
+        else line.querySelector('[data-price]').textContent=message;
+      } catch (error) {
+        if (picker) picker.querySelector('[data-picker-status]').textContent=error.message;
+        else line.querySelector('[data-price]').textContent=error.message;
+      }
     }, 300));
   });
   document.querySelectorAll('[data-client-search]').forEach(input=>input.addEventListener('input',()=>{
@@ -214,19 +282,103 @@
     },300));
   }));
   document.addEventListener('change', event => {
+    const origin = event.target.closest('form[data-transfer-form] [name="origen"]');
+    if (origin) {
+      const form = origin.form;
+      const refreshStock = async () => {
+        for (const line of form.querySelectorAll('[data-line]')) {
+          const title = line.querySelector('[data-line-title]')?.textContent?.trim();
+          if (!title) continue;
+          const url = new URL(form.dataset.itemUrl);
+          url.searchParams.set('term', title);
+          url.searchParams.set('almacen', origin.value);
+          try {
+            const response = await fetch(url, {headers:{Accept:'application/json'}, credentials:'same-origin'});
+            if (!response.ok) continue;
+            const item = (await response.json()).find(row => String(row.id) === line.dataset.productId);
+            const count = Number(item?.stock ?? 0);
+            line.querySelector('[data-line-stock]').textContent = `${count} unidades`;
+            line.querySelector('[data-price]').textContent = item ? `Disponible en el nuevo origen: ${count} unidades.` : 'No se encontró disponibilidad para este producto en el origen seleccionado.';
+            const all = line.querySelector('[data-transfer-all]');
+            if (all) { all.dataset.stock = String(count); all.disabled = count < 1; all.textContent = `Transferir todo (${count})`; }
+          } catch {}
+        }
+      };
+      refreshStock();
+    }
+    const unitSelect = event.target.closest('[data-line-unit]');
+    if (unitSelect) {
+      const custom = unitSelect.closest('[data-line]').querySelector('[data-custom-unit-wrap]');
+      custom.hidden = unitSelect.value !== 'otro';
+      custom.querySelector('[data-custom-unit]').required = !custom.hidden;
+      return;
+    }
     const select = event.target.closest('[data-item-result]');
     if (!select) return;
     const line = select.closest('[data-line]');
     const item = select.selectedOptions[0]?.item;
+    const picker = select.closest('[data-item-picker]');
+    if (picker) {
+      picker.querySelector('[data-add-selected-item]').disabled = !item;
+      picker.querySelector('[data-picker-status]').textContent = item ? `${item.nombre} seleccionado · ${item.stock ?? 0} disponibles en el origen.` : 'Selecciona un resultado para continuar.';
+      return;
+    }
     line.querySelector('[data-item-id]').value = item?.id || '';
     if (line.querySelector('[data-item-type]')) line.querySelector('[data-item-type]').value = item?.tipo || 'producto';
     if (item?.id_almacen && line.querySelector('[data-warehouse]')) line.querySelector('[data-warehouse]').value = item.id_almacen;
     line.querySelector('[data-price]').textContent = item ? `Precio de catálogo en moneda principal: ${Number(item.precio_venta).toFixed(2)}` : '';
   });
   document.addEventListener('click', event => {
+    const transferAll = event.target.closest('[data-transfer-all]');
+    if (transferAll) {
+      const quantity = transferAll.closest('[data-line]').querySelector('[data-line-quantity]');
+      quantity.value = transferAll.dataset.stock || '0';
+      quantity.dispatchEvent(new Event('input', {bubbles:true}));
+      return;
+    }
     const add = event.target.closest('[data-add-line]');
     const remove = event.target.closest('[data-remove-line]');
-    if (!add && !remove) return;
+    const addSelected = event.target.closest('[data-add-selected-item]');
+    if (!add && !remove && !addSelected) return;
+    if (addSelected) {
+      const form = addSelected.closest('form');
+      const picker = addSelected.closest('[data-item-picker]');
+      const selected = picker.querySelector('[data-item-result]').selectedOptions[0];
+      const item = selected?.item;
+      if (!item) return;
+      const container = form.querySelector('[data-lines]');
+      if ([...container.querySelectorAll('[data-line]')].some(row => row.dataset.productId === String(item.id))) {
+        picker.querySelector('[data-picker-status]').textContent = 'Este producto ya está añadido. Ajusta su cantidad en la línea existente.';
+        return;
+      }
+      const row = form.querySelector('[data-line-template]').content.firstElementChild.cloneNode(true);
+      row.dataset.productId = item.id;
+      row.querySelector('[data-item-id]').value = item.id;
+      row.querySelector('[data-line-title]').textContent = item.nombre;
+      row.querySelector('[data-price]').textContent = `Precio de catálogo: S/ ${Number(item.precio_venta || 0).toFixed(2)}${item.stock !== undefined ? ` · ${item.stock} disponibles en el almacén de origen` : ''}`;
+      if (row.querySelector('[data-line-stock]')) row.querySelector('[data-line-stock]').textContent = `${item.stock ?? 0} unidades`;
+      const allButton = row.querySelector('[data-transfer-all]');
+      if (allButton) {
+        allButton.dataset.stock = String(item.stock ?? 0);
+        allButton.disabled = Number(item.stock ?? 0) < 1;
+        allButton.textContent = `Transferir todo (${item.stock ?? 0})`;
+      }
+      container.append(row);
+      const index = container.querySelectorAll('[data-line]').length - 1;
+      row.querySelector('[data-item-id]').name = `productos[${index}][id_producto]`;
+      row.querySelector('[data-line-quantity]').name = `productos[${index}][cantidad]`;
+      row.querySelector('[data-line-unit]').name = `productos[${index}][unidad_medida]`;
+      row.querySelector('[data-custom-unit]').name = `productos[${index}][unidad_personalizada]`;
+      row.querySelector('[data-line-cost]')?.setAttribute('name', `productos[${index}][costo_unitario]`);
+      row.querySelector('[data-line-warehouse]')?.setAttribute('name', `productos[${index}][id_almacen]`);
+      picker.querySelector('[data-item-search]').value = '';
+      picker.querySelector('[data-item-result]').replaceChildren(new Option('Escribe para buscar y selecciona un producto', ''));
+      addSelected.disabled = true;
+      picker.querySelector('[data-picker-status]').textContent = `${item.nombre} añadido. Busca otro producto para continuar.`;
+      invalidate(form);
+      picker.querySelector('[data-item-search]').focus();
+      return;
+    }
     const form = (add || remove).closest('form');
     const container = form.querySelector('[data-lines]');
     invalidate(form);
@@ -237,10 +389,46 @@
       clone.querySelector('[data-price]').textContent = '';
       container.append(clone);
       clone.querySelector('input').focus();
-    } else if (container.children.length > 1) remove.closest('[data-line]').remove();
+    } else if (container.children.length > 1 || container.hasAttribute('data-allow-empty')) remove.closest('[data-line]').remove();
     for (const [index,line] of [...container.children].entries()) {
       line.querySelectorAll('[name]').forEach(input => { input.name = input.name.replace(/\[\d+\]/,`[${index}]`); });
     }
+  });
+  document.querySelectorAll('form [data-restored-lines]').forEach(script => {
+    const form = script.closest('form');
+    const container = form?.querySelector('[data-lines]');
+    const template = form?.querySelector('[data-line-template]');
+    if (!container || !template) return;
+    let restored = [];
+    try { restored = JSON.parse(script.textContent || '[]'); } catch {}
+    restored.forEach((item, index) => {
+      const row = template.content.firstElementChild.cloneNode(true);
+      row.dataset.productId = item.id;
+      row.querySelector('[data-item-id]').value = item.id;
+      row.querySelector('[data-item-id]').name = `productos[${index}][id_producto]`;
+      row.querySelector('[data-line-title]').textContent = item.nombre;
+      row.querySelector('[data-line-quantity]').value = item.cantidad || 1;
+      row.querySelector('[data-line-quantity]').name = `productos[${index}][cantidad]`;
+      const unit = row.querySelector('[data-line-unit]');
+      const allowed = [...unit.options].some(option => option.value === item.unidad_medida);
+      unit.value = allowed ? (item.unidad_medida || 'unidad') : 'otro';
+      row.querySelector('[data-line-unit]').name = `productos[${index}][unidad_medida]`;
+      const custom = row.querySelector('[data-custom-unit-wrap]');
+      const customValue = item.unidad_personalizada || (allowed ? '' : item.unidad_medida);
+      custom.hidden = unit.value !== 'otro';
+      custom.querySelector('[data-custom-unit]').required = !custom.hidden;
+      custom.querySelector('[data-custom-unit]').value = customValue || '';
+      custom.querySelector('[data-custom-unit]').name = `productos[${index}][unidad_personalizada]`;
+      row.querySelector('[data-line-cost]')?.setAttribute('name', `productos[${index}][costo_unitario]`);
+      if (row.querySelector('[data-line-cost]')) row.querySelector('[data-line-cost]').value = item.costo_unitario || '';
+      const lineWarehouse = row.querySelector('[data-line-warehouse]');
+      if (lineWarehouse) { lineWarehouse.name = `productos[${index}][id_almacen]`; lineWarehouse.value = item.id_almacen || lineWarehouse.value; }
+      row.querySelector('[data-price]').textContent = `Producto recuperado · ${item.stock ?? 0} disponibles.`;
+      if (row.querySelector('[data-line-stock]')) row.querySelector('[data-line-stock]').textContent = `${item.stock ?? 0} unidades`;
+      const all = row.querySelector('[data-transfer-all]');
+      if (all) { all.dataset.stock = String(item.stock ?? 0); all.disabled = Number(item.stock ?? 0) < 1; all.textContent = `Transferir todo (${item.stock ?? 0})`; }
+      container.append(row);
+    });
   });
   document.querySelectorAll('form').forEach(form => form.addEventListener('submit', () => {
     if (form.checkValidity()) form.querySelectorAll('button[type=submit],button:not([type])').forEach(button => { if (!button.name) button.disabled = true; });

@@ -39,7 +39,7 @@ final class ProductWriter
                     }
                 }
                 if ($duplicate = app(ProductIdentity::class)->duplicate($check, $id)) {
-                    throw ValidationException::withMessages(['nombre' => "Este producto ya se encuentra registrado en el sistema (#{$duplicate->id_producto}: {$duplicate->nombre}). Verifica la información antes de continuar."]);
+                    throw ValidationException::withMessages(['nombre' => "Este producto ya se encuentra registrado en el sistema ({$duplicate->nombre}). Verifica la información antes de continuar."]);
                 }
                 if ($existing?->costo_promedio !== null) {
                     unset($fields['precio_compra']);

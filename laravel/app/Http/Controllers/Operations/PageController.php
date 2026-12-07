@@ -7,18 +7,24 @@ namespace App\Http\Controllers\Operations;
 use App\Http\Controllers\Controller;
 use App\Services\Queries\BackOfficeQueries;
 use App\Services\Queries\PosQuery;
+use App\Services\PosCustomerDisplay;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 final class PageController extends Controller
 {
-    public function pos(PosQuery $queries): mixed
+    public function pos(PosQuery $queries, PosCustomerDisplay $customerDisplay): mixed
     {
         $lookups = $queries->lookups();
         $currency = $lookups['currencies']->firstWhere('id', config('business.operating_currency_id'))
             ?? $lookups['currencies']->firstWhere('codigo', 'PEN')
             ?? $lookups['currencies']->first();
-        return view('sales.pos', $lookups + ['selectedCurrency' => $currency?->id, 'catalog' => $queries->items(['id_moneda' => $currency?->id])]);
+        return view('sales.pos', $lookups + [
+            'selectedCurrency' => $currency?->id,
+            'catalog' => $queries->items(['id_moneda' => $currency?->id]),
+            'customerDisplayToken' => $customerDisplay->open((int) request()->user()->getKey()),
+        ]);
     }
 
     public function history(Request $request, BackOfficeQueries $queries): mixed
@@ -66,9 +72,9 @@ final class PageController extends Controller
     public function search(Request $request, BackOfficeQueries $queries): mixed
     {
         abort_unless(Gate::any(['ventas_crear', 'compras_crear', 'transferencias_crear', 'productos_ver_lista']), 403);
-        $data = $request->validate(['term' => ['nullable', 'string', 'max:100'], 'categoria' => ['nullable', 'integer']]);
+        $data = $request->validate(['term' => ['nullable', 'string', 'max:100'], 'categoria' => ['nullable', 'integer'], 'almacen' => ['nullable', 'integer', 'exists:almacenes,id']]);
 
-        return response()->json($queries->search(trim($data['term'] ?? ''), isset($data['categoria']) ? (int) $data['categoria'] : null));
+        return response()->json($queries->search(trim($data['term'] ?? ''), isset($data['categoria']) ? (int) $data['categoria'] : null, isset($data['almacen']) ? (int) $data['almacen'] : null));
     }
 
     public function clients(Request $request, BackOfficeQueries $queries): mixed
@@ -79,14 +85,29 @@ final class PageController extends Controller
         return response()->json($queries->clients($data['term']));
     }
 
-    public function purchases(BackOfficeQueries $queries): mixed
+    public function purchases(Request $request, BackOfficeQueries $queries): mixed
     {
-        return view('purchases.index', ['purchases' => $queries->purchases()] + $queries->lookups());
+        return view('purchases.index', ['purchases' => $queries->purchases(), 'restoredLines' => $this->restoredLines($request)] + $queries->lookups());
     }
 
-    public function transfers(BackOfficeQueries $queries): mixed
+    public function transfers(Request $request, BackOfficeQueries $queries): mixed
     {
-        return view('transfers.index', ['transfers' => $queries->transfers()] + $queries->lookups());
+        return view('transfers.index', ['transfers' => $queries->transfers(), 'restoredLines' => $this->restoredLines($request, (int) $request->old('origen'))] + $queries->lookups());
+    }
+
+    private function restoredLines(Request $request, ?int $warehouse = null): array
+    {
+        $lines = $request->old('productos', []);
+        $ids = collect($lines)->pluck('id_producto')->filter()->map(fn ($id) => (int) $id)->unique()->all();
+        if ($ids === []) return [];
+
+        $products = DB::table('productos')->whereIn('id_producto', $ids)->get(['id_producto as id', 'nombre', 'precio_venta'])->keyBy('id');
+        return collect($lines)->map(function (array $line) use ($products, $warehouse): ?array {
+            $product = $products->get((int) ($line['id_producto'] ?? 0));
+            if (! $product) return null;
+            $stock = (int) DB::table('existencias')->where('id_producto', $product->id)->when($warehouse, fn ($query) => $query->where('id_almacen', $warehouse))->sum('stock');
+            return $line + ['id' => $product->id, 'nombre' => $product->nombre, 'precio_venta' => $product->precio_venta, 'stock' => $stock];
+        })->filter()->values()->all();
     }
 
     public function cashReport(Request $request, BackOfficeQueries $queries): mixed

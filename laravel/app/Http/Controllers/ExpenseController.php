@@ -16,12 +16,44 @@ final class ExpenseController extends Controller
 {
     public function index(Request $request)
     {
+        return $this->page($request, false);
+    }
+
+    public function listing(Request $request)
+    {
+        return $this->page($request, true);
+    }
+
+    public function categories(Request $request)
+    {
+        abort_unless($request->user()->isAdministrator(), 403);
+
+        return view('expenses.categories', [
+            'categories' => DB::table('categorias_gasto')->orderBy('nombre')->get(),
+        ]);
+    }
+
+    private function page(Request $request, bool $listing)
+    {
         $f = $request->validate(['q' => 'nullable|string|max:100', 'desde' => 'nullable|date_format:Y-m-d', 'hasta' => 'nullable|date_format:Y-m-d|after_or_equal:desde', 'categoria' => 'nullable|integer', 'estado' => 'nullable|in:activo,anulado']);
         $since = $f['desde'] ?? today()->startOfMonth()->toDateString();
         $until = $f['hasta'] ?? today()->toDateString();
         $query = DB::table('gastos_externos as g')->join('categorias_gasto as c', 'c.id', '=', 'g.categoria')->join('usuarios as u', 'u.id_usuario', '=', 'g.responsable')
             ->whereBetween('g.fecha', [$since, $until])->when($f['q'] ?? null, fn ($q, $v) => $q->where(SearchTerms::matching($v, ['g.nombre', 'g.descripcion', 'g.establecimiento', 'g.comprobante'])))
             ->when($f['categoria'] ?? null, fn ($q, $v) => $q->where('g.categoria', $v))->where('g.estado', $f['estado'] ?? 'activo');
+        $filters = array_filter(array_intersect_key($f, array_flip(['desde', 'hasta', 'categoria'])));
+        $data = [
+            'categories' => DB::table('categorias_gasto')->orderBy('nombre')->get(),
+            'since' => $since, 'until' => $until, 'filters' => $filters,
+        ];
+
+        if ($listing) {
+            return view('expenses.list', $data + [
+                'rows' => $query->select('g.*', 'c.nombre as categoria_nombre', 'u.nombre_completo')->orderBy('g.nombre')->orderBy('g.fecha')->paginate(12)->withQueryString(),
+                'users' => DB::table('usuarios')->where('activo', 1)->get(['id_usuario', 'nombre_completo']),
+            ]);
+        }
+
         $daily = (clone $query)->where('g.estado', 'activo')->select('g.fecha')->selectRaw('SUM(g.importe) as importe')->groupBy('g.fecha')->orderBy('g.fecha')->get();
         $distribution = (clone $query)->where('g.estado', 'activo')->select('c.nombre')->selectRaw('SUM(g.importe) as importe')->groupBy('c.nombre')->orderByDesc('importe')->get();
         $totals = [];
@@ -29,10 +61,8 @@ final class ExpenseController extends Controller
             $totals[$label] = DB::table('gastos_externos')->where('estado', 'activo')->whereBetween('fecha', [$start->toDateString(), today()->toDateString()])->sum('importe');
         }
 
-        return view('expenses.index', [
-            'rows' => $query->select('g.*', 'c.nombre as categoria_nombre', 'u.nombre_completo')->orderByDesc('g.fecha')->orderByDesc('g.id')->paginate(12)->withQueryString(),
-            'categories' => DB::table('categorias_gasto')->orderBy('nombre')->get(), 'users' => DB::table('usuarios')->where('activo', 1)->get(['id_usuario', 'nombre_completo']),
-            'since' => $since, 'until' => $until, 'daily' => $daily, 'distribution' => $distribution, 'totals' => $totals,
+        return view('expenses.index', $data + [
+            'daily' => $daily, 'distribution' => $distribution, 'totals' => $totals,
             'profit' => app(ReportQuery::class)->financialSummary($since, $until),
         ]);
     }
@@ -53,6 +83,12 @@ final class ExpenseController extends Controller
                     if ($path) {
                         $data['sustento'] = $path;
                     }
+                    if (! $id) {
+                        $data['id_turno'] = $data['metodo_pago'] === 'efectivo'
+                            ? DB::table('turnos_caja')->where(['id_usuario' => $user, 'estado' => 'abierto'])->value('id_turno') : null;
+                    }
+                    $data['siguiente_fecha'] = $data['periodicidad'] === 'diaria' ? \Carbon\Carbon::parse($data['fecha'])->addDay()->toDateString()
+                        : ($data['periodicidad'] === 'mensual' ? \Carbon\Carbon::parse($data['fecha'])->addMonthNoOverflow()->toDateString() : null);
                     $data += ['modificado_por' => $user, 'updated_at' => now()];
                     if ($id) {
                         DB::table('gastos_externos')->where('id', $id)->update($data + ['version' => $row->version + 1]);
@@ -80,7 +116,7 @@ final class ExpenseController extends Controller
             } throw $e;
         }
 
-        return redirect()->route('expenses.index')->with('status', 'Gasto externo guardado en soles.');
+        return redirect()->route('expenses.list')->with('status', 'Gasto externo guardado en soles.');
     }
 
     public function cancel(Request $request, int $id)
@@ -108,6 +144,26 @@ final class ExpenseController extends Controller
         });
 
         return back()->with('status', 'Categoría de gasto creada.');
+    }
+
+    public function updateCategory(Request $request, int $id)
+    {
+        abort_unless($request->user()->isAdministrator(), 403);
+        $data = $request->validate(['nombre' => 'required|string|max:100|unique:categorias_gasto,nombre,'.$id]);
+        DB::table('categorias_gasto')->where('id', $id)->update($data);
+        app(AuditTrail::class)->record($request->user()->getKey(), 'editar', 'categorias_gasto', $id, $data);
+
+        return back()->with('status', 'Categoría de gasto actualizada.');
+    }
+
+    public function categoryState(Request $request, int $id)
+    {
+        abort_unless($request->user()->isAdministrator(), 403);
+        $data = $request->validate(['activo' => 'required|boolean']);
+        DB::table('categorias_gasto')->where('id', $id)->update(['activo' => (bool) $data['activo']]);
+        app(AuditTrail::class)->record($request->user()->getKey(), $data['activo'] ? 'activar' : 'desactivar', 'categorias_gasto', $id);
+
+        return back()->with('status', $data['activo'] ? 'Categoría activada.' : 'Categoría desactivada.');
     }
 
     public function attachment(int $id)

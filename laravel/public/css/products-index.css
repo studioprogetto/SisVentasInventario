@@ -1168,6 +1168,7 @@ body.admin-app #content .inventory-table th:nth-child(6), body.admin-app #conten
 .inventory-page .inventory-product-metrics > div { gap: 2px; }
 .inventory-page .inventory-product-metrics span { font-size: .62rem; letter-spacing: 0; }
 .inventory-page .inventory-product-metrics strong { font-size: .87rem; }
+.inventory-page .inventory-product-metrics .inventory-price-value strong { font-size: 1.05rem; font-weight: 800; color: var(--text); }
 .inventory-page .inventory-product-metrics .inventory-stock-value strong { font-size: .87rem; }
 .inventory-page .inventory-card-actions {
     display: grid;
@@ -1201,6 +1202,44 @@ body.admin-app #content .inventory-table th:nth-child(6), body.admin-app #conten
 @media (max-width: 480px) {
     .inventory-page .inventory-product-grid { grid-template-columns: minmax(0, 1fr); }
     .inventory-page .inventory-product-art { height: 190px; }
+    .inventory-page .inventory-product-metrics .inventory-price-value strong { font-size: 1rem; }
     .inventory-page .inventory-card-actions { gap: 6px; padding-inline: 10px; }
     .inventory-page .inventory-card-actions .inventory-action-link { font-size: .68rem; }
+}
+
+/* Acciones compactas y fáciles de identificar, especialmente en móvil. */
+.inventory-page .inventory-heading-actions {
+    align-items: center;
+    gap: 8px;
+}
+.inventory-page .inventory-heading-actions .inventory-button {
+    min-height: 40px;
+    padding: 8px 11px;
+    gap: 7px;
+    font-size: .72rem;
+}
+.inventory-page .inventory-heading-actions .inventory-button .icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+}
+.inventory-page .inventory-button--excel .icon { color: #16834e; }
+.inventory-page .inventory-button--pdf .icon { color: #d9435f; }
+.inventory-page .inventory-button--labels .icon { color: #8056d9; }
+.inventory-page .inventory-button--state .icon { color: #315ee9; }
+.inventory-page .inventory-button-primary .icon { color: currentColor; }
+@media (max-width: 640px) {
+    .inventory-page .inventory-heading-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .inventory-page .inventory-heading-actions .inventory-button {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        flex: initial;
+        padding: 7px 9px;
+        font-size: .7rem;
+    }
 }

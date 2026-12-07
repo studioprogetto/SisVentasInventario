@@ -1,15 +1,19 @@
 @extends('layouts.app')
 @section('title','Punto de venta — '.config('business.name', 'Studio & Progetto'))
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/pos.css') }}?v=2">@endpush
+<link rel="stylesheet" href="{{ asset('css/pos.css') }}?v=6">@endpush
 @section('content')
 <aside data-client-notice class="client-notice" role="status" hidden></aside>
-<form method="POST" action="{{ route('sales.store') }}" data-pos data-items-url="{{ route('pos.items') }}" data-client-url="{{ route('clients.search') }}" data-client-detail-url="{{ url('pos/clientes') }}" data-quote-url="{{ route('sales.quote') }}">@csrf
+<form method="POST" action="{{ route('sales.store') }}" data-pos data-items-url="{{ route('pos.items') }}" data-client-url="{{ route('clients.search') }}" data-client-detail-url="{{ url('pos/clientes') }}" data-quote-url="{{ route('sales.quote') }}" data-display-token="{{ $customerDisplayToken }}" data-display-url="{{ route('pos.customer-display.show', $customerDisplayToken) }}" data-display-publish-url="{{ route('pos.customer-display.publish', $customerDisplayToken) }}" data-display-close-url="{{ route('pos.customer-display.close', $customerDisplayToken) }}">@csrf
     <input type="hidden" name="idempotency_key" value="{{ Illuminate\Support\Str::uuid() }}"><input type="hidden" name="accepted_total" value=""><input type="hidden" name="id_cliente" value=""><input type="hidden" name="id_moneda" value="{{ $selectedCurrency }}">
     <div class="pos-layout">
         <section class="pos-catalog panel">
             <div class="pos-panel-title"><x-icon name="cart" />
                 <h2>Punto de venta</h2><span class="pos-live">Catálogo en vivo</span>
+                <button type="button" class="btn btn-secondary pos-customer-display-toggle" data-customer-display-toggle aria-label="Mostrar al cliente" aria-pressed="false" title="Mostrar la pantalla del cliente">
+                    <x-icon name="eye" />
+                    <x-icon name="user" />
+                </button>
             </div>
             <div class="pos-catalog-controls"><label for="pos-search">Buscar producto o servicio</label>
                 <div class="pos-search-row"><input id="pos-search" type="search" maxlength="100" autocomplete="off" placeholder="Nombre o código de barras…" data-pos-search><button type="button" data-pos-search-now aria-label="Buscar productos"><x-icon name="arrow" /></button></div>
@@ -21,8 +25,8 @@
                 <article class="pos-product">
                     <div class="pos-product-image">@if($item['imagen'])<img src="{{ $item['imagen'] }}" alt="" loading="lazy">@else<span>✦</span>@endif</div>
                     <h3>{{ $item['nombre'] }}</h3>
-                    <p>{{ $item['almacen'] }}</p><small>{{ $item['stock'] === null ? 'Servicio' : $item['stock'].' disponibles' }}</small>
-                    <div class="pos-product-footer"><strong>{{ $catalog['currency'] }} {{ $item['precio_venta'] }}</strong><button type="button" class="pos-add" data-first-item="{{ json_encode($item) }}" @disabled($item['stock'] !==null && $item['stock'] < 1) aria-label="Agregar {{ $item['nombre'] }}">+</button></div>
+                    <p class="pos-product-location">{{ $item['almacen'] }}</p><small class="pos-stock-label">{{ $item['stock'] === null ? 'Servicio' : 'Stock: '.number_format((int) $item['stock']) }}</small>
+                    <div class="pos-product-footer"><strong class="pos-product-price">{{ $catalog['currency'] }} {{ $item['precio_venta'] }}</strong><button type="button" class="pos-add" data-first-item="{{ json_encode($item) }}" @disabled($item['stock'] !==null && $item['stock'] < 1) aria-label="Agregar {{ $item['nombre'] }}">+</button></div>
                 </article>
                 @empty<p>No hay artículos activos para vender.</p>@endforelse
             </div>
@@ -40,6 +44,7 @@
                     <table class="pos-cart">
                         <thead>
                             <tr>
+                                <th>N.º</th>
                                 <th>Producto / servicio</th>
                                 <th>Cant.</th>
                                 <th>Precio</th>

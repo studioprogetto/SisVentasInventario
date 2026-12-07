@@ -40,7 +40,7 @@ final class DashboardQuery
         $profitRows = $reports->build('rentabilidad', $since, $until)->when($method, fn ($q) => $q->where('v.metodo_pago', $method))->get();
         $documented = $profitRows->whereNotNull('ganancia_base_documentada');
         $grossProfit = $documented->isEmpty() ? null : (float) $documented->sum('ganancia_base_documentada');
-        $payments = (clone $currentSales)->groupBy('metodo_pago')->select('metodo_pago')->selectRaw("'PEN' as moneda_codigo, COUNT(*) as operaciones, SUM(COALESCE(cobro_base, CASE WHEN id_moneda IS NULL AND moneda_codigo IS NULL AND tipo_cambio_aplicado IS NULL THEN total_venta ELSE 0 END)) as cobro_base")->get();
+        $payments = (clone $currentSales)->groupBy('metodo_pago')->select('metodo_pago')->selectRaw("'PEN' as moneda_codigo, COUNT(*) as operaciones, SUM(COALESCE(cobro_base, CASE WHEN id_moneda IS NULL AND moneda_codigo IS NULL AND tipo_cambio_aplicado IS NULL THEN total_venta ELSE 0 END)) as cobro_base")->orderBy('metodo_pago')->get();
 
         $topProducts = DB::table('detalle_ventas as d')
             ->join('ventas as v', 'v.id_venta', '=', 'd.id_venta')

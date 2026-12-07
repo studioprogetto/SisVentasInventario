@@ -8,13 +8,13 @@
 <h2>Abrir turno</h2><label>Sede<input value="{{ config('business.name') }}" readonly></label>
 <input type="hidden" name="idempotency_key" value="{{ Illuminate\Support\Str::uuid() }}">
 <label>Monto inicial (S/)<input type="number" step=".01" min="0" name="monto_inicial" required value="0"></label>
-<label>Observaciones<textarea name="observacion" maxlength="255"></textarea></label>
+<label>Observaciones<textarea name="observacion" maxlength="255" placeholder="Comentario opcional para el inicio del turno"></textarea><small>Máximo 255 caracteres.</small></label>
 <button class="btn btn-success" @disabled($active)>Abrir caja</button></form>
 <form method="POST" action="{{ route('cash.close') }}" class="neo-card cash-panel" data-confirm="¿Cerrar el turno con el monto declarado?">@csrf
-<h2>Cerrar turno</h2><label>Identificador del turno<input readonly value="{{ $active?->id_turno }}" placeholder="Se completa al abrir la caja"></label>
+<h2>Cerrar turno</h2><p class="muted">Se cerrará el turno activo de tu caja.</p>@if($active)<div class="panel"><strong>Gastos externos asociados a este turno</strong><p>S/ {{ number_format($activeExternalExpenses,2) }} · los gastos pagados en efectivo se restan del efectivo esperado al cerrar.</p><p>Ganancia neta documentada de hoy: {{ $dailyFinancials['utilidad_neta'] === null ? 'Pendiente de documentar costos' : 'S/ '.number_format($dailyFinancials['utilidad_neta'],2) }}</p></div>@endif
 <input type="hidden" name="idempotency_key" value="{{ Illuminate\Support\Str::uuid() }}">
 <label>Monto declarado (S/)<input type="number" step=".01" min="0" name="monto_final_real" required @disabled(!$active)></label>
-<label>Observaciones<textarea name="observacion" maxlength="255"></textarea></label>
+<label>Observaciones<textarea name="observacion" maxlength="255" placeholder="Explica diferencias o incidencias del cierre, si las hay"></textarea><small>Máximo 255 caracteres.</small></label>
 @if($active && $active->ventas->whereNull('id_moneda')->count())<label><input name="confirmar_legacy" type="checkbox" value="1" required> Revisé las ventas históricas</label>@endif
 <div><a href="{{ route('reports.my-cash') }}" class="btn btn-secondary">Ver resumen</a>
 <button class="btn btn-danger" @disabled(!$active)>Cerrar caja</button></div></form></div>

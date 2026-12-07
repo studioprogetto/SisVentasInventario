@@ -63,7 +63,7 @@ final class CommercialWorkflowTest extends CommercialTestCase
     {
         $supplier = DB::table('proveedores')->insertGetId(['nombre_proveedor' => 'Proveedor de prueba'], 'id_proveedor');
         $purchase = app(PurchaseReceipt::class)->order($this->operator->getKey(), ['idempotency_key' => (string) Str::uuid(), 'id_proveedor' => $supplier,
-            'id_almacen' => $this->destination, 'productos' => [['id_producto' => $this->product, 'cantidad' => 5, 'costo_unitario' => '12']]]);
+            'id_almacen' => $this->destination, 'productos' => [['id_producto' => $this->product, 'cantidad' => 5, 'costo_unitario' => '12', 'id_almacen' => $this->destination, 'unidad_medida' => 'unidad']]]);
         $this->assertDatabaseHas('productos', ['id_producto' => $this->product, 'stock' => 10]);
         app(PurchaseReceipt::class)->receive($this->operator->getKey(), $purchase['id_compra'], ['idempotency_key'=>(string)Str::uuid(),'transporte'=>'0','lineas'=>[['detalle'=>DB::table('detalle_compras')->where('id_compra',$purchase['id_compra'])->value('id_detalle_compra'),'buenas'=>5,'defectuosas'=>0]]]);
         $this->assertDatabaseHas('existencias', ['id_producto' => $this->product, 'id_almacen' => $this->destination, 'stock' => 5]);
@@ -80,7 +80,7 @@ final class CommercialWorkflowTest extends CommercialTestCase
     {
         $workflow = app(TransferWorkflow::class);
         $transfer = $workflow->create($this->operator->getKey(), ['idempotency_key' => (string) Str::uuid(), 'origen' => $this->warehouse, 'destino' => $this->destination,
-            'productos' => [['id_producto' => $this->product, 'cantidad' => 3]]]);
+            'productos' => [['id_producto' => $this->product, 'cantidad' => 3, 'unidad_medida' => 'unidad']]]);
         $this->assertDatabaseHas('productos', ['stock' => 10]);
         $workflow->transition($this->operator->getKey(), $transfer['id_transferencia'], 'enviada');
         $this->assertDatabaseHas('productos', ['stock' => 7]);

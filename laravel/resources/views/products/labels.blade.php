@@ -6,7 +6,7 @@
 <section class="label-print-page">
     <header class="label-print-toolbar">
         <div><span>IMPRESIÓN DE ESTANTES</span><h1>Etiquetas preparadas</h1><p>{{ count($labels) }} etiquetas · tamaño físico 5 × 3 cm</p></div>
-        <div><a href="{{ route('products.labels') }}" class="label-toolbar-button label-toolbar-button--soft">Cambiar selección</a><button type="button" class="label-toolbar-button label-toolbar-button--primary" onclick="window.print()">Imprimir etiquetas</button></div>
+        <div><a href="{{ route('products.labels') }}" class="label-toolbar-button label-toolbar-button--soft">Cambiar selección</a><button type="button" class="label-toolbar-button label-toolbar-button--primary" data-print-labels>Imprimir etiquetas</button></div>
     </header>
 
     <div class="shelf-labels">
@@ -56,4 +56,8 @@
     .shelf-label__content h2{font-size:7.5pt!important;line-height:1.05!important}.shelf-label__content p{font-size:6pt!important;line-height:1.05!important;color:#475569!important}.shelf-label__content strong{font-size:9pt!important;color:#176b50!important}
 }
 </style>
+@endpush
+
+@push('scripts')
+<script src="{{ asset('js/label-print.js') }}?v={{ filemtime(public_path('js/label-print.js')) }}" defer></script>
 @endpush

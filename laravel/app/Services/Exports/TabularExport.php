@@ -24,7 +24,7 @@ final class TabularExport
         $headerRow = $distribution === [] ? 6 : 8 + count($distribution);
         $xml->writeRaw('<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="'.$headerRow.'" topLeftCell="A'.($headerRow + 1).'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>');
         $xml->writeRaw('<sheetFormatPr defaultRowHeight="20"/>');
-        $xml->writeRaw('<cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="2" width="22" customWidth="1"/><col min="3" max="20" width="19" customWidth="1"/></cols>');
+        $xml->writeRaw('<cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="3" width="22" customWidth="1"/><col min="4" max="20" width="19" customWidth="1"/></cols>');
         $xml->startElement('sheetData');
 
         $this->row($xml, 1, ['', config('business.name', 'Studio & Progetto')], [0, 1]);
@@ -47,7 +47,10 @@ final class TabularExport
             $headerRow = 6;
         }
 
-        $recordGenerator = (function () use ($records) { foreach ($records as $record) yield (array) $record; })();
+        $recordGenerator = (function () use ($records) {
+            $number = 0;
+            foreach ($records as $record) yield ReportPresentation::numberedRecord((array) $record, ++$number);
+        })();
         $recordGenerator->rewind();
         $hasRecords = $recordGenerator->valid();
         $keys = $hasRecords ? array_keys($recordGenerator->current()) : [];

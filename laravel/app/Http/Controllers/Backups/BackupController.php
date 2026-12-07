@@ -14,7 +14,7 @@ final class BackupController extends Controller
 {
     public function index(DatabaseBackup $backups): mixed
     {
-        $files = collect($backups->files())->sortByDesc('name');
+        $files = collect($backups->files())->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
         $page = LengthAwarePaginator::resolveCurrentPage();
         $size = config('business.pagination');
         $files = new LengthAwarePaginator($files->forPage($page, $size)->values(), $files->count(), $size, $page, ['path' => request()->url()]);

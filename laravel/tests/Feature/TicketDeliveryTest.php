@@ -13,6 +13,12 @@ use Tests\Support\CommercialTestCase;
 
 final class TicketDeliveryTest extends CommercialTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['business.ticket_public_url' => 'https://tickets.example.com']);
+    }
+
     public function test_display_pairing_and_original_documents_are_scoped_to_the_delivery(): void
     {
         Storage::fake('local');
@@ -65,6 +71,22 @@ final class TicketDeliveryTest extends CommercialTestCase
         $paper = view('sales.partials.receipt', ['sale' => Venta::with('usuario', 'cliente', 'detalles.producto', 'detalles.servicio')->findOrFail($sale)])->render();
         $internal->assertSee($paper, false);
         $receipt->assertSee($paper, false);
+    }
+
+    public function test_public_qr_is_not_created_when_there_is_no_external_url(): void
+    {
+        config(['business.ticket_public_url' => false]);
+        $user = $this->operator->getKey();
+        app(CashSession::class)->open($user, '0');
+        $sale = app(SaleCheckout::class)->checkout($user, $this->cart())['id_venta'];
+
+        $this->actingAs($this->operator)
+            ->post(route('tickets.manage', $sale), ['accion' => 'publicar', 'segundos' => 60])
+            ->assertRedirect(route('tickets.publication', $sale))
+            ->assertSessionHas('status', 'No se generó el QR: el enlace público no está disponible. Inicia Cloudflare o configura un dominio público HTTPS y vuelve a intentarlo.');
+
+        $this->assertDatabaseMissing('entregas_ticket', ['venta' => $sale]);
+        $this->get(route('tickets.center'))->assertOk()->assertSee('Enlace público no disponible');
     }
 
     public function test_qr_queue_claim_pdf_expiry_and_revocation(): void

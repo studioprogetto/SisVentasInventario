@@ -14,7 +14,7 @@ final class ExchangeRateController extends Controller
 {
     public function index(): mixed
     {
-        return view('currency.rates', ['rates' => TipoCambio::query()->with('moneda')->orderByDesc('fecha')->paginate(config('business.pagination')), 'currencies' => TipoMoneda::query()->where('activo', 1)->get()]);
+        return view('currency.rates', ['rates' => TipoCambio::query()->with('moneda')->join('tipo_moneda as moneda_orden', 'moneda_orden.id', '=', 'tipo_cambio.id_moneda')->select('tipo_cambio.*')->orderBy('moneda_orden.descripcion')->orderByDesc('tipo_cambio.fecha')->paginate(config('business.pagination')), 'currencies' => TipoMoneda::query()->where('activo', 1)->orderBy('descripcion')->get()]);
     }
 
     public function save(Request $request, ExchangeRateWriter $rates): mixed

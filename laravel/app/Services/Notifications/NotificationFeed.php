@@ -2,7 +2,6 @@
 
 namespace App\Services\Notifications;
 
-use App\Models\Producto;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -25,17 +24,19 @@ class NotificationFeed
                 }
             }
         }
-        if ($user->can('productos_ver_lista')) {
-            $count = Producto::query()->where('activo', true)->lowStock()->count();
-            if ($count) $add('Inventario bajo mínimo', "$count productos alcanzaron su mínimo de reposición.", route('products.index', ['bajo' => 1]));
-        }
         if ($user->can('compras_ver_lista')) {
-            $count = DB::table('compras')->whereIn('estado',['solicitada','pedido_realizado','recepcion_parcial'])->count();
-            if ($count) $add('Compras por recibir', "$count órdenes pendientes de recepción.", route('purchases.index'));
+            $orders = DB::table('compras')->whereIn('estado', ['solicitada', 'pedido_realizado', 'recepcion_parcial'])->pluck('id_compra');
+            foreach ($orders as $id) {
+                $items[] = ['key' => 'compra-pendiente-'.$id, 'title' => 'Compra por recibir',
+                    'message' => "La orden #{$id} tiene productos pendientes de recepción.", 'url' => route('purchases.show', $id)];
+            }
         }
         if ($user->can('transferencias_crear')) {
-            $count = DB::table('transferencias')->where('estado','enviada')->count();
-            if ($count) $add('Transferencias en tránsito', "$count transferencias esperan recepción.", route('transfers.index'));
+            $transfers = DB::table('transferencias')->where('estado', 'enviada')->pluck('id');
+            foreach ($transfers as $id) {
+                $items[] = ['key' => 'transferencia-enviada-'.$id, 'title' => 'Transferencia en tránsito',
+                    'message' => "La transferencia #{$id} espera recepción.", 'url' => route('transfers.index')];
+            }
         }
         if ($user->can('caja_gestionar') && DB::table('turnos_caja')->where('id_usuario',$user->getKey())->where('estado','abierto')->where('fecha_apertura','<',today())->exists()) {
             $add('Turno anterior abierto', 'Revisa el efectivo y el cierre de tu turno.', route('cash.index'));

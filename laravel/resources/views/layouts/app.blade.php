@@ -19,6 +19,7 @@
     
     
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('css/seasonal-atmosphere.css') }}?v={{ filemtime(public_path('css/seasonal-atmosphere.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
     
     <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
@@ -152,6 +153,24 @@
         body.admin-app .shell :is(.btn-danger,.button-danger,.is-danger) { --button-bg:#ad2940; --button-text:white; }
         body.admin-app .shell button::before { content:none; }
         body.admin-app .shell button:disabled { opacity:.55; }
+        .system-confirm-dialog, .system-feedback-dialog { width:min(480px,calc(100vw - 32px)); max-width:none; max-height:min(84vh,720px); padding:0; overflow:auto; border:1px solid var(--line); border-radius:20px; background:var(--surface); color:var(--text); box-shadow:0 24px 70px #08142655; }
+        .system-confirm-dialog::backdrop { background:#07111fcc; backdrop-filter:blur(4px); }
+        .system-feedback-dialog::backdrop { background:#07111fcc; backdrop-filter:blur(4px); }
+        .system-confirm-dialog__content { padding:24px; }
+        .system-confirm-dialog__eyebrow { color:var(--muted); font-size:.7rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+        .system-confirm-dialog h2 { margin:7px 0; color:var(--text); font-size:1.2rem; }
+        .system-confirm-dialog p { margin:0; color:var(--muted); line-height:1.5; }
+        .system-confirm-dialog__actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+        .system-confirm-dialog__actions button { min-height:42px; padding:9px 15px; border:1px solid var(--line); border-radius:11px; background:var(--raised); color:var(--text); font:inherit; font-weight:700; cursor:pointer; }
+        .system-confirm-dialog__actions [data-confirm-accept] { border-color:transparent; background:#ad2940; color:#fff; }
+        .system-feedback-dialog__content { padding:24px; }
+        .system-feedback-dialog__eyebrow { color:var(--red); font-size:.72rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+        .system-feedback-dialog h2 { margin:7px 0; color:var(--text); font-size:1.25rem; }
+        .system-feedback-dialog p, .system-feedback-dialog li { color:var(--muted); line-height:1.55; }
+        .system-feedback-dialog ul { display:grid; gap:8px; margin:12px 0 0; padding-left:20px; }
+        .system-feedback-dialog__actions { display:flex; justify-content:flex-end; margin-top:22px; }
+        .system-feedback-dialog__actions button { min-height:44px; padding:10px 18px; border:0; border-radius:12px; background:var(--accent); color:#fff; font:inherit; font-weight:750; cursor:pointer; }
+        :root[data-theme="dark"] .system-feedback-dialog__actions button { color:#102039; }
         .agency-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:18px; }
         .agency-kpis strong { display:block; font-size:1.8rem; }
         .agency-chart { position:relative; height:280px; }
@@ -165,6 +184,7 @@
 <link rel="stylesheet" href="{{ asset('css/scrollbars.css') }}?v={{ filemtime(public_path('css/scrollbars.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/layout-polish.css') }}?v={{ filemtime(public_path('css/layout-polish.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/sidebar.css') }}?v={{ filemtime(public_path('css/sidebar.css')) }}">
 <script defer src="{{ asset('js/business.js') }}?v={{ filemtime(public_path('js/business.js')) }}"></script>
 </head>
 <body class="admin-app sidebar-collapsed">
@@ -175,39 +195,14 @@
 <div class="workspace">
     @php
         $seasonDate = now('America/Lima')->startOfDay();
-        $seasonDay = $seasonDate->format('m-d');
         $birthdayDays = null;
         if (auth()->user()->fecha_nacimiento) {
             $nextBirthday = \Carbon\Carbon::parse(auth()->user()->fecha_nacimiento)->setYear($seasonDate->year)->startOfDay();
             if ($nextBirthday->lt($seasonDate)) $nextBirthday->addYear();
             $birthdayDays = $seasonDate->diffInDays($nextBirthday);
         }
-        $themeSeason = $birthdayDays !== null && $birthdayDays <= 7 ? 'birthday' : match (true) {
-            $seasonDate->month === 12 => 'christmas',
-            $seasonDate->month === 1 => 'new-year',
-            $seasonDay === '02-14' => 'valentine',
-            $seasonDay === '10-31' => 'criolla',
-            $seasonDay === '11-01' => 'saints',
-            $seasonDay === '11-02' => 'remembrance',
-            $seasonDate->month === 11 => 'remembrance',
-            in_array($seasonDate->month, [7, 8], true) => 'peru',
-            $seasonDay === '06-24' => 'peru',
-            $seasonDay === '03-08' => 'celebration',
-            $seasonDay === '04-22' => 'earth',
-            $seasonDay === '09-23' => 'spring',
-            default => 'everyday',
-        };
-        $themeArt = match ($themeSeason) {
-            'christmas' => '✳ · · ☆ · · ✳ · · ☆ · · ✳',
-            'new-year' => '✦ · · ✧ · · ✦ · · ✧ · · ✦',
-            'peru' => '◇ · · ✦ · · ◇ · · ✦ · · ◇',
-            'valentine' => '♡ · · ✧ · · ♡ · · ✧ · · ♡',
-            'birthday' => '○ · · ✦ · · ○ · · ✦ · · ○',
-            'remembrance', 'saints' => '✿ · · ✧ · · ✿ · · ✧ · · ✿',
-            'criolla' => '♫ · · ✦ · · ♫ · · ✦ · · ♫',
-            'earth', 'spring' => '✿ · · ◇ · · ✿ · · ◇ · · ✿',
-            default => '✧ · · ✦ · · ✧ · · ✦ · · ✧',
-        };
+        $themeSeason = $birthdayDays !== null && $birthdayDays <= 7 ? 'birthday' : \App\Support\SeasonalTheme::season($seasonDate);
+        $themeArt = \App\Support\SeasonalTheme::art($themeSeason);
     @endphp
     <div class="seasonal-atmosphere" data-season="{{ $themeSeason }}" data-season-date="{{ $seasonDate->toDateString() }}" aria-hidden="true">
         @include('layouts.season-art')
@@ -218,16 +213,18 @@
             <span class="breadcrumb">Espacio de trabajo <span>/</span> <strong data-page-title>Administración</strong></span>
         </div>
         <div class="neo-search" x-data="moduleSearch">
-            <label class="neo-inset"><x-icon name="search"/><input type="search" aria-label="Buscar módulos" placeholder="Buscar módulos…" autocomplete="off" data-module-search></label>
-            <div class="neo-search-results neo-card" data-module-results hidden></div>
+            <label class="neo-inset"><x-icon name="search"/><input type="search" aria-label="Buscar módulos" aria-controls="module-search-results" aria-expanded="false" placeholder="Buscar módulos…" autocomplete="off" data-module-search></label>
+            <div id="module-search-results" class="neo-search-results neo-card" data-module-results role="region" aria-label="Resultados de módulos" hidden></div>
         </div>
         <div class="topbar-actions">
             @php
-                $unread = app(\App\Services\Notifications\Inbox::class)->unread(auth()->user());
+                $unread = isset($unreadCount, $trash) && !$trash
+                    ? $unreadCount
+                    : app(\App\Services\Notifications\Inbox::class)->unread(auth()->user());
             @endphp
-            <a class="icon-button notification-link" href="{{ route('notifications.index') }}" aria-label="Notificaciones: {{ $unread }}" title="Notificaciones">
+            <a class="icon-button notification-link" href="{{ route('notifications.index') }}" aria-label="Notificaciones: {{ $unread }}" title="Notificaciones" data-notification-status="{{ route('notifications.status') }}">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20a2 2 0 0 0 4 0"/></svg>
-                @if($unread)<span>{{ $unread }}</span>@endif
+                <span data-notification-count @if(!$unread) hidden @endif>{{ $unread }}</span>
             </a>
             <x-theme-toggle />
             <a class="user-profile" href="{{ route('profile.index') }}">
@@ -250,9 +247,6 @@
                 'message' => $statusMessage,
             ];
         }
-        if (!$globalToast && $errors->any()) {
-            $globalToast = ['type' => 'danger', 'title' => 'No se pudo completar', 'message' => $errors->first()];
-        }
     @endphp
     @if($globalToast && !session('operation.id_venta'))
         <aside class="system-toast is-{{ $globalToast['type'] === 'danger' ? 'danger' : 'success' }}" data-system-toast role="{{ $globalToast['type'] === 'danger' ? 'alert' : 'status' }}" aria-live="{{ $globalToast['type'] === 'danger' ? 'assertive' : 'polite' }}">
@@ -267,7 +261,7 @@
                 <span class="sale-toast__badge">Venta registrada</span>
                 <button type="button" class="sale-toast__close" data-close-sale-toast aria-label="Cerrar notificación">×</button>
             </div>
-            <div class="sale-toast__content"><strong>Ticket #{{ session('operation.id_venta') }}</strong><p>Total: {{ session('operation.total') }}</p></div>
+            <div class="sale-toast__content"><strong>Venta registrada</strong><p>Total: {{ session('operation.total') }}</p></div>
             <div class="sale-toast__actions">
                 <a class="btn btn-secondary" href="{{ route('sales.history',['id'=>session('operation.id_venta')]) }}">Entregar desde historial</a>
                 <button type="button" data-open-ticket>Ver ticket</button>
@@ -277,14 +271,34 @@
     @endif
     <main class="shell w-full max-w-full overflow-x-hidden" id="content" tabindex="-1">
         @if(session('status') && !$globalToast && !session('operation.id_venta'))<p class="notice" role="status">{{ session('status') }}</p>@endif
-        @if($errors->any())
-            <div class="neo-card p-4 mb-4" role="alert" tabindex="-1"><strong>Revisa los datos</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-        @endif
         @include('layouts.season')
         @yield('content')
        
     </main>
 </div>
+@if($errors->any())
+<dialog class="system-feedback-dialog" id="system-feedback-dialog" aria-labelledby="system-feedback-title" aria-describedby="system-feedback-description">
+    <div class="system-feedback-dialog__content">
+        <span class="system-feedback-dialog__eyebrow">No se completó la acción</span>
+        <h2 id="system-feedback-title">Revisa estos datos</h2>
+        <p id="system-feedback-description">No se aplicaron los cambios. Corrige lo indicado y vuelve a intentarlo; la información que escribiste se conserva.</p>
+        <ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        <div class="system-feedback-dialog__actions"><button type="button" data-dismiss-feedback>Volver al formulario</button></div>
+    </div>
+</dialog>
+@endif
+<dialog class="system-confirm-dialog" id="system-confirm-dialog" aria-labelledby="system-confirm-title" aria-describedby="system-confirm-message">
+    <div class="system-confirm-dialog__content">
+        <span class="system-confirm-dialog__eyebrow">Confirmación del sistema</span>
+        <h2 id="system-confirm-title">¿Confirmas esta acción?</h2>
+        <p id="system-confirm-message"></p>
+        <div class="system-confirm-dialog__actions">
+            <button type="button" data-confirm-cancel>Cancelar</button>
+            <button type="button" data-confirm-accept>Confirmar</button>
+        </div>
+    </div>
+</dialog>
+<script defer src="{{ asset('js/notifications.js') }}?v={{ filemtime(public_path('js/notifications.js')) }}"></script>
 @stack('scripts')
 </body>
 </html>

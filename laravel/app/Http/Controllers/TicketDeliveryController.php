@@ -37,13 +37,16 @@ final class TicketDeliveryController extends Controller
             ->select('e.*', 'v.total_venta', 'v.moneda_codigo')
             ->selectSub(DB::table('eventos_ticket')->selectRaw('COUNT(*)')->whereColumn('entrega', 'e.id')->where('accion', 'consultado'), 'consultas')->paginate(12)->withQueryString();
 
+        $publicReady = $this->delivery->hasPublicBase();
+
         return view('tickets.center', [
             'cashier' => $cashier,
             'cashiers' => $request->user()->isAdministrator() ? DB::table('usuarios')->whereIn('id_usuario', DB::table('ventas')->select('id_usuario'))
                 ->orWhere('id_usuario', $cashier)->orderBy('nombre_completo')->get(['id_usuario', 'nombre_completo']) : [],
             'rows' => $rows, 'history' => $history, 'pending' => (clone $base)->where('e.estado', 'pendiente')->count(),
             'today' => DB::table('ventas')->where('id_usuario', $cashier)->whereDate('fecha_venta', today())->count(),
-            'portal' => $this->delivery->publicUrl('ticket/portal'),
+            'publicReady' => $publicReady,
+            'portal' => $publicReady ? $this->delivery->publicUrl('ticket/portal') : null,
         ]);
     }
 
@@ -51,6 +54,17 @@ final class TicketDeliveryController extends Controller
     {
         $data = $request->validate(['accion' => 'required|in:publicar,solicitar,mostrar,pausar,reanudar,renovar,revocar,cerrar', 'segundos' => 'nullable|integer|in:0,10,30,60,120']);
         $cashier = $request->user()->isAdministrator() ? (int) DB::table('ventas')->where('id_venta', $sale)->firstOrFail()->id_usuario : (int) $request->user()->getKey();
+
+        if (in_array($data['accion'], ['publicar', 'mostrar', 'reanudar', 'renovar'], true) && ! $this->delivery->hasPublicBase()) {
+            $message = 'No se generó el QR: el enlace público no está disponible. Inicia Cloudflare o configura un dominio público HTTPS y vuelve a intentarlo.';
+
+            if ($data['accion'] === 'publicar') {
+                return redirect()->route('tickets.publication', $sale)->with('status', $message);
+            }
+
+            return redirect()->route('tickets.center', $cashier === (int) $request->user()->getKey() ? [] : ['caja' => $cashier])->with('status', $message);
+        }
+
         $message = $this->delivery->operate($cashier, $sale, $data['accion'], isset($data['segundos']) ? (int) $data['segundos'] : null, (int) $request->user()->getKey());
 
         if ($data['accion'] === 'publicar') {
@@ -80,7 +94,7 @@ final class TicketDeliveryController extends Controller
             }]);
         }
 
-        return view('tickets.publication', compact('row'));
+        return view('tickets.publication', ['row' => $row, 'publicReady' => $this->delivery->hasPublicBase()]);
     }
 
     public function screen(Request $request)
@@ -173,7 +187,7 @@ final class TicketDeliveryController extends Controller
         $document->SetFont('Helvetica', 'B', 16);
         $document->MultiCell(0, 9, $text(config('business.name')));
         $document->SetFont('Helvetica', '', 12);
-        $document->MultiCell(0, 8, $text("Ticket interno #{$sale->id_venta} · {$sale->fecha_venta}"));
+        $document->MultiCell(0, 8, $text("Comprobante de venta · {$sale->fecha_venta}"));
         $document->Ln(4);
         foreach ($sale->detalles as $line) {
             $name = $line->producto?->nombre ?? $line->servicio?->nombre ?? 'Artículo';

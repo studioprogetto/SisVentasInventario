@@ -10,7 +10,7 @@
         <section class="cat-surface cat-list">
             <div class="cat-padding">
                 <div class="cat-list-heading">
-                    <div><h2>Categorías registradas</h2><p>Consulta, edita o cambia el estado de cada registro.</p></div>
+                    <div><h2>Categorías registradas</h2><p>«Publicada» controla su presencia en el catálogo del sitio web; solo las categorías activas y publicadas se muestran allí.</p></div>
                     @can('create', App\Models\Categoria::class)
                         <button type="button" class="btn btn-success cat-new-button" data-open-create="nueva-categoria"><span aria-hidden="true">＋</span> Nueva categoría</button>
                     @endcan
@@ -47,17 +47,19 @@
             </div>
             <div data-search-results>
 <div class="cat-table-scroll">
-                <table class="cat-table"><thead><tr><th>Nombre</th><th>Estado / publicación</th><th>Acciones</th></tr></thead><tbody>
+                <table class="cat-table"><thead><tr><th>N.º</th><th>Nombre</th><th>Estado interno / sitio web</th><th>Acciones</th></tr></thead><tbody>
                 @forelse($categorias as $categoria)
                     <tr>
-                        <td><small class="cat-id">#{{ $categoria->getKey() }}</small><strong>{{ $categoria->nombre }}</strong></td>
-                        <td><span class="cat-badge {{ $categoria->activo ? 'is-active' : '' }}">{{ $categoria->activo ? 'Activa' : 'Inactiva' }}</span><small class="cat-publication">{{ $categoria->publicado ? 'Publicada' : 'Sin publicar' }}</small></td>
+                        <td>{{ ($categorias->firstItem() ?? 1) + $loop->index }}</td>
+                        <td><strong>{{ $categoria->nombre }}</strong></td>
+                        <td><span class="cat-badge {{ $categoria->activo ? 'is-active' : '' }}">{{ $categoria->activo ? 'Activa' : 'Inactiva' }}</span><small class="cat-publication">{{ $categoria->publicado ? 'Publicada en el sitio web' : 'No publicada en el sitio web' }}</small></td>
                         <td><div class="cat-actions table-actions">
                             @can('update', $categoria)
-                            <details class="cat-edit" data-category-id="{{ $categoria->getKey() }}" @if($errors->any() && (string) old('_category_id') === (string) $categoria->getKey()) open @endif>
+                            <form method="POST" action="{{ route('categorias.publication', $categoria) }}" class="cat-publication-form">@csrf @method('PATCH')<input type="hidden" name="publicado" value="{{ $categoria->publicado ? 0 : 1 }}"><button type="submit" class="table-icon-action {{ $categoria->publicado ? '' : 'is-success' }}" aria-label="{{ $categoria->publicado ? 'Retirar' : 'Publicar' }} categoría {{ $categoria->nombre }} {{ $categoria->publicado ? 'del' : 'en el' }} catálogo del sitio web" title="{{ $categoria->publicado ? 'Retirar del sitio web' : 'Publicar en el sitio web' }}"><x-icon :name="$categoria->publicado ? 'eye-off' : 'eye'"/><span class="sr-only">{{ $categoria->publicado ? 'Retirar del catálogo web' : 'Publicar en el catálogo web' }}</span></button></form>
+                            <details class="cat-edit" data-category-id="{{ $categoria->getKey() }}" @if($errors->any() && (string) old('_category_id') === (string) $categoria->getKey()) open data-reopen @endif>
                                 <summary class="btn btn-success record-icon-action record-icon-action--edit" aria-label="Editar categoría {{ $categoria->nombre }}" title="Editar categoría"><x-icon name="edit"/><span class="sr-only">Editar {{ $categoria->nombre }}</span></summary>
                                 <div class="cat-edit-content">
-                                    <h2>Editar categoría</h2><p>Registro #{{ $categoria->getKey() }}</p>
+                                    <h2>Editar categoría</h2><p>Actualiza el nombre y la publicación de esta categoría.</p>
                                     <form method="POST" action="{{ route('categorias.update', $categoria) }}" class="cat-form">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="_category_id" value="{{ $categoria->getKey() }}">
@@ -70,12 +72,12 @@
                             </details>
                             @endcan
                             @can('categorias_cambiar_estado')
-                            <form method="POST" action="{{ route('categorias.state', $categoria) }}" class="cat-state-form" data-category-name="{{ $categoria->nombre }}">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $categoria->activo ? 0 : 1 }}"><button type="submit" class="btn {{ $categoria->activo ? 'btn-danger record-icon-action record-icon-action--deactivate' : 'btn-success record-icon-action record-icon-action--activate' }}" aria-label="{{ $categoria->activo ? 'Desactivar' : 'Activar' }} categoría {{ $categoria->nombre }}" title="{{ $categoria->activo ? 'Desactivar' : 'Activar' }} categoría"><x-icon :name="$categoria->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $categoria->activo ? 'Desactivar' : 'Activar' }} {{ $categoria->nombre }}</span></button></form>
+                            <form method="POST" action="{{ route('categorias.state', $categoria) }}" class="cat-state-form" data-confirm="¿{{ $categoria->activo ? 'Desactivar' : 'Activar' }} la categoría {{ $categoria->nombre }}?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $categoria->activo ? 0 : 1 }}"><button type="submit" class="btn {{ $categoria->activo ? 'btn-danger record-icon-action record-icon-action--deactivate' : 'btn-success record-icon-action record-icon-action--activate' }}" aria-label="{{ $categoria->activo ? 'Desactivar' : 'Activar' }} categoría {{ $categoria->nombre }}" title="{{ $categoria->activo ? 'Desactivar' : 'Activar' }} categoría"><x-icon :name="$categoria->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $categoria->activo ? 'Desactivar' : 'Activar' }} {{ $categoria->nombre }}</span></button></form>
                             @endcan
                         </div></td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="cat-empty"><x-icon name="search" /><h3>No se encontraron categorías</h3><p>Prueba con otro nombre o cambia el filtro de estado.</p></td></tr>
+                    <tr><td colspan="4" class="cat-empty"><x-icon name="search" /><h3>No se encontraron categorías</h3><p>Prueba con otro nombre o cambia el filtro de estado.</p></td></tr>
                 @endforelse
                 </tbody></table>
             </div>

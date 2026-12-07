@@ -1,0 +1,116 @@
+/* Navegación clara por grupos: proximidad, consistencia y selección visibles. */
+body.admin-app .sidebar {
+    overscroll-behavior: contain;
+}
+
+body.admin-app .sidebar .brand {
+    margin-bottom: .8rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+body.admin-app .sidebar .nav-group {
+    margin: .85rem 0 .2rem;
+    padding: .7rem .8rem .35rem;
+    border-top: 1px solid var(--line);
+    line-height: 1.35;
+}
+
+body.admin-app .sidebar > .nav-group {
+    margin-top: 0;
+    padding-top: .15rem;
+    border-top: 0;
+}
+
+body.admin-app .sidebar-links {
+    gap: .2rem;
+}
+
+body.admin-app .sidebar .nav-link {
+    min-height: 44px;
+    padding: .65rem .85rem;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+body.admin-app .sidebar .nav-link.is-active {
+    min-height: 46px;
+    font-weight: 700;
+}
+
+/* En móvil el menú es una barra lateral a ras del borde, no una tarjeta flotante. */
+@media (max-width: 1023px) {
+    body.admin-app .sidebar {
+        z-index: 1101 !important;
+        inset: 0 auto 0 0;
+        width: min(320px, 86vw);
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: calc(20px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
+        border: 0;
+        border-right: 1px solid var(--line);
+        border-radius: 0 18px 18px 0;
+        box-shadow: 16px 0 42px rgba(4, 10, 20, .24);
+        transform: translateX(-100%);
+        transition: transform .28s cubic-bezier(.2, .75, .25, 1);
+        will-change: transform;
+    }
+
+    body.admin-app .sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    body.admin-app .sidebar .brand {
+        margin-bottom: .65rem;
+    }
+
+    body.admin-app .nav-backdrop {
+        z-index: 1100 !important;
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: rgba(8, 12, 20, .58);
+        color: transparent;
+        box-shadow: none;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: none;
+        filter: none;
+        transition: opacity .24s ease, visibility .24s ease;
+        -webkit-backdrop-filter: blur(8px) saturate(.35) brightness(.62);
+        backdrop-filter: blur(8px) saturate(.35) brightness(.62);
+        appearance: none;
+    }
+
+    body.admin-app .nav-backdrop::before,
+    body.admin-app .nav-backdrop::after {
+        content: none;
+    }
+
+    body.admin-app .nav-backdrop[aria-hidden="false"] {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    body.admin-app .nav-backdrop:hover,
+    body.admin-app .nav-backdrop:focus-visible {
+        background: rgba(8, 12, 20, .58);
+        box-shadow: none;
+        filter: none;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.admin-app .sidebar,
+    body.admin-app .nav-backdrop {
+        transition: none;
+    }
+}

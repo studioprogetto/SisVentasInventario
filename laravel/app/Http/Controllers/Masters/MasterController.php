@@ -29,7 +29,10 @@ final class MasterController extends Controller
     {
         $id = $masters->save($maestro, (int) $request->user()->getKey(), $request->validated(), $id);
 
-        return $request->expectsJson() ? response()->json(['success' => true, 'id' => $id]) : redirect()->route('masters.index', $maestro)->with('status', 'Registro guardado.');
+        $action = $request->route('id') ? 'actualizado' : 'creado';
+        $message = $masters->definition($maestro)['title'].' '.$action.' correctamente.';
+
+        return $request->expectsJson() ? response()->json(['success' => true, 'id' => $id, 'message' => $message]) : redirect()->route('masters.index', $maestro)->with('status', $message);
     }
 
     public function state(Request $request, MasterData $masters, string $maestro, int $id): mixed

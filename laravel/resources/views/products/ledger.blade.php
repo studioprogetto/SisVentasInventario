@@ -52,8 +52,8 @@
             <span class="ledger-count">{{ $stocks->count() }} {{ $stocks->count() === 1 ? 'almacén' : 'almacenes' }}</span>
         </header>
         <div class="ledger-desktop-table"><div class="table-wrap"><table>
-            <thead><tr><th>Almacén</th><th>Saldo al corte</th><th>Stock actual</th></tr></thead>
-            <tbody>@forelse($stocks as $stock)<tr><td><strong>{{ $stock->nombre }}</strong></td><td>{{ number_format((int) $stock->saldo_inicial) }} unid.</td><td><span class="ledger-stock-pill">{{ number_format((int) $stock->stock) }} unid.</span></td></tr>@empty<tr><td colspan="3">No hay existencias por almacén.</td></tr>@endforelse</tbody>
+            <thead><tr><th>N.º</th><th>Almacén</th><th>Saldo al corte</th><th>Stock actual</th></tr></thead>
+            <tbody>@forelse($stocks as $stock)<tr><td>{{ $loop->iteration }}</td><td><strong>{{ $stock->nombre }}</strong></td><td>{{ number_format((int) $stock->saldo_inicial) }} unid.</td><td><span class="ledger-stock-pill">{{ number_format((int) $stock->stock) }} unid.</span></td></tr>@empty<tr><td colspan="4">No hay existencias por almacén.</td></tr>@endforelse</tbody>
         </table></div></div>
         <div class="ledger-mobile-cards">
             @forelse($stocks as $stock)
@@ -82,16 +82,16 @@
         </header>
         <aside class="ledger-note"><x-icon name="alert"/><p>El saldo inicial corresponde al corte documentado al registrar las existencias. Los movimientos anteriores conservan su historial; no se reconstruyen movimientos inexistentes.</p></aside>
         <div class="ledger-desktop-table"><div class="table-wrap"><table>
-            <thead><tr><th>Fecha</th><th>Movimiento</th><th>Cantidad</th><th>Antes</th><th>Después</th><th>Usuario</th><th>Referencia / motivo</th></tr></thead>
-            <tbody>@forelse($movements as $movement)<tr><td>{{ $movement->fecha }}</td><td><span class="ledger-movement-type">{{ $movement->tipo_movimiento }}</span></td><td>{{ number_format((int) $movement->cantidad) }}</td><td>{{ number_format((int) $movement->stock_anterior) }}</td><td><strong>{{ number_format((int) $movement->stock_nuevo) }}</strong></td><td>{{ $movement->id_usuario }}</td><td>{{ $movement->referencia_id ?? '—' }}<small>{{ $movement->motivo ?: 'Sin motivo adicional' }}</small></td></tr>@empty<tr><td colspan="7" class="ledger-empty-cell">No hay movimientos registrados para este producto.</td></tr>@endforelse</tbody>
+            <thead><tr><th>N.º</th><th>Fecha</th><th>Movimiento</th><th>Cantidad</th><th>Antes</th><th>Después</th><th>Usuario</th><th>Motivo</th></tr></thead>
+            <tbody>@forelse($movements as $movement)<tr><td>{{ ($movements->firstItem() ?? 1) + $loop->index }}</td><td>{{ $movement->fecha }}</td><td><span class="ledger-movement-type">{{ $movement->tipo_movimiento }}</span></td><td>{{ number_format((int) $movement->cantidad) }}</td><td>{{ number_format((int) $movement->stock_anterior) }}</td><td><strong>{{ number_format((int) $movement->stock_nuevo) }}</strong></td><td>{{ $movement->usuario ?? 'Sistema' }}</td><td>{{ $movement->motivo ?: str_replace('_', ' ', ucfirst($movement->tipo_movimiento)) }}</td></tr>@empty<tr><td colspan="8" class="ledger-empty-cell">No hay movimientos registrados para este producto.</td></tr>@endforelse</tbody>
         </table></div></div>
         <div class="ledger-mobile-cards">
             @forelse($movements as $movement)
                 <article class="ledger-movement-card">
                     <header><span class="ledger-movement-type">{{ $movement->tipo_movimiento }}</span><time>{{ $movement->fecha }}</time></header>
                     <div class="ledger-movement-values"><div><span>Cantidad</span><strong>{{ number_format((int) $movement->cantidad) }}</strong></div><div><span>Antes</span><strong>{{ number_format((int) $movement->stock_anterior) }}</strong></div><div><span>Después</span><strong>{{ number_format((int) $movement->stock_nuevo) }}</strong></div></div>
-                    <p><span>Usuario:</span> {{ $movement->id_usuario }} · <span>Referencia:</span> {{ $movement->referencia_id ?? '—' }}</p>
-                    <small>{{ $movement->motivo ?: 'Sin motivo adicional' }}</small>
+                    <p><span>Usuario:</span> {{ $movement->usuario ?? 'Sistema' }}</p>
+                    <small>{{ $movement->motivo ?: str_replace('_', ' ', ucfirst($movement->tipo_movimiento)) }}</small>
                 </article>
             @empty<p class="ledger-empty">No hay movimientos registrados para este producto.</p>@endforelse
         </div>

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureWritableEnvironment;
+use App\Http\Middleware\LimitCloudflarePublicRoutes;
 use App\Http\Middleware\RecordSystemActivity;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(LimitCloudflarePublicRoutes::class);
         $middleware->alias([
             'active' => EnsureActiveUser::class,
             'writable' => EnsureWritableEnvironment::class,

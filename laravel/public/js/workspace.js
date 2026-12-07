@@ -3,10 +3,14 @@ document.addEventListener('alpine:init', () => {
         init() {
             const search = document.querySelector('[data-module-search]');
             const results = document.querySelector('[data-module-results]');
+            const setOpen = open => {
+                results.hidden = !open;
+                search.setAttribute('aria-expanded', String(open));
+            };
             function filterModules() {
                 const query = search.value.trim();
                 results.replaceChildren();
-                results.hidden = !query;
+                setOpen(Boolean(query));
                 if (!query) return;
                 for (const item of document.querySelectorAll('#main-nav .nav-link')) {
                     if (!SearchUI.matches(item.textContent, query)) continue;
@@ -21,10 +25,10 @@ document.addEventListener('alpine:init', () => {
             search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(filterModules, 300); });
             search.addEventListener('focus', filterModules);
             search.closest('.neo-search').addEventListener('focusout', event => {
-                if (!event.currentTarget.contains(event.relatedTarget)) { clearTimeout(timer); results.hidden = true; }
+                if (!event.currentTarget.contains(event.relatedTarget)) { clearTimeout(timer); setOpen(false); }
             });
             search.addEventListener('keydown', event => {
-                if (event.key === 'Escape') results.hidden = true;
+                if (event.key === 'Escape') setOpen(false);
                 if (event.key === 'ArrowDown') results.querySelector('a')?.focus();
             });
         }

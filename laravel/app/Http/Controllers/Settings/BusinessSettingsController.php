@@ -16,7 +16,7 @@ final class BusinessSettingsController extends Controller
     {
         return view('settings.business', ['settings' => config('business'),
             'currencies' => \App\Models\TipoMoneda::query()->where('activo', true)->orderByDesc('principal')->get(),
-            'rates' => \App\Models\TipoCambio::with('moneda')->orderByDesc('fecha')->paginate(config('business.pagination')),
+            'rates' => \App\Models\TipoCambio::with('moneda')->join('tipo_moneda as moneda_orden', 'moneda_orden.id', '=', 'tipo_cambio.id_moneda')->select('tipo_cambio.*')->orderBy('moneda_orden.descripcion')->orderByDesc('tipo_cambio.fecha')->paginate(config('business.pagination')),
         ]);
     }
 

@@ -9,12 +9,12 @@
     <table>
         <thead>
             <tr>
-                <th>Archivo</th>
+                <th>N.º</th><th>Archivo</th>
                 <th>Tamaño</th>
                 <th>Acción</th>
             </tr>
         </thead>
-        <tbody>@foreach($files as $file)<tr>
+        <tbody>@foreach($files as $file)<tr><td>{{ ($files->firstItem() ?? 1) + $loop->index }}</td>
                 <td>{{ $file['name'] }}</td>
                 <td>{{ number_format($file['bytes']/1024,1) }} KB</td>
                 <td class="table-actions"><a class="table-icon-action" href="{{ route('backups.download',$file['name']) }}" aria-label="Descargar respaldo {{ $file['name'] }}" title="Descargar respaldo"><x-icon name="download"/><span class="sr-only">Descargar respaldo {{ $file['name'] }}</span></a></td>

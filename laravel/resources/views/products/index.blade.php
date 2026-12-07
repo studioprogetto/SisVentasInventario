@@ -20,15 +20,21 @@
             <p>Consulta productos, disponibilidad y alertas de reposición.</p>
         </div>
         <div class="inventory-heading-actions">
-            <a class="inventory-button inventory-button-soft" href="{{ route('reports.show', 'inventario') }}?formato=xlsx">Excel</a>
-            <a class="inventory-button inventory-button-soft" href="{{ route('reports.show', 'inventario') }}?formato=pdf">PDF</a>
-            <a class="inventory-button inventory-button-soft" href="{{ route('products.labels') }}">Preparar etiquetas</a>
-            <a class="inventory-button inventory-button-soft" href="{{ route('products.index', ['estado' => $activeState === 'activos' ? 'inactivos' : 'activos']) }}">
+            <a class="inventory-button inventory-button-soft inventory-button--excel" href="{{ route('reports.show', 'inventario') }}?formato=xlsx" aria-label="Exportar inventario a Excel" title="Exportar inventario a Excel">
+                <x-icon name="spreadsheet"/> Excel
+            </a>
+            <a class="inventory-button inventory-button-soft inventory-button--pdf" href="{{ route('reports.show', 'inventario') }}?formato=pdf" aria-label="Exportar inventario a PDF" title="Exportar inventario a PDF">
+                <x-icon name="file-pdf"/> PDF
+            </a>
+            <a class="inventory-button inventory-button-soft inventory-button--labels" href="{{ route('products.labels') }}">
+                <x-icon name="tag"/> Preparar etiquetas
+            </a>
+            <a class="inventory-button inventory-button-soft inventory-button--state" href="{{ route('products.index', ['estado' => $activeState === 'activos' ? 'inactivos' : 'activos']) }}">
                 <x-icon name="box"/>
                 {{ $activeState === 'activos' ? 'Ver inactivos' : 'Ver activos' }}
             </a>
             @can('productos_crear')
-                <button class="inventory-button inventory-button-primary" type="button" data-open-product-modal="new-product-modal"><span aria-hidden="true">＋</span> Nuevo producto</button>
+                <button class="inventory-button inventory-button-primary" type="button" data-open-product-modal="new-product-modal"><x-icon name="plus"/> Nuevo producto</button>
             @endcan
         </div>
     </header>
@@ -88,7 +94,7 @@
                 <div class="inventory-product-body">
                     <h2 title="{{ $product->nombre }}">{{ $product->nombre }}</h2>
                     <div class="inventory-product-metrics">
-                        <div><span>Precio</span><strong>{{ $money($product->precio_venta) }}</strong></div>
+                        <div class="inventory-price-value"><span>Precio</span><strong>{{ $money($product->precio_venta) }}</strong></div>
                         <div class="inventory-stock-value"><span>Cantidad</span><strong class="{{ $isLow ? 'is-low' : '' }}">{{ number_format($stock) }}</strong></div>
                     </div>
                 </div>
@@ -106,11 +112,12 @@
 
     <div class="inventory-table-wrap" data-products-table hidden>
         <table class="inventory-table">
-            <thead><tr><th>Producto</th><th>Categoría</th><th>Almacén</th><th>Precio</th><th>Stock / mínimo</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>N.º</th><th>Producto</th><th>Categoría</th><th>Almacén</th><th>Precio</th><th>Stock / mínimo</th><th>Acciones</th></tr></thead>
             <tbody>
             @forelse($products as $product)
                 @php $stock = $warehouseFilter ? (int) ($product->stock_scope_sum ?? 0) : (int) ($product->stock_total ?? 0); $isLow = $stock <= (int) $product->stock_minimo; @endphp
                 <tr>
+                    <td>{{ ($products->firstItem() ?? 1) + $loop->index }}</td>
                     <td><div class="inventory-table-product"><img src="{{ route('products.image', $product->id_producto) }}" alt="" loading="lazy" data-image-fallback="{{ asset('img/logo.png') }}"><span><strong>{{ $product->nombre }}</strong><small>{{ $product->codigo_barra ?: 'Sin código' }}</small></span></div></td>
                     <td>{{ $product->categoria?->nombre ?? 'Sin categoría' }}</td><td>{{ $product->almacen?->nombre ?? 'No asignado' }}</td><td>{{ $money($product->precio_venta) }}</td>
                     <td class="{{ $isLow ? 'is-low' : '' }}">{{ number_format($stock) }} / {{ number_format((int) $product->stock_minimo) }}</td>
@@ -121,21 +128,21 @@
                         @can('productos_cambiar_estado')<form method="POST" action="{{ route('products.state', $product->id_producto) }}" data-confirm="¿{{ $product->activo ? 'Desactivar' : 'Activar' }} {{ $product->nombre }}?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $product->activo ? 0 : 1 }}"><button class="inventory-action-link inventory-action-icon inventory-icon-action {{ $product->activo ? 'is-danger' : 'is-success' }}" type="submit" aria-label="{{ $product->activo ? 'Desactivar' : 'Activar' }} {{ $product->nombre }}" title="{{ $product->activo ? 'Desactivar' : 'Activar' }}"><x-icon :name="$product->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $product->activo ? 'Desactivar' : 'Activar' }}</span></button></form>@endcan
                     </td>
                 </tr>
-            @empty<tr><td colspan="6">No hay productos con estos filtros.</td></tr>@endforelse
+            @empty<tr><td colspan="7">No hay productos con estos filtros.</td></tr>@endforelse
             </tbody>
         </table>
     </div>
     <nav class="inventory-pagination" aria-label="Paginación del inventario">{{ $products->links('vendor.pagination.tailwind') }}</nav>
 
     @can('productos_crear')
-        <dialog class="product-modal" id="new-product-modal" aria-labelledby="new-product-title">
-            <div class="product-modal__surface"><button type="button" class="product-modal__close" data-close-product-modal aria-label="Cerrar formulario">×</button><div class="product-modal__heading"><span class="product-modal__eyebrow">Nuevo registro</span><h2 id="new-product-title">Crear producto</h2><p>Completa la información comercial, de inventario e imagen.</p></div><form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data" class="product-modal__form">@csrf @include('products.form', ['product' => null])</form></div>
+        <dialog class="product-modal" id="new-product-modal" aria-labelledby="new-product-title" @if($errors->any() && old('_product_form') === 'new') data-reopen @endif>
+            <div class="product-modal__surface"><button type="button" class="product-modal__close" data-close-product-modal aria-label="Cerrar formulario">×</button><div class="product-modal__heading"><span class="product-modal__eyebrow">Nuevo registro</span><h2 id="new-product-title">Crear producto</h2><p>Completa la información comercial, de inventario e imagen.</p></div><form method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data" class="product-modal__form">@csrf<input type="hidden" name="_product_form" value="new">@include('products.form', ['product' => null])</form></div>
         </dialog>
     @endcan
     @foreach($products as $product)
         @can('productos_editar')
-            <dialog class="product-modal" id="product-modal-{{ $product->id_producto }}" aria-labelledby="product-title-{{ $product->id_producto }}">
-                <div class="product-modal__surface"><button type="button" class="product-modal__close" data-close-product-modal aria-label="Cerrar formulario">×</button><div class="product-modal__heading"><span class="product-modal__eyebrow">Edición de inventario</span><h2 id="product-title-{{ $product->id_producto }}">Editar producto</h2><p>Actualiza los datos del producto y guarda los cambios.</p></div><form method="POST" action="{{ route('products.update', $product->id_producto) }}" enctype="multipart/form-data" class="product-modal__form">@csrf @method('PUT') @include('products.form', ['product' => $product])</form></div>
+            <dialog class="product-modal" id="product-modal-{{ $product->id_producto }}" aria-labelledby="product-title-{{ $product->id_producto }}" @if($errors->any() && old('_product_form') === 'edit' && (string) old('_product_id') === (string) $product->id_producto) data-reopen @endif>
+                <div class="product-modal__surface"><button type="button" class="product-modal__close" data-close-product-modal aria-label="Cerrar formulario">×</button><div class="product-modal__heading"><span class="product-modal__eyebrow">Edición de inventario</span><h2 id="product-title-{{ $product->id_producto }}">Editar producto</h2><p>Actualiza los datos del producto y guarda los cambios.</p></div><form method="POST" action="{{ route('products.update', $product->id_producto) }}" enctype="multipart/form-data" class="product-modal__form">@csrf @method('PUT')<input type="hidden" name="_product_form" value="edit"><input type="hidden" name="_product_id" value="{{ $product->id_producto }}">@include('products.form', ['product' => $product])</form></div>
             </dialog>
         @endcan
     @endforeach

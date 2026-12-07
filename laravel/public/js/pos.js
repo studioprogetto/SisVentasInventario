@@ -18,9 +18,47 @@
   let searchController, clientController, quoteController, clientRevision = 0;
   let currency = 'S/', selectedClient = null, cart = [];
   let pendingClient = false, due = 0;
+  let customerDisplayEnabled = false, customerDisplayVersion = 0, customerDisplayTimer = 0, customerDisplayHeartbeat = 0, quoteLines = null;
+  let customerDisplayQueue = Promise.resolve(), preserveCompletedDisplay = false;
   const toNumber = value => Number.parseFloat(String(value ?? 0).replace(/[^\d.-]/g, '')) || 0;
   const money = amount => `${currency || 'S/'} ${Number(amount).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
   const key = item => `${item.tipo}:${item.id}:${item.id_almacen || 0}`;
+  function customerDisplayPayload(phase = 'active') {
+    const items = cart.map((item, index) => {
+      if (!Number.isInteger(item.cantidad) || item.cantidad < 1) return null;
+      const quoted = quoteLines?.[index];
+      const unitPrice = toNumber(quoted?.precio ?? item.precio_venta);
+      return {name:item.nombre, quantity:item.cantidad, unit_price:unitPrice, subtotal:toNumber(quoted?.subtotal ?? unitPrice * item.cantidad)};
+    }).filter(Boolean);
+    const fallbackTotal = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const stamps = Number.parseInt($('[data-client-stamps]')?.textContent || '0', 10) || 0;
+    const calculating = phase === 'active' && cart.length > 0 && (!quoteLines || quoteLines.length !== items.length);
+    return {version:++customerDisplayVersion, phase:calculating ? 'calculating' : phase, currency,
+      total:calculating ? 0 : (quoteLines && quoteLines.length === items.length ? due : fallbackTotal),
+      customer:selectedClient ? $('[data-client-name]')?.textContent?.trim() || null : null,
+      loyalty:selectedClient ? Math.min(12, stamps) : 0, items};
+  }
+  async function publishCustomerDisplay(phase = 'active') {
+    if (!customerDisplayEnabled) return;
+    clearTimeout(customerDisplayTimer);
+    const token = form.querySelector('[name=_token]')?.value || '';
+    const payload = customerDisplayPayload(phase);
+    customerDisplayQueue = customerDisplayQueue.catch(() => {}).then(() => json(form.dataset.displayPublishUrl, {
+      method:'POST', headers:{'Content-Type':'application/json','X-CSRF-TOKEN':token}, body:JSON.stringify(payload),
+    }));
+    try { await customerDisplayQueue; } catch { /* La pantalla auxiliar nunca detiene una venta. */ }
+  }
+  function scheduleCustomerDisplay() {
+    if (!customerDisplayEnabled) return;
+    clearTimeout(customerDisplayTimer);
+    customerDisplayTimer = setTimeout(() => publishCustomerDisplay('active'), 100);
+  }
+  function startCustomerDisplayHeartbeat() {
+    clearInterval(customerDisplayHeartbeat);
+    customerDisplayHeartbeat = window.setInterval(() => {
+      if (customerDisplayEnabled) publishCustomerDisplay('active');
+    }, 15000);
+  }
   async function json(url, options = {}) {
     const response = await fetch(url, {credentials:'same-origin', ...options, headers:{Accept:'application/json', ...options.headers}});
     const data = await response.json();
@@ -55,6 +93,7 @@
   }
   function invalidate() {
     revision++;
+    quoteLines = null;
     clearTimeout(quoteTimer); quoteController?.abort();
     $('[data-confirm-sale]').disabled = true;
     $('[name=accepted_total]').value = '';
@@ -63,6 +102,7 @@
     form.querySelectorAll('.pos-line-subtotal').forEach(cell => { cell.textContent = '—'; });
     syncPaymentState();
     $('[data-pos-quote-status]').textContent = cart.length ? 'Actualizando total…' : 'Agrega un producto para calcular el total.';
+    scheduleCustomerDisplay();
     if (cart.length && !pendingClient) quoteTimer = setTimeout(calculate, 350);
   }
   function renderCart() {
@@ -71,6 +111,7 @@
     $('[data-pos-count]').textContent = `${cart.reduce((n, line) => n + line.cantidad, 0)} artículos`;
     cart.forEach((item, index) => {
       const row = node('tr');
+      row.append(node('td','pos-line-number',String(index + 1)));
       const name = node('td'); name.append(node('strong','',item.nombre), node('small','',item.almacen));
       for (const [field,value] of Object.entries({id:item.id,tipo:item.tipo,id_almacen:item.id_almacen})) {
         if (value === null) continue;
@@ -93,6 +134,7 @@
       remove.setAttribute('aria-label',`Quitar ${item.nombre} de ${item.almacen}`); removeCell.append(remove);
       row.append(name,quantityCell,price,subtotal,removeCell); body.append(row);
     });
+    scheduleCustomerDisplay();
   }
   async function calculate() {
     clearTimeout(quoteTimer);
@@ -108,6 +150,7 @@
       const data = await json(form.dataset.quoteUrl, {method:'POST', body:new FormData(form), signal:quoteController.signal});
       if (current !== revision) return;
       due = toNumber(data.por_cobrar);
+      quoteLines = data.lineas || [];
       currency = data.moneda_codigo;
       $('[name=accepted_total]').value = data.total;
       $('[data-pos-total]').textContent = money(data.total);
@@ -123,6 +166,7 @@
       syncPaymentState();
       $('[data-pos-quote-status]').textContent = 'Total actualizado. Revisa y finaliza la venta.';
       $('[data-confirm-sale]').disabled = false;
+      scheduleCustomerDisplay();
     } catch (error) {
       if (error.name !== 'AbortError' && current === revision) $('[data-pos-quote-status]').textContent = error.message;
     }
@@ -162,11 +206,11 @@
         } else visual.append(node('span','pos-service-icon','✦'));
         const name = node('h3','',item.nombre);
         const location = node('p','pos-product-location',item.almacen);
-        const stock = node('small','',item.stock === null ? 'Servicio · sin stock físico' : (item.stock > 0 ? `${item.stock} disponibles en este almacén` : 'Sin existencias en este almacén'));
+        const stock = node('small','pos-stock-label',item.stock === null ? 'Servicio' : `Stock: ${new Intl.NumberFormat('es-PE').format(Number(item.stock) || 0)}`);
         const footer = node('div','pos-product-footer');
         const addButton = button('+','pos-add',()=>add(item)); addButton.setAttribute('aria-label',`Agregar ${item.nombre} de ${item.almacen}`);
         addButton.disabled = item.stock !== null && item.stock < 1;
-        footer.append(node('strong','',money(item.precio_venta)),addButton);
+        footer.append(node('strong','pos-product-price',money(item.precio_venta)),addButton);
         if(item.defectuoso){card.append(node('span','defective-badge','DEFECTUOSO'),node('p','',item.falla || 'Revisar condición antes de vender'));if(Number(item.precio_original)>Number(item.precio_venta)){const original=node('del','',money(item.precio_original));footer.prepend(original);card.append(node('small','',`${money(Number(item.precio_original)-Number(item.precio_venta))} de ahorro · ${Math.round((1-Number(item.precio_venta)/Number(item.precio_original))*100)}% menos que el producto original`));}}
         card.append(visual,name,location,stock,footer); grid.append(card);
       });
@@ -186,6 +230,46 @@
   });
   $('[data-pos-search]').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();resetPage();}});
   $('[data-pos-search-now]').addEventListener('click',resetPage);
+  $('[data-customer-display-toggle]')?.addEventListener('click', async event => {
+    const control = event.currentTarget;
+    if (customerDisplayEnabled) {
+      customerDisplayEnabled = false;
+      clearTimeout(customerDisplayTimer);
+      clearInterval(customerDisplayHeartbeat);
+      try {
+        await customerDisplayQueue.catch(() => {});
+        const closed = await json(form.dataset.displayCloseUrl, {method:'DELETE', headers:{'X-CSRF-TOKEN':form.querySelector('[name=_token]').value}});
+        customerDisplayVersion = Math.max(customerDisplayVersion, Number(closed.version) || 0);
+        control.setAttribute('aria-pressed','false');
+        control.setAttribute('aria-label','Mostrar al cliente');
+        control.title = 'La pantalla del cliente está oculta';
+      } catch (error) { customerDisplayEnabled = true; window.alert(error.message); }
+      return;
+    }
+    const screen = window.open('about:blank', '_blank');
+    if (!screen) {
+      window.alert('El navegador bloqueó la nueva pantalla. Permite ventanas emergentes para este sistema e inténtalo otra vez.');
+      return;
+    }
+    screen.opener = null;
+    screen.location = form.dataset.displayUrl;
+    customerDisplayEnabled = true;
+    preserveCompletedDisplay = false;
+    startCustomerDisplayHeartbeat();
+    control.setAttribute('aria-pressed','true');
+    control.setAttribute('aria-label','Ocultar pantalla del cliente');
+    control.title = 'La pantalla del cliente está activa';
+    await publishCustomerDisplay('active');
+  });
+  window.addEventListener('pagehide', () => {
+    if (!customerDisplayEnabled || preserveCompletedDisplay) return;
+    customerDisplayEnabled = false;
+    clearTimeout(customerDisplayTimer);
+    clearInterval(customerDisplayHeartbeat);
+    const token = form.querySelector('[name=_token]')?.value || '';
+    fetch(form.dataset.displayCloseUrl, {method:'DELETE', credentials:'same-origin', keepalive:true,
+      headers:{'Accept':'application/json','X-CSRF-TOKEN':token}}).catch(() => {});
+  });
   $('[name=metodo_pago]')?.addEventListener('change', syncPaymentState);
   $('[name=monto_recibido]')?.addEventListener('input', syncPaymentState);
   $('[data-pos-prev]').addEventListener('click',()=>{if(page>1){page--;loadItems();}});
@@ -280,11 +364,15 @@
     $('[data-confirm-sale]').disabled = true;
     const status = $('[data-pos-quote-status]');
     status.setAttribute('role', 'alert');
-    status.textContent = 'Registrando venta�';
+    status.textContent = 'Registrando venta…';
     try {
       const result = await json(form.action, {method:'POST', body:new FormData(form)});
-      if (!result.success || !result.id_venta || !result.ticket_url) throw new Error('No se recibi� la confirmaci�n. Reintenta sin cambiar el carrito.');
-      status.textContent = `Venta #${result.id_venta} registrada. Abriendo ticket�`;
+      if (!result.success || !result.id_venta || !result.ticket_url) throw new Error('No se recibió la confirmación. Reintenta sin cambiar el carrito.');
+      preserveCompletedDisplay = true;
+      await publishCustomerDisplay('completed');
+      customerDisplayEnabled = false;
+      clearInterval(customerDisplayHeartbeat);
+      status.textContent = 'Venta registrada. Abriendo ticket…';
       window.location.assign(result.ticket_url);
     } catch (error) {
       status.textContent = error.message;

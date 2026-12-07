@@ -14,9 +14,9 @@
         <div class="agency-chart"><canvas id="agency-revenue" role="img" aria-label="Ingresos semanales en soles: 3 900, 5 200, 4 100 y 5 250."></canvas></div>
     </section>
     <section class="cat-surface cat-padding"><h2>Últimas ventas</h2><div class="table-wrap"><table class="cat-table">
-        <thead><tr><th>Fecha</th><th>Cliente</th><th>Proyecto o producto</th><th>Importe</th></tr></thead>
+        <thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Proyecto o producto</th><th>Importe</th></tr></thead>
         <tbody>@foreach([['30 nov','Casa Nativa','Identidad visual','2 400'],['28 nov','Lima Botánica','Pack de ilustraciones','650'],['27 nov','Estudio Río','Tote bags serigrafiadas','480'],['26 nov','Café Duna','Diseño de empaques','1 200']] as [$date,$client,$product,$amount])
-            <tr><td>{{ $date }}</td><td>{{ $client }}</td><td>{{ $product }}</td><td>S/ {{ $amount }}</td></tr>
+            <tr><td>{{ $loop->iteration }}</td><td>{{ $date }}</td><td>{{ $client }}</td><td>{{ $product }}</td><td>S/ {{ $amount }}</td></tr>
         @endforeach</tbody>
     </table></div></section>
 </section>

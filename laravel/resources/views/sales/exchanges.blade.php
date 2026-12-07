@@ -5,10 +5,11 @@
     <h1>Cambio de producto o saldo a favor</h1>
     <form class="panel exchange-lookup" method="GET" action="{{ route('sales.exchanges') }}">
         <label>Número de ticket<input name="ticket" type="number" min="1" required value="{{ request('ticket') }}"></label>
-        <button class="btn btn-primary">Buscar venta</button>
+        <button type="submit" class="btn btn-primary">Buscar venta</button>
+        <a class="btn btn-secondary filter-clear" href="{{ route('sales.exchanges') }}">Limpiar</a>
     </form>
     @if($sale)
-        <header><h2>Ticket #{{ $sale->id_venta }}</h2><p>{{ $sale->cliente?->nombre_cliente ?? 'Cliente sin registrar' }} · {{ $sale->fecha_venta }}</p></header>
+        <header><h2>Venta seleccionada</h2><p>{{ $sale->cliente?->nombre_cliente ?? 'Cliente sin registrar' }} · {{ $sale->fecha_venta }}</p></header>
         @if($lines->isEmpty())
             <p role="status">Esta venta no tiene artículos disponibles para cambio dentro del plazo de 48 horas.</p>
         @else

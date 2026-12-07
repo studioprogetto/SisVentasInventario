@@ -22,6 +22,7 @@ final class SaveExpenseRequest extends FormRequest
             'establecimiento' => 'nullable|string|max:150', 'metodo_pago' => ['required', Rule::in(['efectivo', 'yape', 'plin', 'agora', 'transferencia', 'tarjeta'])],
             'comprobante' => 'nullable|string|max:100', 'sustento' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:5120',
             'version' => $this->route('id') ? 'required|integer|min:1' : 'nullable|integer',
+            'periodicidad' => ['required', Rule::in(['unica','diaria','mensual'])],
         ];
     }
 }

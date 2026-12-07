@@ -70,6 +70,8 @@ final class CashSession
             foreach ($movements as $movement) {
                 $expected += ($movement->tipo_movimiento === 'ingreso' ? 1 : -1) * Money::cents($movement->monto);
             }
+            $cashExpenses = DB::table('gastos_externos')->where(['id_turno' => $turn->id_turno, 'estado' => 'activo', 'metodo_pago' => 'efectivo'])->sum('importe');
+            $expected -= Money::cents((string) $cashExpenses);
             $actual = Money::cents($declared);
             DB::table('turnos_caja')->where('id_turno', $turn->id_turno)->update([
                 'estado' => 'cerrado', 'nota_cierre' => $note, 'fecha_cierre' => now(), 'monto_final_sistema' => Money::decimal($expected),
@@ -78,14 +80,14 @@ final class CashSession
             $this->audit->record($user, 'cierre', 'turnos_caja', $turn->id_turno);
             if ($actual !== $expected) {
                 app(\App\Services\Notifications\Inbox::class)->admins('caja-diferencia-'.$turn->id_turno,
-                    'Diferencia en cierre de caja', 'Turno #'.$turn->id_turno.' · Diferencia declarada: S/ '.Money::decimal($actual - $expected));
+                    'Diferencia en cierre de caja', 'Diferencia declarada: S/ '.Money::decimal($actual - $expected));
             }
             if ($legacy > 0) {
                 $this->audit->record($user, 'cierre_historico_revisado', 'turnos_caja', $turn->id_turno, ['ventas_sin_moneda' => $legacy]);
             }
             DB::afterCommit(fn () => event(new CashSessionClosed($user, (int) $turn->id_turno)));
 
-            return ['id_turno' => $turn->id_turno, 'esperado' => Money::decimal($expected), 'declarado' => Money::decimal($actual), 'diferencia' => Money::decimal($actual - $expected)];
+            return ['id_turno' => $turn->id_turno, 'esperado' => Money::decimal($expected), 'gastos_efectivo' => Money::decimal(Money::cents((string) $cashExpenses)), 'declarado' => Money::decimal($actual), 'diferencia' => Money::decimal($actual - $expected)];
         }, 3);
     }
 }

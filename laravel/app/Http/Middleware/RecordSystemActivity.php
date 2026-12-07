@@ -19,7 +19,10 @@ final class RecordSystemActivity
         'notifications.index',
         'notifications.update',
         'notifications.preference',
+        'notifications.bulk',
         'sales.quote',
+        'pos.customer-display.publish',
+        'pos.customer-display.close',
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -32,11 +35,16 @@ final class RecordSystemActivity
             || ! in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
             || in_array($routeName, self::IGNORED_ROUTES, true)
             || $response->getStatusCode() < 200
-            || $response->getStatusCode() >= 400) {
+            || $response->getStatusCode() >= 400
+            || $request->session()->get('errors')?->any()
+            || $request->session()->has('error')) {
             return $response;
         }
 
         $title = $this->title($routeName, $request);
+        if ($title === null) {
+            return $response;
+        }
         $message = $request->session()->get('status');
         $message = is_string($message) && trim($message) !== '' ? trim($message) : $title.'.';
         $type = $this->type($routeName, $message, $request);
@@ -93,9 +101,12 @@ final class RecordSystemActivity
             'expenses.update' => 'Gasto actualizado',
             'expenses.cancel' => 'Gasto anulado',
             'expenses.category' => 'Categoría de gasto creada',
+            'expenses.category.update' => 'Categoría de gasto actualizada',
+            'expenses.category.state' => $request->boolean('activo') ? 'Categoría de gasto activada' : 'Categoría de gasto desactivada',
             'categorias.store' => 'Categoría creada',
             'categorias.update' => 'Categoría actualizada',
             'categorias.state' => ((string) $request->input('activo') === '0' ? 'Categoría desactivada' : 'Categoría activada'),
+            'categorias.publication' => 'Visibilidad web de categoría actualizada',
             'users.store' => 'Usuario creado',
             'users.update' => 'Usuario actualizado',
             'users.state' => ((string) $request->input('activo') === '0' ? 'Usuario desactivado' : 'Usuario activado'),
@@ -121,15 +132,16 @@ final class RecordSystemActivity
         if (str_starts_with($routeName, 'masters.')) {
             $master = (string) $request->route('maestro', 'registro');
             $label = config('masters.'.$master.'.label', Str::headline($master));
-            return $routeName === 'masters.store' ? $label.' creado' : ($routeName === 'masters.update' ? $label.' actualizado' : $label.' actualizado');
+            return match ($routeName) {
+                'masters.store' => $label.' creado',
+                'masters.update' => $label.' actualizado',
+                'masters.state' => $label.((string) $request->input('activo') === '0' ? ' desactivado' : ' activado'),
+                default => null,
+            };
         }
 
-        return match ($request->method()) {
-            'POST' => 'Acción completada',
-            'PUT', 'PATCH' => 'Cambios guardados',
-            'DELETE' => 'Registro eliminado',
-            default => 'Actividad registrada',
-        };
+        // Unknown endpoints are intentionally not converted into vague notification spam.
+        return null;
     }
 
     private function type(string $routeName, string $message, Request $request): string

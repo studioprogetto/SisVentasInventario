@@ -1,0 +1,15 @@
+@media (max-height: 540px) {
+    .customer-display-page { padding-block: .4rem; }
+    .customer-display { padding-block: .6rem; gap: .45rem; }
+    .customer-display__header { padding-bottom: .4rem; }
+    .customer-display__mark { width: 2.5rem; }
+    .customer-display__content { gap: .4rem; }
+    .customer-display__table th,
+    .customer-display__table td { padding-block: .35rem; }
+    .customer-display__total { padding-block: .35rem; }
+}
+
+@media (max-height: 340px) {
+    .customer-display { height: auto; min-height: 100%; grid-template-rows: auto auto auto; }
+    .customer-display__table-wrap { max-height: 45vh; }
+}

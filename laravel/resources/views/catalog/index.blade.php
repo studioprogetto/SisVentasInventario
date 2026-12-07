@@ -7,7 +7,8 @@
     <label>Precio mínimo<input name="minimo" type="number" min="0" step="0.01" value="{{ request('minimo') }}"></label>
     <label>Precio máximo<input name="maximo" type="number" min="0" step="0.01" value="{{ request('maximo') }}"></label>
     <label>Orden<select name="orden"><option value="nombre">Nombre</option><option value="precio_asc" @selected(request('orden') === 'precio_asc')>Menor precio</option><option value="precio_desc" @selected(request('orden') === 'precio_desc')>Mayor precio</option></select></label>
-    <button>Buscar</button>
+    <button type="submit" class="btn btn-primary">Buscar</button>
+    <a class="btn btn-secondary filter-clear" href="{{ route('catalog.index') }}">Limpiar</a>
 </form>
 <div data-search-results>
 <p>{{ $products->total() }} productos encontrados.</p>

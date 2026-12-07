@@ -16,7 +16,7 @@ final class ResponsiveFixturesTest extends CommercialTestCase
         $this->operator->unsetRelation('rol');
         $this->actingAs($this->operator);
         $supplier = DB::table('proveedores')->insertGetId(['nombre_proveedor' => 'Proveedor de verificación visual'], 'id_proveedor');
-        $order = app(PurchaseReceipt::class)->order($this->operator->getKey(), ['idempotency_key' => (string) Str::uuid(), 'id_proveedor' => $supplier, 'id_almacen' => $this->warehouse, 'productos' => [['id_producto' => $this->product, 'cantidad' => 100, 'costo_unitario' => '2.00']]]);
+        $order = app(PurchaseReceipt::class)->order($this->operator->getKey(), ['idempotency_key' => (string) Str::uuid(), 'id_proveedor' => $supplier, 'id_almacen' => $this->warehouse, 'productos' => [['id_producto' => $this->product, 'cantidad' => 100, 'costo_unitario' => '2.00', 'id_almacen' => $this->warehouse, 'unidad_medida' => 'unidad']]]);
         $category = DB::table('categorias_gasto')->insertGetId(['nombre' => 'Servicios del local']);
         DB::table('gastos_externos')->insert(['nombre' => 'Servicio registrado para prueba aislada', 'categoria' => $category, 'importe' => 12, 'fecha' => today()->toDateString(), 'responsable' => $this->operator->getKey(), 'metodo_pago' => 'efectivo', 'creado_por' => $this->operator->getKey(), 'modificado_por' => $this->operator->getKey(), 'created_at' => now(), 'updated_at' => now()]);
         app(\App\Services\Cash\CashSession::class)->open($this->operator->getKey(), '0');

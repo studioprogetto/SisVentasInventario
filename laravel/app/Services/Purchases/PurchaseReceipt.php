@@ -24,29 +24,46 @@ final class PurchaseReceipt
         abort_unless(Usuario::findOrFail($user)->can('compras_crear'), 403);
 
         return $this->requests->execute($user, 'compra', $data['idempotency_key'], $data, function () use ($user, $data): array {
-            $quote = $this->currency->snapshot(isset($data['id_moneda']) ? (int) $data['id_moneda'] : null);
-            if (! DB::table('proveedores')->where(['id_proveedor' => $data['id_proveedor'], 'activo' => 1])->exists()
-                || ! DB::table('almacenes')->where(['id' => $data['id_almacen'], 'activo' => 1])->exists()) {
-                throw ValidationException::withMessages(['compra' => 'Proveedor o almacén no disponible.']);
+            $quote = $this->currency->snapshot(null);
+            $defaultWarehouse = (int) ($data['productos'][0]['id_almacen'] ?? $data['id_almacen'] ?? 0);
+            if (! DB::table('proveedores')->where(['id_proveedor' => $data['id_proveedor'], 'activo' => 1])->exists()) {
+                throw ValidationException::withMessages(['id_proveedor' => 'Selecciona un proveedor activo para la orden.']);
             }
             if (! in_array($data['estado'] ?? 'pedido_realizado', ['borrador', 'pendiente_envio', 'pedido_realizado'], true)) {
                 throw ValidationException::withMessages(['estado' => 'Estado inicial no válido.']);
             }
             $seen = [];
+            $products = [];
             $total = 0;
             foreach ($data['productos'] as $line) {
                 if (isset($seen[$line['id_producto']]) || ! DB::table('productos')->where(['id_producto' => $line['id_producto'], 'activo' => 1])->whereNull('producto_original_id')->exists() || (int) $line['cantidad'] <= 0) {
-                    throw ValidationException::withMessages(['productos' => 'Producto o cantidad inválidos.']);
+                    throw ValidationException::withMessages(['productos' => 'El producto ya está repetido, no está disponible o tiene una cantidad incorrecta.']);
                 }
+                $warehouse = (int) ($line['id_almacen'] ?? $data['id_almacen'] ?? 0);
+                if (! DB::table('almacenes')->where(['id' => $warehouse, 'activo' => 1])->exists()) {
+                    throw ValidationException::withMessages(['productos' => 'Cada producto necesita un almacén receptor activo.']);
+                }
+                $unit = (string) ($line['unidad_medida'] ?? 'unidad');
+                $allowedUnits = ['unidad', 'caja', 'paquete', 'plancha', 'botella', 'bolsa', 'docena', 'metro', 'rollo', 'otro'];
+                if (! in_array($unit, $allowedUnits, true)) {
+                    throw ValidationException::withMessages(['productos' => 'Selecciona una unidad de compra válida para cada producto.']);
+                }
+                $customUnit = trim((string) ($line['unidad_personalizada'] ?? ''));
+                if ($unit === 'otro' && $customUnit === '') {
+                    throw ValidationException::withMessages(['productos' => 'Especifica la unidad personalizada para cada producto marcado como «Otro».']);
+                }
+                $line['id_almacen'] = $warehouse;
+                $line['unidad_medida'] = $unit === 'otro' ? $customUnit : $unit;
+                $products[] = $line;
                 $seen[$line['id_producto']] = true;
                 $total += Money::cents($line['costo_unitario']) * (int) $line['cantidad'];
             }
             if ($total > 9999999999) {
                 throw ValidationException::withMessages(['productos' => 'El importe excede la capacidad monetaria del esquema existente.']);
             }
-            $id = DB::table('compras')->insertGetId($quote + ['id_usuario' => $user, 'id_proveedor' => $data['id_proveedor'], 'id_almacen' => $data['id_almacen'], 'total_compra' => Money::decimal($total), 'estado' => $data['estado'] ?? 'pedido_realizado', 'fecha_compra' => now(), 'fecha_estimada' => $data['fecha_estimada'] ?? null, 'observaciones' => $data['observaciones'] ?? null], 'id_compra');
-            foreach ($data['productos'] as $line) {
-                DB::table('detalle_compras')->insert(['id_compra' => $id, 'id_producto' => $line['id_producto'], 'cantidad' => $line['cantidad'], 'costo_unitario' => Money::decimal(Money::cents($line['costo_unitario']))]);
+            $id = DB::table('compras')->insertGetId($quote + ['id_usuario' => $user, 'id_proveedor' => $data['id_proveedor'], 'id_almacen' => $defaultWarehouse, 'total_compra' => Money::decimal($total), 'estado' => $data['estado'] ?? 'pedido_realizado', 'fecha_compra' => now(), 'fecha_estimada' => $data['fecha_estimada'] ?? null, 'observaciones' => $data['observaciones'] ?? null], 'id_compra');
+            foreach ($products as $line) {
+                DB::table('detalle_compras')->insert(['id_compra' => $id, 'id_producto' => $line['id_producto'], 'id_almacen' => $line['id_almacen'], 'cantidad' => $line['cantidad'], 'unidad_medida' => $line['unidad_medida'], 'costo_unitario' => Money::decimal(Money::cents($line['costo_unitario']))]);
             }
             $this->audit->record($user, 'solicitud', 'compras', $id);
 
@@ -88,7 +105,8 @@ final class PurchaseReceipt
             }
             $transport = Money::cents($data['transporte']);
             $transportBase = InventoryCost::round(bcmul((string) $data['transporte'], (string) $purchase->tipo_cambio_aplicado, 8), 2);
-            $receipt = DB::table('recepciones_compra')->insertGetId(['compra' => $id, 'usuario' => $user, 'almacen' => $purchase->id_almacen,
+            $receiptWarehouse = $lines->first()?->id_almacen ?: $purchase->id_almacen;
+            $receipt = DB::table('recepciones_compra')->insertGetId(['compra' => $id, 'usuario' => $user, 'almacen' => $receiptWarehouse,
                 'transporte' => Money::decimal($transport), 'transporte_base' => $transportBase, 'unidades' => $totalUnits, 'observaciones' => $data['observaciones'] ?? null, 'fecha' => now()]);
             $this->stock->lockProducts($lines->pluck('id_producto')->all());
             $unitShipping = intdiv($transport, $totalUnits);
@@ -116,13 +134,14 @@ final class PurchaseReceipt
                     $shippingBase = bcsub($shippingBaseTarget, $baseAssigned, 2);
                     $baseAssigned = $shippingBaseTarget;
                     $cost = bcadd(InventoryCost::round(bcmul(bcmul((string) $line->costo_unitario, (string) $quantity, 4), (string) $purchase->tipo_cambio_aplicado, 8), 2), $shippingBase, 2);
-                    DB::table('lotes_compra')->insert(['recepcion' => $receipt, 'detalle_compra' => $line->id_detalle_compra, 'producto' => $product, 'cantidad' => $quantity,
+                    $lineWarehouse = $line->id_almacen ?: $purchase->id_almacen;
+                    DB::table('lotes_compra')->insert(['recepcion' => $receipt, 'detalle_compra' => $line->id_detalle_compra, 'producto' => $product, 'almacen' => $lineWarehouse, 'cantidad' => $quantity,
                         'defectuoso' => $isDefective, 'precio_original' => $line->costo_unitario, 'transporte_asignado' => Money::decimal($shipping),
                         'transporte_unitario' => bcdiv(Money::decimal($shipping), (string) $quantity, 6),
                         'costo_total_base' => $cost, 'costo_unitario_base' => InventoryCost::round(bcdiv($cost, (string) $quantity, 8)),
                         'observaciones' => $isDefective ? $input['falla'] : ($input['observaciones'] ?? null)]);
                     app(InventoryCost::class)->receive($product, $quantity, $cost);
-                    $this->stock->move($product, $purchase->id_almacen, $quantity, 'compra', $user, $id, 'Recepción #'.$receipt.($isDefective ? ' · '.$input['falla'] : ' · Mercadería conforme'));
+                    $this->stock->move($product, $lineWarehouse, $quantity, 'compra', $user, $id, 'Recepción'.($isDefective ? ' · '.$input['falla'] : ' · Mercadería conforme'));
                 }
             }
             $ordered = $lines->sum('cantidad');
