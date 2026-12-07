@@ -143,6 +143,50 @@ body.admin-app .studio-dashboard .sales-chart,body.admin-app .studio-dashboard .
 body.admin-app .studio-dashboard th{color:var(--text);font-size:.75rem}
 body.admin-app .studio-dashboard td{color:var(--text);font-size:.85rem}
 @media(max-width:767px){body.admin-app .studio-dashboard .executive-command{margin-top:.65rem;padding-top:.25rem}}
+/* Compact, consistent search and filter bars across listing modules. */
+body.admin-app #content form.filters {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: .55rem .7rem;
+    padding: .8rem;
+}
+body.admin-app #content form.filters > label {
+    display: grid;
+    flex: 1 1 145px;
+    min-width: 130px;
+    gap: .25rem;
+    color: var(--muted);
+    font-size: .76rem;
+    line-height: 1.25;
+}
+body.admin-app #content form.filters > :is(button,.btn) {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: .45rem .8rem;
+    font-size: .78rem;
+}
+body.admin-app #content form.filters > label :is(input,select) {
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    padding: .4rem .65rem;
+    border-radius: 10px;
+    font-size: .84rem;
+    line-height: 1.25;
+}
+body.admin-app #content form.filters > label select { min-width: 145px; }
+body.admin-app #content form.filters > label input[type=date] { min-width: 130px; }
+body.admin-app #content .neo-search { flex: 0 1 390px; max-width: min(390px, 34vw); }
+body.admin-app .topbar .neo-search label { height: 38px; }
+body.admin-app .topbar .neo-search input { height: 36px; font-size: .88rem; }
+@media(max-width:767px) {
+    body.admin-app #content form.filters { gap: .55rem; padding: .7rem; }
+    body.admin-app #content form.filters > label { flex: 1 1 calc(50% - .4rem); min-width: min(100%, 138px); }
+    body.admin-app #content form.filters > :is(button,.btn) { flex: 1 1 calc(50% - .4rem); }
+    body.admin-app #content form.filters > label input[type=date] { min-width: 0; }
+    body.admin-app .topbar .neo-search { max-width: none; }
+}
 /* Seasonal system atmosphere: low contrast ornamental line art; all information remains in the normal UI. */
 body.admin-app:has(.seasonal-atmosphere){--season-ink:#277b63;--season-wash:#d9eee4;--season-glow:#eff8f2;--accent:#277b63;--accent-soft:#d9eee4;--season-on-accent:#fff}
 body.admin-app:has(.seasonal-atmosphere[data-season=christmas]){--season-ink:#177052;--season-wash:#d9f0e4;--season-glow:#f4f8ed;--accent:#17684c;--accent-soft:#d9f0e4}
@@ -170,8 +214,8 @@ body.admin-app .seasonal-atmosphere{pointer-events:none;position:absolute;inset:
 body.admin-app .season-doodles{position:absolute;inset:2% -5% auto;display:block;white-space:nowrap;overflow:hidden;max-width:110%;color:var(--season-ink);opacity:.18;font-size:clamp(1.5rem,4vw,3.4rem);letter-spacing:1.05rem;line-height:1.6;transform:rotate(-7deg);user-select:none}
 body.admin-app .season-doodles-bottom{inset:auto -8% 5%;opacity:.14;transform:rotate(5deg);letter-spacing:1.4rem}
 body.admin-app .season-lineart{position:absolute;inset:0;width:100%;height:100%;color:var(--season-ink);opacity:.12;pointer-events:none}
-body.admin-app .season-silhouette-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));grid-auto-rows:minmax(165px,1fr);align-content:space-around;justify-items:center;align-items:center;gap:1rem 1.5rem;padding:1.5rem 2.5rem;color:var(--season-ink);opacity:.2;pointer-events:none;user-select:none}
-body.admin-app .season-silhouette{display:block;width:clamp(42px,4vw,72px);height:clamp(42px,4vw,72px);overflow:visible;filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--season-ink) 14%,transparent))}
+body.admin-app .season-silhouette-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));grid-auto-rows:minmax(165px,1fr);align-content:space-around;justify-items:center;align-items:center;gap:1rem 1.5rem;padding:1.5rem 2.5rem;color:var(--season-ink);opacity:.28;pointer-events:none;user-select:none}
+body.admin-app .season-silhouette{display:block;width:clamp(48px,4.5vw,84px);height:clamp(48px,4.5vw,84px);overflow:visible;filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--season-ink) 22%,transparent))}
 body.admin-app .season-balloons{display:none}
 body.admin-app .seasonal-atmosphere[data-season=birthday] .season-balloons{display:inline}
 body.admin-app:has(.seasonal-atmosphere) .sidebar .nav-link.is-active{background:var(--accent);color:var(--season-on-accent,#fff);border-inline-start-color:var(--season-on-accent,#fff)}
@@ -216,5 +260,10 @@ body.admin-app .studio-dashboard .dashboard-filter-row{margin:0;}
 body.admin-app .studio-dashboard .dashboard-segments{margin:.2rem 0 .35rem}
 body.admin-app .studio-dashboard .kpi{min-height:145px}
 body.admin-app .studio-dashboard .executive-card{padding:1rem}
-@media(max-width:767px){body.admin-app .season-drawer-tab{top:auto;bottom:35%;padding:.7rem .45rem}body.admin-app .season-greeting{top:auto;bottom:calc(35% - 20px);right:10px;width:min(340px,calc(100vw - 20px))}body.admin-app .season-silhouette-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:.25rem;padding:1rem .5rem;opacity:.14}body.admin-app .studio-dashboard .executive-command{margin:.35rem 0 0;padding:0}body.admin-app .studio-dashboard .dashboard-filter-row{margin:.15rem 0}body.admin-app .studio-dashboard .kpi{min-height:125px}}
+body.admin-app .studio-dashboard{position:relative;isolation:isolate;background:transparent!important}
+body.admin-app .studio-dashboard>.dashboard-silhouette-background{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+body.admin-app .studio-dashboard>.dashboard-silhouette-background .season-silhouette-grid{opacity:.58}
+body.admin-app .studio-dashboard>.dashboard-silhouette-background .season-silhouette{width:clamp(68px,6vw,108px);height:clamp(68px,6vw,108px)}
+body.admin-app .studio-dashboard>:not(.dashboard-silhouette-background){position:relative;z-index:1}
+@media(max-width:767px){body.admin-app .season-drawer-tab{top:auto;bottom:35%;padding:.7rem .45rem}body.admin-app .season-greeting{top:auto;bottom:calc(35% - 20px);right:10px;width:min(340px,calc(100vw - 20px))}body.admin-app .season-silhouette-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:.25rem;padding:1rem .5rem;opacity:.22}body.admin-app .studio-dashboard>.dashboard-silhouette-background .season-silhouette-grid{opacity:.48}body.admin-app .studio-dashboard .executive-command{margin:.35rem 0 0;padding:0}body.admin-app .studio-dashboard .dashboard-filter-row{margin:.15rem 0}body.admin-app .studio-dashboard .kpi{min-height:125px}}
 @media(prefers-reduced-motion:reduce){body.admin-app .season-greeting{transition:none}}

@@ -32,31 +32,11 @@
         </div>
     </header>
 
-    <section class="inventory-kpis" aria-label="Resumen del inventario">
-        <article class="inventory-kpi">
-            <div class="inventory-kpi-top"><span class="inventory-kpi-icon inventory-icon-blue"><x-icon name="box"/></span><span class="inventory-kpi-label">Productos activos</span></div>
-            <strong>{{ number_format((int) $stats['total']) }}</strong>
-            <small>En el catálogo de inventario</small>
-        </article>
-        <article class="inventory-kpi">
-            <div class="inventory-kpi-top"><span class="inventory-kpi-icon inventory-icon-gold"><x-icon name="wallet"/></span><span class="inventory-kpi-label">Valor a precio de venta</span></div>
-            <strong class="inventory-kpi-money">{{ $money($stats['valuation']) }}</strong>
-            <small>Calculado con el stock de la selección</small>
-        </article>
-        <article class="inventory-kpi">
-            <div class="inventory-kpi-top"><span class="inventory-kpi-icon inventory-icon-green"><x-icon name="swap"/></span><span class="inventory-kpi-label">Unidades disponibles</span></div>
-            <strong>{{ number_format((int) $stats['units']) }}</strong>
-            <small>{{ $warehouseFilter ? 'En el almacén seleccionado' : 'En todos los almacenes' }}</small>
-        </article>
-        <article class="inventory-kpi inventory-kpi-alert">
-            <div class="inventory-kpi-top"><span class="inventory-kpi-icon inventory-icon-red"><x-icon name="alert"/></span><span class="inventory-kpi-label">Alertas de stock bajo</span></div>
-            <strong>{{ number_format((int) $stats['low_stock']) }}</strong>
-            <small>{{ number_format((int) $stats['out_of_stock']) }} sin existencias</small>
-        </article>
-    </section>
+    
 
     <section class="inventory-filter-panel" aria-label="Filtros de inventario">
         <form method="GET" action="{{ route('products.index') }}" class="inventory-filter-form">
+            <input type="hidden" name="per_page" value="{{ $products->perPage() }}" data-inventory-page-size>
             <label class="inventory-filter inventory-search" for="inventory-search">
                 <span>Buscar producto</span>
                 <span class="inventory-control"><x-icon name="search"/><input id="inventory-search" type="search" name="q" value="{{ request('q') }}" placeholder="Nombre, descripción o código" maxlength="100"></span>
@@ -98,35 +78,24 @@
             @php
                 $stock = $warehouseFilter ? (int) ($product->stock_scope_sum ?? 0) : (int) ($product->stock_total ?? 0);
                 $isLow = $stock <= (int) $product->stock_minimo;
-                $stockPercent = $product->stock_minimo > 0 ? min(100, (int) round($stock / ($product->stock_minimo * 2) * 100)) : ($stock > 0 ? 100 : 0);
                 $imageUrl = route('products.image', $product->id_producto);
             @endphp
             <article class="inventory-product-card">
                 <div class="inventory-product-art">
                     <img src="{{ $imageUrl }}" alt="Imagen de {{ $product->nombre }}" loading="lazy">
-                    <span class="inventory-category-chip">{{ $product->categoria?->nombre ?? 'Sin categoría' }}</span>
-                    <span class="inventory-status-chip {{ $product->activo ? ($isLow ? 'is-low' : 'is-active') : 'is-inactive' }}">
-                        {{ !$product->activo ? 'Inactivo' : ($stock <= 0 ? 'Agotado' : ($isLow ? 'Stock bajo' : 'Activo')) }}
-                    </span>
                 </div>
                 <div class="inventory-product-body">
-                    <div class="inventory-product-meta"><span>Código</span><strong>{{ $product->codigo_barra ?: 'Sin código' }}</strong></div>
                     <h2 title="{{ $product->nombre }}">{{ $product->nombre }}</h2>
-                    <p class="inventory-product-description">{{ $product->descripcion ?: 'Sin descripción registrada.' }}</p>
                     <div class="inventory-product-metrics">
-                        <div><span>Precio de venta</span><strong>{{ $money($product->precio_venta) }}</strong></div>
-                        <div class="inventory-stock-value"><span>{{ $warehouseFilter ? 'Stock en almacén' : 'Stock total' }}</span><strong class="{{ $isLow ? 'is-low' : '' }}">{{ number_format($stock) }} <small>/ mín. {{ number_format((int) $product->stock_minimo) }}</small></strong></div>
+                        <div><span>Precio</span><strong>{{ $money($product->precio_venta) }}</strong></div>
+                        <div class="inventory-stock-value"><span>Cantidad</span><strong class="{{ $isLow ? 'is-low' : '' }}">{{ number_format($stock) }}</strong></div>
                     </div>
-                    <div class="inventory-stock-track" role="meter" aria-label="Nivel de stock de {{ $product->nombre }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $stockPercent }}"><span class="{{ $isLow ? 'is-low' : '' }}" style="width: {{ $stockPercent }}%"></span></div>
-                    @if($product->producto_original_id)<p class="defective-badge">DEFECTUOSO · {{ $product->falla }}</p><small>Costo real: S/ {{ number_format($product->costo_promedio ?? $product->precio_compra,6) }} · Margen: {{ $product->margen_recuperacion }}%</small>@endif
-                    <details><summary>Existencias por almacén</summary>@forelse($product->existencias as $existence)<p>{{ $existence->almacen?->nombre }}: {{ $existence->stock }}</p>@empty<p>Sin existencias documentadas por almacén.</p>@endforelse</details>
-                    <p class="inventory-default-warehouse">Almacén predeterminado: <strong>{{ $product->almacen?->nombre ?? 'No asignado' }}</strong></p>
                 </div>
                 <footer class="inventory-card-actions">
-                    @can('productos_ver_detalle')<a href="{{ route('products.ledger', $product->id_producto) }}" class="inventory-action-link">Kardex / almacenes</a>@endcan
+                    @can('productos_ver_detalle')<a href="{{ route('products.ledger', $product->id_producto) }}" class="inventory-action-link">Kardex</a>@endcan
                     <a href="{{ route('products.labels', ['ids' => [$product->id_producto]]) }}" class="inventory-action-link" target="_blank" rel="noopener">Etiqueta</a>
-                    @can('productos_editar')<button type="button" class="inventory-action-link btn-success" data-open-product-modal="product-modal-{{ $product->id_producto }}">Editar</button>@endcan
-                    @can('productos_cambiar_estado')<form method="POST" action="{{ route('products.state', $product->id_producto) }}" data-confirm="¿{{ $product->activo ? 'Desactivar' : 'Activar' }} este producto?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $product->activo ? 0 : 1 }}"><button class="inventory-action-link {{ $product->activo ? 'is-danger' : 'is-success' }}" type="submit">{{ $product->activo ? 'Desactivar' : 'Activar' }}</button></form>@endcan
+                    @can('productos_editar')<button type="button" class="inventory-action-link btn-success inventory-icon-action" aria-label="Editar {{ $product->nombre }}" title="Editar" data-open-product-modal="product-modal-{{ $product->id_producto }}"><x-icon name="edit"/><span class="sr-only">Editar</span></button>@endcan
+                    @can('productos_cambiar_estado')<form method="POST" action="{{ route('products.state', $product->id_producto) }}" data-confirm="¿{{ $product->activo ? 'Desactivar' : 'Activar' }} este producto?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $product->activo ? 0 : 1 }}"><button class="inventory-action-link inventory-icon-action {{ $product->activo ? 'is-danger' : 'is-success' }}" type="submit" aria-label="{{ $product->activo ? 'Desactivar' : 'Activar' }} {{ $product->nombre }}" title="{{ $product->activo ? 'Desactivar' : 'Activar' }}"><x-icon :name="$product->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $product->activo ? 'Desactivar' : 'Activar' }}</span></button></form>@endcan
                 </footer>
             </article>
         @empty

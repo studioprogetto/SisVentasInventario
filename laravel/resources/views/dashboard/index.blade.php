@@ -6,6 +6,7 @@
     $topMax = max(1, $summary['top_products']->max('unidades') ?? 0);
 @endphp
 <div class="studio-dashboard" data-legacy="{{ json_encode($summary['legacy_series']) }}" data-sales_series="{{ json_encode($summary['sales_series']) }}" data-spark_series="{{ json_encode($summary['spark_series']) }}" data-payments="{{ json_encode($summary['payments']) }}">
+    <div class="dashboard-silhouette-background" aria-hidden="true">@include('layouts.season-art')</div>
     <div class="executive-command">
         <div><h1>¡Hola, {{ explode(' ', auth()->user()->nombre_completo)[0] }}!</h1><p>Resumen ejecutivo · {{ $summary['period_label'] }}</p></div>
     </div>

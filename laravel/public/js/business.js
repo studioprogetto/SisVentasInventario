@@ -57,7 +57,7 @@
  const logo = document.querySelector('.brand-logo');
  const icons = { birthday:'🎈', christmas:'🎄', 'new-year':'✨', peru:'🇵🇪', valentine:'💝', remembrance:'🌼', saints:'🕯️', criolla:'♫', earth:'🌎', spring:'🌷', everyday:'✦' };
  if (logo && !logo.querySelector('.brand-season')) { const badge = document.createElement('span'); badge.className='brand-season'; badge.setAttribute('aria-hidden','true'); badge.textContent=banner?.querySelector('.season-symbol')?.textContent || icons[atmosphere.dataset.season] || icons.everyday; logo.append(badge); }
- if (dismissed) { drawer?.remove(); atmosphere.classList.add('season-dismissed'); }
+ if (dismissed) drawer?.remove();
  toggle?.addEventListener('click', () => {
    const open = toggle.getAttribute('aria-expanded') !== 'true';
    toggle.setAttribute('aria-expanded', String(open));
@@ -70,5 +70,5 @@
    drawer.classList.remove('is-open');
    toggle?.focus();
  });
- banner?.querySelector('[data-hide-season]')?.addEventListener('click', () => { drawer?.remove(); atmosphere.classList.add('season-dismissed'); document.querySelector('.brand-season')?.remove(); try { localStorage.setItem('season-hidden', date); } catch (_) {} });
+ banner?.querySelector('[data-hide-season]')?.addEventListener('click', () => { drawer?.remove(); try { localStorage.setItem('season-hidden', date); } catch (_) {} });
 })();

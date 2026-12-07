@@ -74,21 +74,24 @@
         catch { announce('El micrófono no está disponible.'); }
     });
 
-    const region = document.querySelector('[data-search-results]');
-    if (!region) return;
-    let timer;
-    let request;
+    const timers = new WeakMap();
+    const requests = new WeakMap();
     document.addEventListener('input',event => {
         const input = event.target;
-        if (!input.matches(selector) || !input.form || input.form.method.toLowerCase() !== 'get') return;
-        clearTimeout(timer);
-        request?.abort();
+        if (!input.matches(selector) || !input.form || input.form.method.toLowerCase() !== 'get' || input.form.matches('.inventory-filter-form')) return;
         const form = input.form;
-        timer = setTimeout(async () => {
+        clearTimeout(timers.get(form));
+        requests.get(form)?.abort();
+        timers.set(form, setTimeout(async () => {
             const url = new URL(form.action || location.href);
             url.search = new URLSearchParams(new FormData(form));
+            const region = document.querySelector('[data-search-results]');
+            if (!region) {
+                form.requestSubmit();
+                return;
+            }
             const controller = new AbortController();
-            request = controller;
+            requests.set(form, controller);
             region.setAttribute('aria-busy','true');
             try {
                 const response = await fetch(url,{signal:controller.signal});
@@ -103,8 +106,8 @@
             } catch {
                 if (!controller.signal.aborted) announce('No se pudo actualizar. Pulsa Enter para volver a buscar.');
             } finally {
-                if (request === controller) region.removeAttribute('aria-busy');
+                if (requests.get(form) === controller) region.removeAttribute('aria-busy');
             }
-        },300);
+        },300));
     });
 })();

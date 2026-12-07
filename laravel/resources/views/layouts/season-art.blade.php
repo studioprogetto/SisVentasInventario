@@ -1,3 +1,33 @@
+@php
+    if (!isset($themeSeason) || !isset($themeArt)) {
+        $artDate = now('America/Lima');
+        $artDay = $artDate->format('m-d');
+        $artBirthday = auth()->user()?->fecha_nacimiento;
+        $themeSeason = $artBirthday && \Carbon\Carbon::parse($artBirthday)->format('m-d') === $artDay ? 'birthday' : match (true) {
+            $artDate->month === 12 => 'christmas',
+            $artDate->month === 1 => 'new-year',
+            $artDay === '02-14' => 'valentine',
+            $artDay === '10-31' => 'criolla',
+            $artDay === '11-01' => 'saints',
+            $artDate->month === 11 => 'remembrance',
+            in_array($artDate->month, [7, 8], true) => 'peru',
+            $artDay === '04-22' => 'earth',
+            $artDay === '09-23' => 'spring',
+            default => 'everyday',
+        };
+        $themeArt = match ($themeSeason) {
+            'christmas' => '✳ · · ☆ · · ✳ · · ☆ · · ✳',
+            'new-year' => '✦ · · ✧ · · ✦ · · ✧ · · ✦',
+            'peru' => '◇ · · ✦ · · ◇ · · ✦ · · ◇',
+            'valentine' => '♡ · · ✧ · · ♡ · · ✧ · · ♡',
+            'birthday' => '○ · · ✦ · · ○ · · ✦ · · ○',
+            'remembrance', 'saints' => '✿ · · ✧ · · ✿ · · ✧ · · ✿',
+            'criolla' => '♫ · · ✦ · · ♫ · · ✦ · · ♫',
+            'earth', 'spring' => '✿ · · ◇ · · ✿ · · ◇ · · ✿',
+            default => '✧ · · ✦ · · ✧ · · ✦ · · ✧',
+        };
+    }
+@endphp
 <span class="season-doodles" aria-hidden="true">{{ $themeArt }}</span>
 <span class="season-doodles season-doodles-bottom" aria-hidden="true">{{ $themeArt }}</span>
 <div class="season-silhouette-grid" aria-hidden="true">

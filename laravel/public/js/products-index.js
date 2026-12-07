@@ -105,4 +105,27 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         load(link.href);
     });
+
+    function syncInventoryPageSize() {
+        const form = document.querySelector('.inventory-filter-form');
+        const grid = document.querySelector('[data-products-grid]');
+        const field = form?.querySelector('[data-inventory-page-size]');
+        if (!form || !grid || !field || !grid.clientWidth) return;
+
+        const columns = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+        const desired = Math.max(4, Math.min(48, columns * 2));
+        if (Number(field.value) === desired) return;
+
+        field.value = String(desired);
+        const url = formUrl(form);
+        url.searchParams.delete('page');
+        load(url);
+    }
+
+    let pageSizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(pageSizeTimer);
+        pageSizeTimer = setTimeout(syncInventoryPageSize, 350);
+    }, {passive:true});
+    requestAnimationFrame(syncInventoryPageSize);
 });

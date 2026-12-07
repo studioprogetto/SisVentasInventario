@@ -44,7 +44,7 @@ final class BackOfficeQueries
             ->when($filters['id_categoria'] ?? null, fn ($query, $id) => $query->where('id_categoria', $id))
             ->when($warehouseId, fn($q) => $q->whereHas('existencias',fn($e)=>$e->where('id_almacen',$warehouseId)))
             ->when($filters['bajo'] ?? false, fn ($query) => $query->lowStock($warehouseId))
-            ->orderBy($sortColumn, $direction)->paginate(config('business.pagination'))->withQueryString();
+            ->orderBy($sortColumn, $direction)->paginate(max(4, min(48, (int) ($filters['per_page'] ?? config('business.pagination')))))->withQueryString();
     }
 
     public function productStats(?int $warehouseId = null): array

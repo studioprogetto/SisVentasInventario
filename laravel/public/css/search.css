@@ -1,7 +1,17 @@
-.voice-entry { display:inline-flex;position:relative;align-items:center;min-width:0;width:100%;flex:1; }
-.voice-entry > input { width:100%;min-width:0; }
-body .voice-entry > input {padding-inline-end:3rem!important;}
-body .voice-entry > button.voice-trigger {position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;color:var(--muted);background:transparent;border:0;box-shadow:none;}
+.voice-entry { display:flex;position:relative;align-items:center;min-width:0;width:auto;flex:1 1 0%;box-sizing:border-box; }
+.voice-entry > input { width:100%;min-width:0;flex:1 1 auto; }
+body .voice-entry > input {padding-inline-end:2.7rem!important;}
+body .voice-entry > input:focus-visible {outline:none;outline-offset:0;}
+body .voice-entry > button.voice-trigger {position:absolute;z-index:2;inset-inline-end:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;color:var(--accent);background:var(--raised);border:1px solid var(--line);border-radius:9px;box-shadow:none;}
+.voice-entry:focus-within {min-width:0;outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;border-radius:10px;}
+.voice-entry > button.voice-trigger::before {display:none;}
+.inventory-control > .voice-entry {height:100%;align-self:stretch;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.inventory-control > .voice-entry:focus-within {outline:none;}
+.inventory-control > .voice-entry > input {height:100%;min-height:0;padding-block:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.inventory-control:focus-within {border-color:var(--accent);box-shadow:var(--inset),0 0 0 2px color-mix(in srgb,var(--accent) 26%,transparent);}
+.inventory-control:focus-within > .voice-entry > input:focus-visible {outline:none;}
+.filters .voice-entry {height:38px;}
+.filters .voice-entry > input {height:100%;min-height:0;}
 .voice-trigger[aria-pressed=true] {color:var(--accent)!important;}
 .voice-status:not(:empty) {position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;z-index:200;background:var(--raised);color:var(--text);padding:.7rem 1rem;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);}
 body.admin-app .topbar .neo-search input {width:100%;flex:1;height:42px;}

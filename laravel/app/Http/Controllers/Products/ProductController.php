@@ -17,7 +17,7 @@ final class ProductController extends Controller
 {
     public function index(Request $request, BackOfficeQueries $queries): mixed
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'id_categoria' => ['nullable', 'integer'], 'id_almacen' => ['nullable', 'integer'], 'estado' => ['nullable', 'in:activos,inactivos'], 'bajo' => ['nullable', 'boolean'], 'orden' => ['nullable', 'in:nombre,precio_asc,precio_desc,stock_asc,stock_desc']]);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'id_categoria' => ['nullable', 'integer'], 'id_almacen' => ['nullable', 'integer'], 'estado' => ['nullable', 'in:activos,inactivos'], 'bajo' => ['nullable', 'boolean'], 'orden' => ['nullable', 'in:nombre,precio_asc,precio_desc,stock_asc,stock_desc'], 'per_page' => ['nullable', 'integer', 'min:4', 'max:48']]);
 
         return view('products.index', ['products' => $queries->products($filters), 'stats' => $queries->productStats(isset($filters['id_almacen']) ? (int) $filters['id_almacen'] : null)] + $queries->lookups());
     }

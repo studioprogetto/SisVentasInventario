@@ -1068,23 +1068,117 @@
 /* La cuadrícula responde al ancho útil del panel, también con la navegación abierta. */
 .inventory-page { grid-template-columns: minmax(0, 1fr); }
 .inventory-filter-panel { container-type: inline-size; min-width: 0; }
+.inventory-filter-panel { padding: 12px; }
 .inventory-filter-panel .inventory-filter-form {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    grid-template-columns: minmax(190px, 1.35fr) repeat(3, minmax(150px, 1fr)) auto auto;
+    gap: .65rem;
     align-items: end;
 }
 .inventory-filter-panel .inventory-filter-form > * { grid-column: auto; min-width: 0; }
 .inventory-filter-panel .inventory-filter { font-weight: 600; text-transform: none; letter-spacing: normal; }
-.inventory-filter-panel .inventory-control { box-sizing: border-box; min-height: 46px; width: 100%; font-size: 1rem; }
-.inventory-filter-panel .inventory-control:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.inventory-filter-panel .inventory-control { box-sizing: border-box; height: 38px; min-height: 38px; width: 100%; padding-inline: .65rem; font-size: .84rem; }
+.inventory-filter-panel .inventory-filter { gap: .3rem; font-size: .74rem; line-height: 1.25; }
+.inventory-filter-panel .inventory-filter select { min-width: 150px; }
+.inventory-filter-panel .inventory-control:focus-within { outline: none; border-color: var(--accent); box-shadow: var(--inset), 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent); }
 .inventory-filter-panel .voice-entry { height: 100%; }
-.inventory-filter-panel .inventory-filter-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.inventory-filter-panel .inventory-filter-actions > * { flex: 1 1 6rem; min-height: 44px; }
-@container (min-width: 32rem) {
-    .inventory-filter-panel .inventory-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container (min-width: 54rem) {
-    .inventory-filter-panel .inventory-filter-form { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.inventory-filter-panel .inventory-status-filter { min-height: 38px; gap: .45rem; font-size: .75rem; }
+.inventory-filter-panel .inventory-filter-actions { display: flex; flex-wrap: nowrap; gap: .4rem; align-items: end; }
+.inventory-filter-panel .inventory-filter-actions > * { flex: 0 0 auto; min-height: 38px; padding: .45rem .7rem; font-size: .75rem; }
+@container (min-width: 54rem) and (max-width: 76rem) {
+    .inventory-filter-panel .inventory-filter-form { grid-template-columns: minmax(170px,1.25fr) repeat(3,minmax(135px,1fr)); }
+    .inventory-filter-panel .inventory-status-filter { grid-column: 1 / 3; }
     .inventory-filter-panel .inventory-filter-actions { grid-column: 3 / -1; justify-self: end; }
+}
+@container (max-width: 54rem) {
+    .inventory-filter-panel .inventory-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .inventory-filter-panel .inventory-search { grid-column: 1 / -1; }
+    .inventory-filter-panel .inventory-status-filter { grid-column: 1 / 2; }
+    .inventory-filter-panel .inventory-filter-actions { grid-column: 2 / -1; justify-self: end; }
+}
+@container (max-width: 29rem) {
+    .inventory-filter-panel { padding: .75rem; }
+    .inventory-filter-panel .inventory-filter-form { grid-template-columns: minmax(0, 1fr); }
+    .inventory-filter-panel .inventory-search,
+    .inventory-filter-panel .inventory-status-filter,
+    .inventory-filter-panel .inventory-filter-actions { grid-column: auto; }
+    .inventory-filter-panel .inventory-filter-actions { justify-self: stretch; }
+    .inventory-filter-panel .inventory-filter-actions > * { flex: 1 1 0; }
+}
+
+/* Product cards show the essentials; detailed stock history stays in the ledger. */
+.inventory-page .inventory-product-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+}
+.inventory-page .inventory-product-card {
+    overflow: hidden;
+    border-radius: 15px;
+    box-shadow: 4px 4px 10px color-mix(in srgb, var(--text) 7%, transparent),
+        -4px -4px 10px color-mix(in srgb, var(--surface) 94%, white);
+}
+.inventory-page .inventory-product-art {
+    height: 168px;
+    min-height: 168px;
+    border-radius: 14px 14px 0 0;
+}
+.inventory-page .inventory-product-art img {
+    width: min(86%, 154px);
+    height: min(86%, 154px);
+    object-fit: contain;
+}
+.inventory-page .inventory-product-body {
+    flex: 1 0 auto;
+    padding: 10px 11px 9px;
+}
+.inventory-page .inventory-product-body h2 {
+    min-height: 2.55em;
+    margin: 0 0 8px;
+    font-size: .86rem;
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+}
+.inventory-page .inventory-product-metrics {
+    align-items: end;
+    gap: 6px;
+    margin-top: 0;
+}
+.inventory-page .inventory-product-metrics > div { gap: 2px; }
+.inventory-page .inventory-product-metrics span { font-size: .62rem; letter-spacing: 0; }
+.inventory-page .inventory-product-metrics strong { font-size: .87rem; }
+.inventory-page .inventory-product-metrics .inventory-stock-value strong { font-size: .87rem; }
+.inventory-page .inventory-card-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-wrap: nowrap;
+    gap: 3px;
+    padding: 7px 6px;
+}
+.inventory-page .inventory-card-actions form { display: contents; }
+.inventory-page .inventory-card-actions .inventory-action-link {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 4px 2px;
+    overflow: hidden;
+    font-size: .57rem;
+    line-height: 1.1;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+.inventory-page .inventory-card-actions .inventory-icon-action {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    justify-self: center;
+    place-items: center;
+    padding: 0;
+}
+.inventory-page .inventory-card-actions .inventory-icon-action .icon { width: 16px; height: 16px; }
+.inventory-page .inventory-card-actions .inventory-icon-action:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 480px) {
+    .inventory-page .inventory-product-grid { grid-template-columns: minmax(0, 1fr); }
+    .inventory-page .inventory-product-art { height: 190px; }
+    .inventory-page .inventory-card-actions { gap: 6px; padding-inline: 10px; }
+    .inventory-page .inventory-card-actions .inventory-action-link { font-size: .68rem; }
 }

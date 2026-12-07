@@ -90,7 +90,7 @@
             --text: inherit; --muted: inherit; --accent: inherit; --green: inherit;
             --red: inherit; --line: inherit; --surface: inherit; --shadow: inherit;
             --inset-bg: inherit; color-scheme: inherit;
-            background: var(--bg); color: var(--text); padding: 0;
+            background: transparent; color: var(--text); padding: 0;
         }
         .admin-app .studio-dashboard :is(input, .executive-ranking li, .executive-alerts li) {
             background: var(--surface); box-shadow: var(--inset); color: var(--text);
@@ -156,7 +156,7 @@
         .agency-chart { position:relative; height:280px; }
     </style>
 
-    <link rel="stylesheet" href="{{ asset('css/admin-records.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-records.css') }}?v={{ filemtime(public_path('css/admin-records.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/responsive.css') }}?v={{ filemtime(public_path('css/responsive.css')) }}">
 
 <link rel="stylesheet" href="{{ asset('css/lectura.css') }}?v={{ filemtime(public_path('css/lectura.css')) }}">
