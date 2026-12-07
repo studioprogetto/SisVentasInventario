@@ -37,7 +37,8 @@ final class CatalogController extends Controller
     {
         return view('store::home', [
             'categories' => $catalog->categories(),
-            'products' => $catalog->published()->orderByDesc('id_producto')->limit(8)->get(),
+            'products' => $catalog->published()->whereHas('existencias', fn ($stock) => $stock->where('stock', '>', 0))->orderByDesc('id_producto')->limit(8)->get(),
+            'popularProducts' => $catalog->bestSellers(),
         ]);
     }
 
@@ -50,7 +51,7 @@ final class CatalogController extends Controller
 
     public function index(Request $request, CatalogQuery $catalog): mixed
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'categoria' => ['nullable', 'integer'], 'orden' => ['nullable', 'in:nombre,precio_asc,precio_desc'], 'minimo' => ['nullable', 'numeric', 'min:0', 'max:99999999'], 'maximo' => ['nullable', 'numeric', 'min:0', 'max:99999999']]);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'categoria' => ['nullable', 'integer'], 'orden' => ['nullable', 'in:nombre,precio_asc,precio_desc,nuevos'], 'disponibilidad' => ['nullable', 'in:disponibles,agotados'], 'minimo' => ['nullable', 'numeric', 'min:0', 'max:99999999'], 'maximo' => ['nullable', 'numeric', 'min:0', 'max:99999999']]);
         $products = $catalog->search($filters);
         if ($request->routeIs('catalog.api.products')) {
             return CatalogProductResource::collection($products);
@@ -68,7 +69,10 @@ final class CatalogController extends Controller
         }
         abort_unless($product, 404);
 
-        return $request->routeIs('catalog.api.product') ? new CatalogProductResource($product) : view('catalog.product', ['product' => $product]);
+        return $request->routeIs('catalog.api.product') ? new CatalogProductResource($product) : view('catalog.product', [
+            'product' => $product,
+            'relatedProducts' => $catalog->published()->where('id_categoria', $product->id_categoria)->where('productos.id_producto', '!=', $product->id_producto)->limit(4)->get(),
+        ]);
     }
 
     public function categories(CatalogQuery $catalog): mixed

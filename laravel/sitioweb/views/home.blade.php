@@ -1,21 +1,33 @@
 @extends('catalog.layout')
-@section('title','Papelería y materiales de diseño en Trujillo')
+@section('title','Ideas que toman forma')
+@section('description','Materiales para arquitectura, diseño, arte y proyectos escolares. Explora el catálogo real de Studio & Progetto en Trujillo, con precios y disponibilidad actualizados.')
 @section('content')
-<section class="hero">
-<div><small>TRUJILLO · PERÚ</small>
-<h1>De la idea<br>al papel<span>.</span></h1>
-<p>Encuentra útiles escolares, papelería y materiales para tus proyectos de arquitectura y diseño.</p>
-<form action="{{ route('catalog.index') }}" role="search"><input type="search" name="q" maxlength="100" placeholder="¿Qué necesitas hoy?" aria-label="Buscar productos" data-suggest autocomplete="off"><button>Buscar</button></form>
-<div data-suggestions aria-live="polite"></div>
-<a href="{{ route('catalog.index') }}">Explorar todo el catálogo →</a></div>
-<video muted playsinline loop controls preload="metadata" aria-label="Conoce Studio & Progetto" src="{{ asset('studio.mp4') }}"></video>
+@php
+ $featuredCategories = $categories->filter(fn ($category) => preg_match('/MAQUETAS|DIBUJO|ARTE|PAPELER/i', $category->nombre))->sortBy(fn ($category) => str_contains($category->nombre, 'MAQUETAS') ? 0 : (str_contains($category->nombre, 'DIBUJO') ? 1 : (str_contains($category->nombre, 'ARTE') ? 2 : 3)))->values()->take(4);
+ $projectCategories = $categories->filter(fn ($category) => preg_match('/MAQUETAS|DIBUJO|ARTE/i', $category->nombre))->take(3);
+ $comboProducts = $popularProducts->filter(fn ($product) => (int) ($product->stock_total ?? 0) > 0)->unique('id_categoria')->take(3);
+@endphp
+<section class="home-hero" aria-labelledby="hero-title">
+<div class="wrap hero-grid">
+<div class="hero-copy"><span class="eyebrow hero-eyebrow"><span class="sparkle">✳</span> MATERIALES PARA CREAR</span><h1 id="hero-title">De una idea<br>a algo <em>extraordinario.</em></h1><p>Encuentra materiales escolares, papelería, herramientas y todo lo necesario para tus proyectos de arquitectura, diseño y creatividad.</p><div class="hero-actions"><a class="btn btn-lime" href="{{ route('catalog.index') }}">Explorar catálogo <svg><use href="#i-arrow"/></svg></a><a class="text-link" href="#destacados">Descubrir productos <span aria-hidden="true">↘</span></a></div><div class="hero-proof"><span class="proof-icon" aria-hidden="true">✦</span><span><strong>Tu próximo proyecto comienza aquí</strong><small>Desde Trujillo, para quienes crean.</small></span></div></div>
+<div class="hero-stage" aria-label="Ilustración de una mesa creativa con materiales de diseño"><div class="stage-grid"></div><div class="stage-scene" data-scene aria-hidden="true"></div><div class="stage-static" aria-hidden="true"><div class="desk-paper paper-one"></div><div class="desk-paper paper-two"></div><div class="desk-ruler"></div><div class="desk-pencil"></div><div class="desk-foam"></div><div class="desk-block block-one"></div><div class="desk-block block-two"></div><div class="desk-circle"></div></div><a class="stage-hotspot hotspot-one" href="{{ route('catalog.index', ['categoria' => $featuredCategories->first()?->id_categoria]) }}">Explorar maquetas <svg><use href="#i-arrow"/></svg></a><span class="stage-caption">EL ESTUDIO / 001</span></div>
+</div><div class="hero-index" aria-hidden="true">01 / IMAGINA · CREA · CONSTRUYE</div>
 </section>
-<nav class="chips" aria-label="Categorías">
-@foreach($categories as $category)
-<a class="pill" href="{{ route('catalog.index',['categoria'=>$category->id_categoria]) }}">{{ $category->nombre }}</a>
+<section class="wrap section-space" id="colecciones" aria-labelledby="category-heading"><div class="section-heading"><div><span class="eyebrow">ENCUENTRA TU MATERIAL</span><h2 id="category-heading">Explora por lo que <em>quieres crear.</em></h2></div><a class="text-link" href="{{ route('catalog.index') }}">Todas las categorías <svg><use href="#i-arrow"/></svg></a></div>
+<div class="category-grid">
+@foreach($featuredCategories as $category)
+<a class="category-tile category-tile-{{ $loop->iteration }}" href="{{ route('catalog.index',['categoria'=>$category->id_categoria]) }}"><span class="category-number">0{{ $loop->iteration }}</span><span class="category-art" aria-hidden="true"><i></i><b></b><em></em></span><span class="category-title">{{ $category->nombre }}</span><span class="category-go">Explorar <svg><use href="#i-arrow"/></svg></span></a>
 @endforeach
-</nav>
-<h2>Lo último en tienda</h2>
-@include('store::cards')
-<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Store','name'=>$brand ?? config('business.name'),'url'=>route('store.home'),'telephone'=>config('business.phone'),'address'=>['@type'=>'PostalAddress','streetAddress'=>config('business.address'),'addressLocality'=>'Trujillo','addressCountry'=>'PE']],JSON_HEX_TAG) !!}</script>
+</div><div class="category-list" aria-label="Más categorías">@foreach($categories as $category)@if(!$featuredCategories->contains('id_categoria', $category->id_categoria))<a href="{{ route('catalog.index',['categoria'=>$category->id_categoria]) }}">{{ $category->nombre }} <span aria-hidden="true">↗</span></a>@endif @endforeach</div></section>
+<section class="editorial-band"><div class="wrap editorial-inner"><span class="eyebrow">UN UNIVERSO DE POSIBILIDADES</span><p>Una buena idea merece <em>los materiales correctos.</em></p><span class="editorial-star" aria-hidden="true">✳</span></div></section>
+<section class="wrap section-space" id="destacados" aria-labelledby="featured-heading"><div class="section-heading"><div><span class="eyebrow">SELECCIÓN DE LA TIENDA</span><h2 id="featured-heading">Recién <em>incorporados.</em></h2><p>Descubre las últimas referencias publicadas en nuestro catálogo.</p></div><a class="text-link" href="{{ route('catalog.index',['orden'=>'nuevos']) }}">Ver catálogo <svg><use href="#i-arrow"/></svg></a></div>@include('store::cards')</section>
+@if($popularProducts->isNotEmpty())
+<section class="wrap section-space top-products" aria-labelledby="popular-heading"><div class="section-heading"><div><span class="eyebrow">ELEGIDOS EN TIENDA</span><h2 id="popular-heading">Los más <em>elegidos.</em></h2><p>Productos con ventas registradas en nuestro sistema.</p></div><a class="text-link" href="{{ route('catalog.index') }}">Explorar todo <svg><use href="#i-arrow"/></svg></a></div>@php($products = $popularProducts)@include('store::cards')</section>
+@endif
+@if($comboProducts->count() >= 2)
+<section class="wrap combo-section" aria-labelledby="combo-heading"><div class="combo-copy"><span class="eyebrow">IDEAS PARA COMBINAR</span><h2 id="combo-heading">Materiales que <em>hacen equipo.</em></h2><p>Una selección de artículos reales de distintas categorías para comenzar a crear. Añádelos juntos y ajusta cantidades en tu carrito.</p><button type="button" class="btn btn-lime" data-add-set="{{ $comboProducts->pluck('id_producto')->implode(',') }}">Agregar selección <svg><use href="#i-bag"/></svg></button></div><div class="combo-list">@foreach($comboProducts as $item)<a href="{{ route('catalog.product', $item->catalogSlug()) }}"><span>0{{ $loop->iteration }}</span><strong>{{ $item->nombre }}</strong><small>S/ {{ number_format((float) $item->precio_venta,2) }}</small></a>@endforeach</div></section>
+@endif
+<section class="wrap project-section section-space" aria-labelledby="project-heading"><div class="project-intro"><span class="eyebrow">COMPRA POR PROYECTO</span><h2 id="project-heading">Cada proyecto empieza con una <em>elección.</em></h2><p>Explora los materiales según lo que quieras hacer. Los productos y precios se actualizan desde nuestro catálogo.</p></div><div class="project-links">@foreach($projectCategories as $category)<a href="{{ route('catalog.index',['categoria'=>$category->id_categoria]) }}"><span>0{{ $loop->iteration }}</span><strong>{{ $category->nombre }}</strong><svg><use href="#i-arrow"/></svg></a>@endforeach</div></section>
+<section class="wrap closing-cta"><div><span class="eyebrow">TU IDEA SIGUE AQUÍ</span><h2>Tu próximo proyecto <em>comienza aquí.</em></h2><p>Materiales para imaginar, diseñar y hacer realidad lo que tienes en mente.</p><a class="btn btn-lime" href="{{ route('catalog.index') }}">Descubrir productos <svg><use href="#i-arrow"/></svg></a></div><span class="cta-orbit" aria-hidden="true">S<span>&</span>P</span></section>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Store','name'=>'STUDIO & PROGETTO','url'=>route('store.home'),'telephone'=>config('business.phone'),'address'=>['@type'=>'PostalAddress','streetAddress'=>config('business.address'),'addressLocality'=>'Trujillo','addressCountry'=>'PE']],JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection

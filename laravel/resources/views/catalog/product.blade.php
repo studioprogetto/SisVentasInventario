@@ -1,19 +1,19 @@
 @extends('catalog.layout')
 @section('title', $product->nombre)
-@section('description', Illuminate\Support\Str::limit(strip_tags($product->descripcion ?? $product->nombre), 160))
+@section('description', Illuminate\Support\Str::limit(strip_tags($product->descripcion ?? $product->nombre), 155))
 @section('content')
-@php($stockTotal = (int) ($product->stock_total ?? 0))
-<a href="{{ route('catalog.index', ['categoria' => $product->id_categoria]) }}">{{ $product->categoria->nombre }}</a>
-<div class="detail">
-    <img src="{{ route('catalog.image', $product->id_producto) }}" alt="{{ $product->nombre }}" width="480" height="360" style="width:100%;object-fit:contain">
-    <article>
-        <h1>{{ $product->nombre }}</h1>
-        <p>{{ $product->descripcion }}</p>
-        <p class="metric">S/ {{ $product->precio_venta }}</p>
-        <p>{{ $stockTotal > 0 ? 'Disponible' : 'Agotado' }}</p>
-    <button data-save="{{ $product->id_producto }}">♡ Guardar</button>
-        <a class="btn" href="https://wa.me/{{ preg_replace('/[^0-9]/', '', config('business.phone')) }}?text={{ rawurlencode('Hola, quisiera consultar por '.$product->nombre.' '.url()->current()) }}">Consultar por WhatsApp</a>
-    </article>
+@php
+ $stockTotal = max(0, (int) ($product->stock_total ?? 0));
+ $hasPhoto = filled($product->imagen_path) || filled($product->imagen_url);
+@endphp
+<div class="wrap detail-page">
+<nav class="breadcrumbs" aria-label="Ruta"><a href="{{ route('store.home') }}">Inicio</a><span>/</span><a href="{{ route('catalog.index') }}">Catálogo</a><span>/</span><a href="{{ route('catalog.index', ['categoria' => $product->id_categoria]) }}">{{ $product->categoria->nombre }}</a></nav>
+<div class="detail-grid" data-product-id="{{ $product->id_producto }}" data-product-slug="{{ $product->catalogSlug() }}" data-product-name="{{ $product->nombre }}" data-product-price="{{ $product->precio_venta }}" data-product-stock="{{ min(99, $stockTotal) }}" data-product-category="{{ $product->categoria->nombre }}">
+<div class="detail-media {{ $hasPhoto ? 'has-photo' : 'without-photo' }}">@if($hasPhoto)<img src="{{ route('catalog.image', $product->id_producto) }}" alt="{{ $product->nombre }}" width="700" height="700" fetchpriority="high">@else<div class="product-placeholder" aria-label="Imagen de {{ $product->nombre }} no disponible"><span class="placeholder-mark">S<span>&</span>P</span><span class="placeholder-line"></span><span class="placeholder-category">{{ $product->categoria->nombre }}</span></div>@endif</div>
+<div class="detail-content"><span class="eyebrow">{{ $product->categoria->nombre }}</span><h1>{{ $product->nombre }}</h1><p class="detail-status {{ $stockTotal > 0 ? 'available' : 'unavailable' }}"><span></span>{{ $stockTotal > 0 ? 'Disponible' : 'Agotado por el momento' }}</p><p class="detail-price">S/ {{ number_format((float) $product->precio_venta,2) }}</p>@if($product->descripcion && trim(mb_strtolower($product->descripcion)) !== trim(mb_strtolower($product->nombre)))<div class="detail-description">{!! nl2br(e($product->descripcion)) !!}</div>@endif
+@if($stockTotal > 0)<div class="detail-purchase"><label for="detail-quantity">Cantidad</label><div class="quantity-control"><button type="button" data-qty-minus aria-label="Reducir cantidad"><svg><use href="#i-minus"/></svg></button><input id="detail-quantity" data-qty type="number" inputmode="numeric" min="1" max="{{ min(99, $stockTotal) }}" value="1"><button type="button" data-qty-plus aria-label="Aumentar cantidad"><svg><use href="#i-plus"/></svg></button></div><button class="btn btn-dark detail-add" type="button" data-add="{{ $product->id_producto }}">Agregar al carrito <svg><use href="#i-bag"/></svg></button></div>@else<a class="btn btn-dark" href="https://wa.me/{{ preg_replace('/[^0-9]/', '', config('business.phone')) }}?text={{ rawurlencode('Hola, avísenme cuando esté disponible '.$product->nombre) }}" target="_blank" rel="noopener">Consultar disponibilidad <svg><use href="#i-arrow"/></svg></a>@endif
+<button class="detail-save" type="button" data-save="{{ $product->id_producto }}" aria-pressed="false"><svg><use href="#i-heart"/></svg> Guardar en favoritos</button><div class="detail-note"><span>✦</span><p>Compra con atención personalizada. Confirmamos disponibilidad y total antes de pagar por WhatsApp.</p></div></div></div>
+@if($relatedProducts->isNotEmpty())<section class="related-section section-space" aria-labelledby="related-heading"><div class="section-heading"><div><span class="eyebrow">SIGUE EXPLORANDO</span><h2 id="related-heading">También podría <em>interesarte.</em></h2></div><a class="text-link" href="{{ route('catalog.index', ['categoria' => $product->id_categoria]) }}">Ver categoría <svg><use href="#i-arrow"/></svg></a></div>@php($products = $relatedProducts)@include('store::cards')</section>@endif
 </div>
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product->nombre, 'description' => $product->descripcion, 'image' => route('catalog.image', $product->id_producto), 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'PEN', 'price' => $product->precio_venta, 'availability' => 'https://schema.org/'.($stockTotal > 0 ? 'InStock' : 'OutOfStock'), 'url' => url()->current()]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection

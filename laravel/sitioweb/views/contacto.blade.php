@@ -1,7 +1,7 @@
 @extends('catalog.layout')
 @section('title','Contacto y horarios en Trujillo')
 @section('content')
-<section class="detail"><div><h1>Visítanos en Trujillo</h1>
+<section class="wrap contact-page"><div><span class="eyebrow">ESTAMOS CERCA DE TI</span><h1>Visítanos en <em>Trujillo.</em></h1>
 <p id="Ubicacion">{{ config('business.address') }}, {{ config('business.district') }}</p>
 <p id="horarios">{{ config('business.opening_hours.weekdays') }}<br>{{ config('business.opening_hours.weekend') }}</p>
 <a href="https://www.google.com/maps/search/?api=1&query={{ rawurlencode(config('business.address').' '.config('business.district')) }}">Cómo llegar →</a>
