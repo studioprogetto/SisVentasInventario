@@ -22,6 +22,7 @@
         <div class="inventory-heading-actions">
             <a class="inventory-button inventory-button-soft" href="{{ route('reports.show', 'inventario') }}?formato=xlsx">Excel</a>
             <a class="inventory-button inventory-button-soft" href="{{ route('reports.show', 'inventario') }}?formato=pdf">PDF</a>
+            <a class="inventory-button inventory-button-soft" href="{{ route('products.labels') }}">Preparar etiquetas</a>
             <a class="inventory-button inventory-button-soft" href="{{ route('products.index', ['estado' => $activeState === 'activos' ? 'inactivos' : 'activos']) }}">
                 <x-icon name="box"/>
                 {{ $activeState === 'activos' ? 'Ver inactivos' : 'Ver activos' }}
@@ -82,7 +83,7 @@
             @endphp
             <article class="inventory-product-card">
                 <div class="inventory-product-art">
-                    <img src="{{ $imageUrl }}" alt="Imagen de {{ $product->nombre }}" loading="lazy">
+                    <img src="{{ $imageUrl }}" alt="Imagen de {{ $product->nombre }}" loading="lazy" data-image-fallback="{{ asset('img/logo.png') }}">
                 </div>
                 <div class="inventory-product-body">
                     <h2 title="{{ $product->nombre }}">{{ $product->nombre }}</h2>
@@ -92,10 +93,10 @@
                     </div>
                 </div>
                 <footer class="inventory-card-actions">
-                    @can('productos_ver_detalle')<a href="{{ route('products.ledger', $product->id_producto) }}" class="inventory-action-link">Kardex</a>@endcan
-                    <a href="{{ route('products.labels', ['ids' => [$product->id_producto]]) }}" class="inventory-action-link" target="_blank" rel="noopener">Etiqueta</a>
-                    @can('productos_editar')<button type="button" class="inventory-action-link btn-success inventory-icon-action" aria-label="Editar {{ $product->nombre }}" title="Editar" data-open-product-modal="product-modal-{{ $product->id_producto }}"><x-icon name="edit"/><span class="sr-only">Editar</span></button>@endcan
-                    @can('productos_cambiar_estado')<form method="POST" action="{{ route('products.state', $product->id_producto) }}" data-confirm="¿{{ $product->activo ? 'Desactivar' : 'Activar' }} este producto?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $product->activo ? 0 : 1 }}"><button class="inventory-action-link inventory-icon-action {{ $product->activo ? 'is-danger' : 'is-success' }}" type="submit" aria-label="{{ $product->activo ? 'Desactivar' : 'Activar' }} {{ $product->nombre }}" title="{{ $product->activo ? 'Desactivar' : 'Activar' }}"><x-icon :name="$product->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $product->activo ? 'Desactivar' : 'Activar' }}</span></button></form>@endcan
+                    @can('productos_ver_detalle')<a href="{{ route('products.ledger', $product->id_producto) }}" class="inventory-action-link inventory-action-icon" aria-label="Ver Kardex de {{ $product->nombre }}" title="Kardex"><x-icon name="eye"/><span class="sr-only">Kardex</span></a>@endcan
+                    <a href="{{ route('products.labels', ['ids' => [$product->id_producto]]) }}" class="inventory-action-link inventory-action-icon" aria-label="Imprimir etiqueta de {{ $product->nombre }}" title="Etiqueta" target="_blank" rel="noopener"><x-icon name="tag"/><span class="sr-only">Etiqueta</span></a>
+                    @can('productos_editar')<button type="button" class="inventory-action-link inventory-action-icon btn-success inventory-icon-action" aria-label="Editar {{ $product->nombre }}" title="Editar" data-open-product-modal="product-modal-{{ $product->id_producto }}"><x-icon name="edit"/><span class="sr-only">Editar</span></button>@endcan
+                    @can('productos_cambiar_estado')<form method="POST" action="{{ route('products.state', $product->id_producto) }}" data-confirm="¿{{ $product->activo ? 'Desactivar' : 'Activar' }} este producto?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $product->activo ? 0 : 1 }}"><button class="inventory-action-link inventory-action-icon inventory-icon-action {{ $product->activo ? 'is-danger' : 'is-success' }}" type="submit" aria-label="{{ $product->activo ? 'Desactivar' : 'Activar' }} {{ $product->nombre }}" title="{{ $product->activo ? 'Desactivar' : 'Activar' }}"><x-icon :name="$product->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $product->activo ? 'Desactivar' : 'Activar' }}</span></button></form>@endcan
                 </footer>
             </article>
         @empty
@@ -105,23 +106,22 @@
 
     <div class="inventory-table-wrap" data-products-table hidden>
         <table class="inventory-table">
-            <thead><tr><th>Producto</th><th>Categoría</th><th>Almacén</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Almacén</th><th>Precio</th><th>Stock / mínimo</th><th>Acciones</th></tr></thead>
             <tbody>
             @forelse($products as $product)
                 @php $stock = $warehouseFilter ? (int) ($product->stock_scope_sum ?? 0) : (int) ($product->stock_total ?? 0); $isLow = $stock <= (int) $product->stock_minimo; @endphp
                 <tr>
-                    <td><div class="inventory-table-product"><img src="{{ route('products.image', $product->id_producto) }}" alt="" loading="lazy"><span><strong>{{ $product->nombre }}</strong><small>{{ $product->codigo_barra ?: 'Sin código' }}</small></span></div></td>
+                    <td><div class="inventory-table-product"><img src="{{ route('products.image', $product->id_producto) }}" alt="" loading="lazy" data-image-fallback="{{ asset('img/logo.png') }}"><span><strong>{{ $product->nombre }}</strong><small>{{ $product->codigo_barra ?: 'Sin código' }}</small></span></div></td>
                     <td>{{ $product->categoria?->nombre ?? 'Sin categoría' }}</td><td>{{ $product->almacen?->nombre ?? 'No asignado' }}</td><td>{{ $money($product->precio_venta) }}</td>
                     <td class="{{ $isLow ? 'is-low' : '' }}">{{ number_format($stock) }} / {{ number_format((int) $product->stock_minimo) }}</td>
-                    <td><span class="inventory-status-chip {{ $product->activo ? ($isLow ? 'is-low' : 'is-active') : 'is-inactive' }}">{{ !$product->activo ? 'Inactivo' : ($stock <= 0 ? 'Agotado' : ($isLow ? 'Stock bajo' : 'Activo')) }}</span></td>
                     <td class="inventory-table-actions">
-                        @can('productos_ver_detalle')<a href="{{ route('products.ledger', $product->id_producto) }}">Kardex</a>@endcan
-                        <a href="{{ route('products.labels', ['ids' => [$product->id_producto]]) }}" target="_blank" rel="noopener">Etiqueta</a>
-                        @can('productos_editar')<button type="button" class="inventory-action-link btn-success" data-open-product-modal="product-modal-{{ $product->id_producto }}">Editar</button>@endcan
-                        @can('productos_cambiar_estado')<form method="POST" action="{{ route('products.state', $product->id_producto) }}" data-confirm="¿Cambiar el estado del producto?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $product->activo ? 0 : 1 }}"><button class="btn {{ $product->activo ? 'btn-danger' : 'btn-success' }}" type="submit">{{ $product->activo ? 'Desactivar' : 'Activar' }}</button></form>@endcan
+                        @can('productos_ver_detalle')<a class="inventory-action-link inventory-action-icon" href="{{ route('products.ledger', $product->id_producto) }}" aria-label="Ver Kardex de {{ $product->nombre }}" title="Kardex"><x-icon name="eye"/><span class="sr-only">Kardex</span></a>@endcan
+                        <a class="inventory-action-link inventory-action-icon" href="{{ route('products.labels', ['ids' => [$product->id_producto]]) }}" target="_blank" rel="noopener" aria-label="Imprimir etiqueta de {{ $product->nombre }}" title="Etiqueta"><x-icon name="tag"/><span class="sr-only">Etiqueta</span></a>
+                        @can('productos_editar')<button type="button" class="inventory-action-link inventory-action-icon btn-success inventory-icon-action record-icon-action record-icon-action--edit" data-open-product-modal="product-modal-{{ $product->id_producto }}" aria-label="Editar {{ $product->nombre }}" title="Editar"><x-icon name="edit"/><span class="sr-only">Editar {{ $product->nombre }}</span></button>@endcan
+                        @can('productos_cambiar_estado')<form method="POST" action="{{ route('products.state', $product->id_producto) }}" data-confirm="¿{{ $product->activo ? 'Desactivar' : 'Activar' }} {{ $product->nombre }}?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $product->activo ? 0 : 1 }}"><button class="inventory-action-link inventory-action-icon inventory-icon-action {{ $product->activo ? 'is-danger' : 'is-success' }}" type="submit" aria-label="{{ $product->activo ? 'Desactivar' : 'Activar' }} {{ $product->nombre }}" title="{{ $product->activo ? 'Desactivar' : 'Activar' }}"><x-icon :name="$product->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $product->activo ? 'Desactivar' : 'Activar' }}</span></button></form>@endcan
                     </td>
                 </tr>
-            @empty<tr><td colspan="7">No hay productos con estos filtros.</td></tr>@endforelse
+            @empty<tr><td colspan="6">No hay productos con estos filtros.</td></tr>@endforelse
             </tbody>
         </table>
     </div>

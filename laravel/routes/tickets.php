@@ -4,7 +4,7 @@ use App\Http\Controllers\TicketDeliveryController as Tickets;
 use App\Http\Controllers\TicketDocumentController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'active', 'can:ventas_crear'])->group(function () {
+Route::middleware(['auth', 'active', 'activity', 'can:ventas_crear'])->group(function () {
     Route::post('tickets/documento', [TicketDocumentController::class, 'attach'])->middleware(['can:admin_gestionar_roles', 'writable'])->name('tickets.attachForm');
     Route::get('tickets/venta/{sale}', [Tickets::class, 'publication'])->whereNumber('sale')->name('tickets.publication');
     Route::get('tickets', [Tickets::class, 'index'])->name('tickets.center');

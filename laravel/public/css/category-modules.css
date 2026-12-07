@@ -17,6 +17,8 @@
 .categories-page input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--green)}.categories-page .cat-check small{display:block;color:var(--muted);font-weight:400;font-size:.65rem}
 .categories-page .cat-preview-inset{display:flex;align-items:center;gap:.6rem;margin:1rem 0;padding:1rem;border-radius:14px;box-shadow:var(--inset)}.categories-page .cat-preview-inset strong{min-width:0;overflow-wrap:anywhere;font-size:.75rem;flex:1}
 .categories-page .cat-list{min-width:0;overflow:hidden}.categories-page .cat-filters{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.categories-page .cat-list-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.categories-page .cat-new-button{display:inline-flex;align-items:center;gap:.45rem;min-height:36px;padding:.45rem .75rem;font-size:.7rem;white-space:nowrap}
 .categories-page .btn{font-size:.72rem;min-height:40px;padding:.65rem .85rem}.categories-page .is-selected{box-shadow:var(--inset);border-color:var(--green);color:var(--green)}
 .categories-page .cat-search>div{display:flex;gap:.6rem;margin-top:.4rem}.categories-page .cat-search input{flex:1}.categories-page .cat-table-scroll{overflow-x:auto}
 .categories-page .cat-table{width:100%;border-collapse:collapse}.categories-page .cat-table th{padding:1rem;text-align:left;font-size:.65rem;letter-spacing:.07em;text-transform:uppercase;background:var(--raised);color:var(--text)}

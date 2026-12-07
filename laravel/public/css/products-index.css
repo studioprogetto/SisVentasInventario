@@ -700,14 +700,21 @@
     box-shadow: var(--shadow);
 }
 .inventory-table {
-    width: 100%;
-    min-width: 850px;
+    width: max-content;
+    min-width: 0;
+    table-layout: auto;
     border-collapse: separate;
     border-spacing: 0;
     text-align: left;
 }
+.inventory-table th:nth-child(1), .inventory-table td:nth-child(1) { width: 350px; }
+.inventory-table th:nth-child(2), .inventory-table td:nth-child(2) { width: 220px; }
+.inventory-table th:nth-child(3), .inventory-table td:nth-child(3) { width: 145px; }
+.inventory-table th:nth-child(4), .inventory-table td:nth-child(4) { width: 100px; }
+.inventory-table th:nth-child(5), .inventory-table td:nth-child(5) { width: 125px; }
+.inventory-table th:nth-child(6), .inventory-table td:nth-child(6) { width: 220px; }
 .inventory-table th {
-    padding: 13px 15px;
+    padding: 12px 11px;
     background: var(--raised);
     color: var(--muted);
     font-size: 0.62rem;
@@ -716,7 +723,7 @@
     text-transform: uppercase;
 }
 .inventory-table td {
-    padding: 12px 15px;
+    padding: 10px 11px;
     border-top: 1px solid var(--line);
     color: var(--text);
     font-size: 0.72rem;
@@ -726,7 +733,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-width: 195px;
+    min-width: 0;
 }
 .inventory-table-product img {
     width: 39px;
@@ -740,7 +747,7 @@
     gap: 3px;
 }
 .inventory-table-product strong {
-    max-width: 250px;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -750,12 +757,25 @@
     font-family: ui-monospace, monospace;
 }
 .inventory-table-actions {
-    white-space: nowrap;
+    white-space: normal;
 }
+.inventory-table-actions { overflow: visible; align-items: center; gap: 5px; }
 .inventory-table .inventory-edit-popover {
     right: auto;
     left: 0;
 }
+/* Compact inventory table: keep each field near its content instead of
+   stretching six columns across the entire desktop viewport. */
+body.admin-app #content .inventory-table-wrap { width: fit-content; max-width: 100%; }
+body.admin-app #content .inventory-table { width: max-content; min-width: 0; max-width: none; table-layout: auto; }
+body.admin-app #content .inventory-table th,
+body.admin-app #content .inventory-table td { box-sizing: border-box; padding: 9px 10px; font-size: .78rem; line-height: 1.35; }
+body.admin-app #content .inventory-table th:nth-child(1), body.admin-app #content .inventory-table td:nth-child(1) { width: 350px; min-width: 350px; }
+body.admin-app #content .inventory-table th:nth-child(2), body.admin-app #content .inventory-table td:nth-child(2) { width: 220px; min-width: 220px; }
+body.admin-app #content .inventory-table th:nth-child(3), body.admin-app #content .inventory-table td:nth-child(3) { width: 145px; min-width: 145px; }
+body.admin-app #content .inventory-table th:nth-child(4), body.admin-app #content .inventory-table td:nth-child(4) { width: 100px; min-width: 100px; }
+body.admin-app #content .inventory-table th:nth-child(5), body.admin-app #content .inventory-table td:nth-child(5) { width: 125px; min-width: 125px; }
+body.admin-app #content .inventory-table th:nth-child(6), body.admin-app #content .inventory-table td:nth-child(6) { width: 220px; min-width: 220px; }
 .inventory-pagination {
     display: flex;
     justify-content: center;
@@ -1108,7 +1128,9 @@
 
 /* Product cards show the essentials; detailed stock history stays in the ledger. */
 .inventory-page .inventory-product-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    /* auto-fill conserva las columnas vacías para que una sola coincidencia
+       mantenga el tamaño estándar de tarjeta en vez de ocupar toda la fila. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
     gap: 12px;
 }
 .inventory-page .inventory-product-card {

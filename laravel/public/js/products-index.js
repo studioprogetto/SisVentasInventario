@@ -71,14 +71,28 @@ document.addEventListener('DOMContentLoaded', () => {
             const next = html.querySelector('.inventory-page');
             if (!response.ok || !next) throw new Error('Vista no disponible');
             const current = document.querySelector('.inventory-page');
-            const focus = current.contains(document.activeElement) && document.activeElement.id;
+            const active = current.contains(document.activeElement) ? document.activeElement : null;
+            const focus = active?.id;
+            const liveValue = active && 'value' in active ? active.value : null;
+            const selection = active && typeof active.selectionStart === 'number'
+                ? [active.selectionStart, active.selectionEnd, active.selectionDirection]
+                : null;
             const table = current.querySelector('[data-inventory-view="table"]').getAttribute('aria-pressed') === 'true';
             current.querySelectorAll('.inventory-product-card').forEach(card => card.vanillaTilt?.destroy());
             current.replaceWith(next);
             initViewControls();
             initProductDialogs();
             if (table) next.querySelector('[data-inventory-view="table"]').click();
-            if (focus) document.getElementById(focus)?.focus({preventScroll:true});
+            if (focus) {
+                const replacement = document.getElementById(focus);
+                if (replacement) {
+                    if (liveValue !== null) replacement.value = liveValue;
+                    replacement.focus({preventScroll:true});
+                    if (selection && typeof replacement.setSelectionRange === 'function') {
+                        try { replacement.setSelectionRange(selection[0], selection[1], selection[2]); } catch (_) {}
+                    }
+                }
+            }
             history.replaceState(null, '', url);
             document.dispatchEvent(new Event('inventory:updated'));
         } catch (error) {

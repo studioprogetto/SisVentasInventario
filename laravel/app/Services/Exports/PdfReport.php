@@ -8,62 +8,122 @@ final class PdfReport
 {
     public function render(string $title, iterable $records, string $period, string $caption, array $distribution): string
     {
-        $pdf = new \FPDF('L', 'mm', 'A4');
-        $pdf->SetTitle($this->text(config('business.name', 'Studio & Progetto').' - '.$title));
-        $pdf->SetAuthor(config('business.name', 'Studio & Progetto'));
-        $pdf->SetMargins(10, 12, 10);
+        $brand = (string) config('business.name', 'Studio & Progetto');
+        $logo = ReportPresentation::logo();
+        $pdf = new class('L', 'mm', 'A4') extends \FPDF {
+            public string $brand = '';
+            public string $heading = '';
+            public string $periodLabel = '';
+            public string $logoFile = '';
+
+            public function Header(): void
+            {
+                $this->SetFillColor(26, 42, 68);
+                $this->Rect(0, 0, 297, 29, 'F');
+                if ($this->logoFile !== '' && is_file($this->logoFile)) {
+                    $this->Image($this->logoFile, 10, 5, 18, 18);
+                }
+                $this->SetTextColor(255, 255, 255);
+                $this->SetXY(32, 5);
+                $this->SetFont('Helvetica', 'B', 14);
+                $this->Cell(220, 7, iconv('UTF-8', 'Windows-1252//TRANSLIT', $this->brand) ?: '', 0, 1);
+                $this->SetX(32);
+                $this->SetFont('Helvetica', 'B', 10);
+                $this->Cell(220, 6, iconv('UTF-8', 'Windows-1252//TRANSLIT', $this->heading) ?: '', 0, 1);
+                $this->SetX(32);
+                $this->SetFont('Helvetica', '', 8);
+                $meta = $this->periodLabel.' · Generado '.date('d/m/Y H:i');
+                $this->Cell(250, 5, iconv('UTF-8', 'Windows-1252//TRANSLIT', $meta) ?: '', 0, 1);
+                $this->SetY(35);
+            }
+
+            public function Footer(): void
+            {
+                $this->SetY(-12);
+                $this->SetDrawColor(210, 219, 231);
+                $this->Line(10, $this->GetY(), 287, $this->GetY());
+                $this->SetY(-10);
+                $this->SetTextColor(96, 111, 132);
+                $this->SetFont('Helvetica', '', 7);
+                $brand = iconv('UTF-8', 'Windows-1252//TRANSLIT', $this->brand) ?: '';
+                $this->Cell(220, 6, $brand.' · Reporte del sistema', 0, 0, 'L');
+                $this->Cell(57, 6, 'Página '.$this->PageNo().'/{nb}', 0, 0, 'R');
+            }
+        };
+        $pdf->brand = $brand;
+        $pdf->heading = $title;
+        $pdf->periodLabel = $period;
+        $pdf->logoFile = $logo;
+        $pdf->SetTitle($this->text($brand.' - '.$title));
+        $pdf->SetAuthor($this->text($brand));
+        $pdf->SetMargins(10, 36, 10);
         $pdf->SetAutoPageBreak(true, 16);
+        $pdf->AliasNbPages();
         $pdf->AddPage();
-        $pdf->SetFillColor(26, 42, 68);
-        $pdf->SetTextColor(255, 255, 255);
-        $pdf->SetX(28);
-        $pdf->SetFont('Helvetica', 'B', 15);
-        $pdf->Cell(0, 10, $this->text(config('business.name', 'Studio & Progetto')), 0, 1, 'L', true);
-        $pdf->Image(ReportPresentation::logo(), 10, 12, 16, 16);
-        $pdf->SetX(28);
-        $pdf->SetFont('Helvetica', '', 9);
-        $pdf->Cell(0, 6, $this->text($title.' · '.$period.' | Generado: '.now()->format('d/m/Y H:i')), 0, 1, 'L', true);
-        $pdf->Ln(5);
-        $pdf->SetTextColor(26, 42, 68);
-        if ($distribution) {
-            $pdf->Cell(0, 7, $this->text($caption), 0, 1);
-            $max = max(1, ...array_map(fn ($value) => abs((float) $value), array_values($distribution)));
-            foreach ($distribution as $label => $count) {
-                $pdf->Cell(66, 6, $this->text(mb_strimwidth((string) $label, 0, 36, '…')), 0, 0);
-                $width = 90 * abs((float) $count) / $max;
-                if ($count < 0) {
-                    $pdf->SetFillColor(173, 41, 64);
-                } else {
-                    $pdf->SetFillColor(38, 125, 139);
-                }
-                $pdf->Rect($pdf->GetX(), $pdf->GetY() + 1, $width, 4, 'F');
-                $pdf->SetX($pdf->GetX() + $width + 2);
-                $pdf->Cell(20, 6, (string) $count, 0, 1);
-            }
-            $pdf->Ln(4);
+
+        if ($caption !== '') {
+            $pdf->SetTextColor(70, 88, 112);
+            $pdf->SetFont('Helvetica', '', 8.5);
+            $pdf->MultiCell(0, 5, $this->text($caption));
+            $pdf->Ln(2);
         }
-        $header = false;
-        foreach ($records as $record) {
-            $values = array_values((array) $record);
-            $keys = array_keys((array) $record);
-            if (! $header || $pdf->GetY() > 183) {
-                if ($header) {
-                    $pdf->AddPage();
-                }
-                $this->tableHeading($pdf, $keys);
-                $header = true;
-            }
-            $width = 277 / max(1, count($values));
-            $pdf->SetFont('Helvetica', '', 7.5);
+        if ($distribution !== []) {
+            $pdf->SetFont('Helvetica', 'B', 10);
             $pdf->SetTextColor(26, 42, 68);
-            foreach ($values as $value) {
-                $pdf->Cell($width, 6, $this->text(mb_strimwidth((string) ($value ?? 'No documentado'), 0, 34, '…')), 1, 0, 'L');
+            $pdf->Cell(0, 7, $this->text('Resumen del reporte'), 0, 1);
+            $max = max(1, ...array_map(static fn ($value) => abs((float) $value), array_values($distribution)));
+            foreach ($distribution as $label => $value) {
+                $pdf->SetFont('Helvetica', '', 8);
+                $pdf->SetTextColor(52, 69, 93);
+                $pdf->Cell(55, 6, $this->text(mb_strimwidth((string) $label, 0, 28, '…')), 0, 0);
+                $barX = $pdf->GetX();
+                $pdf->SetFillColor(232, 238, 246);
+                $pdf->Rect($barX, $pdf->GetY() + 1, 145, 4, 'F');
+                $pdf->SetFillColor((float) $value < 0 ? 177 : 38, (float) $value < 0 ? 56 : 125, (float) $value < 0 ? 75 : 139);
+                $pdf->Rect($barX, $pdf->GetY() + 1, max(1, 145 * abs((float) $value) / $max), 4, 'F');
+                $pdf->SetX($barX + 149);
+                $pdf->SetFont('Helvetica', 'B', 8);
+                $isAmount = ReportPresentation::isMoneyField((string) $label) || (is_numeric($value) && str_contains((string) $value, '.'));
+                $pdf->Cell(45, 6, $this->text(is_numeric($value) ? ($isAmount ? 'S/ '.number_format((float) $value, 2) : number_format((float) $value, 0)) : (string) $value), 0, 1, 'R');
+            }
+            $pdf->Ln(3);
+        }
+
+        $headers = null;
+        $rowNumber = 0;
+        foreach ($records as $record) {
+            $record = (array) $record;
+            if ($headers === null) {
+                $headers = array_keys($record);
+                $this->tableHeading($pdf, $headers);
+            }
+            if ($pdf->GetY() > 190) {
+                $pdf->AddPage();
+                $this->tableHeading($pdf, $headers);
+            }
+            $widths = $this->columnWidths($headers);
+            $fontSize = count($headers) > 9 ? 6.5 : (count($headers) > 6 ? 7 : 8);
+            $pdf->SetFont('Helvetica', '', $fontSize);
+            $pdf->SetTextColor(35, 52, 76);
+            $pdf->SetFillColor($rowNumber % 2 === 0 ? 255 : 243, $rowNumber % 2 === 0 ? 255 : 247, $rowNumber % 2 === 0 ? 255 : 251);
+            foreach ($headers as $index => $key) {
+                $value = $record[$key] ?? '';
+                $value = is_scalar($value) || $value === null ? (string) ($value ?? '—') : json_encode($value, JSON_UNESCAPED_UNICODE);
+                if (ReportPresentation::isMoneyField((string) $key) && is_numeric($value)) {
+                    $value = 'S/ '.number_format((float) $value, 2, '.', ',');
+                }
+                $width = $widths[$index];
+                $text = $this->fitText($pdf, $value, $width - 2);
+                $pdf->Cell($width, 7, $this->text($text), 'B', 0, ReportPresentation::isMoneyField((string) $key) ? 'R' : 'L', true);
             }
             $pdf->Ln();
+            $rowNumber++;
         }
-        if (! $header) {
-            $pdf->SetTextColor(96, 110, 130);
-            $pdf->Cell(0, 8, 'No hay registros para el periodo seleccionado.', 0, 1);
+        if ($headers === null) {
+            $pdf->SetFillColor(243, 247, 251);
+            $pdf->SetTextColor(96, 111, 132);
+            $pdf->SetFont('Helvetica', 'I', 9);
+            $pdf->Cell(0, 14, $this->text('No hay registros para el periodo seleccionado.'), 0, 1, 'C', true);
         }
 
         return $pdf->Output('S');
@@ -71,14 +131,38 @@ final class PdfReport
 
     private function tableHeading(\FPDF $pdf, array $keys): void
     {
-        $pdf->SetFillColor(226, 234, 248);
-        $pdf->SetTextColor(26, 42, 68);
-        $pdf->SetFont('Helvetica', 'B', 7.5);
-        $width = 277 / max(1, count($keys));
-        foreach ($keys as $key) {
-            $pdf->Cell($width, 7, $this->text(ucfirst(str_replace('_', ' ', (string) $key))), 1, 0, 'L', true);
+        $widths = $this->columnWidths($keys);
+        $pdf->SetFillColor(52, 86, 187);
+        $pdf->SetTextColor(255, 255, 255);
+        $pdf->SetDrawColor(52, 86, 187);
+        $pdf->SetFont('Helvetica', 'B', count($keys) > 9 ? 6.5 : 7.5);
+        foreach ($keys as $index => $key) {
+            $pdf->Cell($widths[$index], 8, $this->text($this->fitText($pdf, ReportPresentation::fieldLabel((string) $key), $widths[$index] - 2)), 0, 0, 'L', true);
         }
         $pdf->Ln();
+        $pdf->SetDrawColor(210, 219, 231);
+    }
+
+    private function columnWidths(array $keys): array
+    {
+        $weights = [];
+        foreach ($keys as $key) {
+            $field = mb_strtolower((string) $key);
+            $weights[] = ReportPresentation::isMoneyField($field) ? 1.05 : (preg_match('/(nombre|producto|descripcion|concepto|referencia|observacion|cliente|proveedor|responsable)/u', $field) ? 2.2 : (preg_match('/(fecha|registro|apertura|cierre)/u', $field) ? 1.35 : 0.9));
+        }
+        $available = 277;
+        $sum = array_sum($weights) ?: 1;
+        return array_map(static fn ($weight) => $available * $weight / $sum, $weights);
+    }
+
+    private function fitText(\FPDF $pdf, string $text, float $width): string
+    {
+        $text = preg_replace('/\s+/u', ' ', trim($text)) ?? trim($text);
+        if ($pdf->GetStringWidth($this->text($text)) <= $width) return $text;
+        while ($text !== '' && $pdf->GetStringWidth($this->text($text.'…')) > $width) {
+            $text = mb_substr($text, 0, -1, 'UTF-8');
+        }
+        return rtrim($text).'…';
     }
 
     private function text(string $text): string

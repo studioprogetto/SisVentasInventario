@@ -125,6 +125,20 @@
       if (event.key === 'Escape') hideToast();
     });
   }
+  const systemToast = document.querySelector('[data-system-toast]');
+  if (systemToast) {
+    let dismissTimer;
+    const dismiss = () => {
+      window.clearTimeout(dismissTimer);
+      systemToast.classList.add('is-leaving');
+      window.setTimeout(() => systemToast.remove(), 220);
+    };
+    dismissTimer = window.setTimeout(dismiss, 3000);
+    systemToast.querySelector('[data-close-system-toast]')?.addEventListener('click', dismiss);
+    systemToast.addEventListener('keydown', event => {
+      if (event.key === 'Escape') dismiss();
+    });
+  }
   const printTicket = () => window.print();
   const saveTicketAsPdf = () => {
     const previousTitle = document.title;

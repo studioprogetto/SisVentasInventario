@@ -100,7 +100,24 @@
                 const next = html.querySelector('[data-search-results]');
                 if (!next) throw new Error();
                 if (controller.signal.aborted) return;
+                const restoreSearch = region.contains(input) && document.activeElement === input;
+                const liveValue = input.value;
+                const selection = typeof input.selectionStart === 'number'
+                    ? [input.selectionStart, input.selectionEnd, input.selectionDirection]
+                    : null;
                 region.replaceChildren(...next.childNodes);
+                if (restoreSearch) {
+                    const replacement = input.id
+                        ? region.querySelector(`#${CSS.escape(input.id)}`)
+                        : Array.from(region.querySelectorAll('input')).find(candidate => candidate.name === input.name);
+                    if (replacement) {
+                        replacement.value = liveValue;
+                        replacement.focus({preventScroll:true});
+                        if (selection && typeof replacement.setSelectionRange === 'function') {
+                            try { replacement.setSelectionRange(selection[0], selection[1], selection[2]); } catch (_) {}
+                        }
+                    }
+                }
                 history.replaceState(null,'',url);
                 document.dispatchEvent(new Event('search:updated'));
             } catch {

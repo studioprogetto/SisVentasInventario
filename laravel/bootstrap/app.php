@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureWritableEnvironment;
+use App\Http\Middleware\RecordSystemActivity;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureActiveUser::class,
             'writable' => EnsureWritableEnvironment::class,
+            'activity' => RecordSystemActivity::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
     })

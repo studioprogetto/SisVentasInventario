@@ -10,11 +10,48 @@ use Illuminate\Support\Facades\Storage;
 
 final class ReportPresentation
 {
+    private const FIELD_LABELS = [
+        'id' => 'N.º', 'operacion' => 'Operación', 'fecha' => 'Fecha', 'cliente' => 'Cliente',
+        'usuario' => 'Responsable', 'moneda' => 'Moneda', 'importe' => 'Importe (S/)', 'pago' => 'Método de pago',
+        'metodo_pago' => 'Método de pago', 'estado' => 'Estado', 'compra' => 'Compra', 'recepcion' => 'Recepción',
+        'producto' => 'Producto', 'nombre' => 'Nombre', 'cantidad' => 'Cantidad', 'defectuoso' => 'Defectuosos',
+        'costo_unitario_PEN' => 'Costo unitario (S/)', 'costo_total_PEN' => 'Costo total (S/)',
+        'minimo' => 'Stock mínimo', 'costo_actual' => 'Costo actual (S/)', 'precio_venta' => 'Precio de venta (S/)',
+        'stock' => 'Stock actual', 'valor_actual' => 'Valor de inventario (S/)', 'ganancia_potencial' => 'Margen potencial (S/)',
+        'movimiento' => 'Movimiento', 'almacen' => 'Almacén', 'causa' => 'Tipo de movimiento',
+        'antes' => 'Stock anterior', 'despues' => 'Stock posterior', 'referencia' => 'Referencia',
+        'operaciones' => 'Operaciones', 'saldo_utilizado' => 'Saldo aplicado (S/)', 'cobro_base' => 'Cobro (S/)',
+        'concepto' => 'Concepto', 'valor' => 'Importe (S/)', 'categoria' => 'Categoría', 'responsable' => 'Responsable',
+        'comprobante' => 'Comprobante', 'proveedor' => 'Proveedor', 'registro' => 'Registro', 'saldo' => 'Saldo (S/)',
+        'telefono' => 'Teléfono', 'email' => 'Correo electrónico', 'compras' => 'Compras', 'sellos' => 'Sellos',
+        'ruc' => 'RUC', 'activo' => 'Estado', 'turno' => 'Turno', 'apertura' => 'Apertura', 'cierre' => 'Cierre',
+        'inicial' => 'Monto inicial (S/)', 'esperado' => 'Monto esperado (S/)', 'declarado' => 'Monto declarado (S/)',
+        'diferencia' => 'Diferencia (S/)', 'descripcion' => 'Descripción', 'cambio' => 'Cambio',
+        'venta_original' => 'Venta original', 'venta_nueva' => 'Venta nueva', 'tipo' => 'Tipo',
+        'observacion' => 'Observación', 'unidades_netas' => 'Unidades netas',
+        'ganancia_base_documentada' => 'Ganancia documentada (S/)', 'total_compra' => 'Total de compra (S/)',
+        'nombre_cliente' => 'Cliente', 'nombre_proveedor' => 'Proveedor', 'documento' => 'Documento',
+    ];
+
     public static function logo(): string
     {
         $disk = Storage::disk('public');
 
         return $disk->exists('branding/logo.png') ? $disk->path('branding/logo.png') : public_path('img/logo.png');
+    }
+
+    public static function fieldLabel(string $field): string
+    {
+        return self::FIELD_LABELS[$field] ?? mb_convert_case(str_replace('_', ' ', $field), MB_CASE_TITLE, 'UTF-8');
+    }
+
+    public static function isMoneyField(string $field): bool
+    {
+        $field = mb_strtolower($field);
+
+        return in_array($field, ['importe', 'valor', 'saldo', 'inicial', 'esperado', 'declarado', 'diferencia', 'precio_venta', 'costo_actual', 'valor_actual', 'ganancia_potencial', 'ganancia_base_documentada', 'saldo_utilizado', 'cobro_base', 'total_compra'], true)
+            || str_contains($field, '_pen')
+            || str_contains($field, 'costo_');
     }
 
     /** Count filtered rows by one documented dimension without summing different currencies. */

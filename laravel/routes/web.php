@@ -11,7 +11,7 @@ Route::middleware('guest')->group(function (): void {
     Route::post('auth/login', [SessionController::class, 'store'])->middleware('throttle:login')->name('login.store');
 });
 
-Route::middleware(['auth', 'active'])->group(function (): void {
+Route::middleware(['auth', 'active', 'activity'])->group(function (): void {
     Route::post('auth/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('home', DashboardController::class)->middleware('can:dashboard_ver')->name('home');
     Route::get('categoria', [CategoriaController::class, 'index'])->name('categorias.index');
@@ -22,6 +22,6 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     });
 });
 
-Route::middleware(['auth', 'active'])->group(__DIR__.'/modules.php');
+Route::middleware(['auth', 'active', 'activity'])->group(__DIR__.'/modules.php');
 require __DIR__.'/catalog.php';
 require __DIR__.'/tickets.php';

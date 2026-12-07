@@ -21,7 +21,7 @@
 
     <article class="ledger-product-card">
         <div class="ledger-product-visual">
-            <div class="ledger-image-frame"><img src="{{ route('products.image', $product->id_producto) }}" alt="Imagen de {{ $product->nombre }}"></div>
+            <div class="ledger-image-frame"><img src="{{ route('products.image', $product->id_producto) }}" alt="Imagen de {{ $product->nombre }}" data-image-fallback="{{ asset('img/logo.png') }}"></div>
             <span class="ledger-status {{ !$product->activo ? 'is-inactive' : ($lowStock ? 'is-low' : 'is-active') }}">
                 <span aria-hidden="true"></span>{{ !$product->activo ? 'Inactivo' : ($lowStock ? 'Stock bajo' : 'Activo') }}
             </span>

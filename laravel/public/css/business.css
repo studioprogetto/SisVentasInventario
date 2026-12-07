@@ -143,6 +143,32 @@ body.admin-app .studio-dashboard .sales-chart,body.admin-app .studio-dashboard .
 body.admin-app .studio-dashboard th{color:var(--text);font-size:.75rem}
 body.admin-app .studio-dashboard td{color:var(--text);font-size:.85rem}
 @media(max-width:767px){body.admin-app .studio-dashboard .executive-command{margin-top:.65rem;padding-top:.25rem}}
+/* Compact global operation confirmation. */
+body.admin-app .system-toast {
+    position:fixed; top:calc(env(safe-area-inset-top,0px) + 5.8rem); right:1rem; z-index:180;
+    display:grid; grid-template-columns:38px minmax(0,1fr) 28px; align-items:center; gap:.7rem;
+    width:min(390px,calc(100vw - 2rem)); padding:.8rem .8rem .9rem;
+    overflow:hidden; border:1px solid var(--line); border-left:4px solid var(--green); border-radius:15px;
+    background:var(--surface); color:var(--text); box-shadow:0 16px 40px #07142635;
+    animation:system-toast-in .24s cubic-bezier(.2,.8,.2,1) both;
+}
+body.admin-app .system-toast::after { content:""; position:absolute; right:0; bottom:0; left:0; height:3px; background:var(--green); transform-origin:left; animation:system-toast-progress 3s linear forwards; }
+body.admin-app .system-toast.is-danger { border-left-color:var(--red); }
+body.admin-app .system-toast.is-danger::after { background:var(--red); }
+body.admin-app .system-toast-icon { display:grid; width:36px; height:36px; place-items:center; border-radius:11px; background:var(--green-soft); color:var(--green); }
+body.admin-app .system-toast.is-danger .system-toast-icon { background:var(--red-soft); color:var(--red); }
+body.admin-app .system-toast-icon .icon { width:19px; height:19px; }
+body.admin-app .system-toast-copy { display:grid; min-width:0; gap:.12rem; }
+body.admin-app .system-toast-copy strong { font-size:.85rem; line-height:1.35; }
+body.admin-app .system-toast-copy>span { color:var(--muted); font-size:.78rem; line-height:1.4; overflow-wrap:anywhere; }
+body.admin-app .system-toast-close { display:grid; width:28px; height:28px; min-width:28px; min-height:28px; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); box-shadow:none; font-size:1.2rem; }
+body.admin-app .system-toast-close:hover { background:var(--raised); color:var(--text); }
+body.admin-app .system-toast.is-leaving { opacity:0; transform:translateX(24px); transition:opacity .2s ease,transform .2s ease; }
+body.admin-app .sale-toast { top:calc(var(--header-height,4rem) + 1rem); right:1rem; bottom:auto; max-height:calc(100dvh - var(--header-height,4rem) - 2rem); overflow-y:auto; }
+@keyframes system-toast-in { from { opacity:0; transform:translateX(32px); } to { opacity:1; transform:translateX(0); } }
+@keyframes system-toast-progress { to { transform:scaleX(0); } }
+@media(max-width:600px) { body.admin-app .system-toast { top:calc(env(safe-area-inset-top,0px) + 5.1rem); right:.65rem; width:calc(100vw - 1.3rem); } }
+@media(prefers-reduced-motion:reduce) { body.admin-app .system-toast,body.admin-app .system-toast::after { animation:none; } }
 /* Compact, consistent search and filter bars across listing modules. */
 body.admin-app #content form.filters {
     display: flex;
@@ -267,3 +293,21 @@ body.admin-app .studio-dashboard>.dashboard-silhouette-background .season-silhou
 body.admin-app .studio-dashboard>:not(.dashboard-silhouette-background){position:relative;z-index:1}
 @media(max-width:767px){body.admin-app .season-drawer-tab{top:auto;bottom:35%;padding:.7rem .45rem}body.admin-app .season-greeting{top:auto;bottom:calc(35% - 20px);right:10px;width:min(340px,calc(100vw - 20px))}body.admin-app .season-silhouette-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:.25rem;padding:1rem .5rem;opacity:.22}body.admin-app .studio-dashboard>.dashboard-silhouette-background .season-silhouette-grid{opacity:.48}body.admin-app .studio-dashboard .executive-command{margin:.35rem 0 0;padding:0}body.admin-app .studio-dashboard .dashboard-filter-row{margin:.15rem 0}body.admin-app .studio-dashboard .kpi{min-height:125px}}
 @media(prefers-reduced-motion:reduce){body.admin-app .season-greeting{transition:none}}
+body.admin-app .workspace > .system-toast,body.admin-app .workspace > .sale-toast { position:fixed!important; z-index:180; }
+body.admin-app .shell .record-icon-action {
+    display:inline-flex; width:42px; min-width:42px; height:42px; min-height:42px;
+    flex:0 0 42px; align-items:center; justify-content:center; gap:0; padding:0;
+    border:1px solid transparent; border-radius:12px; color:#fff; cursor:pointer;
+    box-shadow:2px 3px 7px color-mix(in srgb,var(--text) 18%,transparent);
+}
+body.admin-app .shell .record-icon-action--edit,body.admin-app .shell .record-icon-action--activate { background:#126945; color:#fff; }
+body.admin-app .shell .record-icon-action--deactivate { background:#ad2940; color:#fff; }
+body.admin-app .shell .record-icon-action .icon { width:19px; height:19px; }
+body.admin-app .shell summary.record-icon-action { list-style:none; }
+body.admin-app .shell summary.record-icon-action::-webkit-details-marker { display:none; }
+body.admin-app .shell .record-icon-action:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+@media(min-width:1024px){
+    body.admin-app:not(.sidebar-collapsed) .workspace{margin-left:252px;transition:margin-left .22s ease}
+    body.admin-app.sidebar-collapsed .workspace{margin-left:88px;transition:margin-left .22s ease}
+    body.admin-app:not(.sidebar-collapsed) .workspace>.topbar{margin-inline-start:0}
+}

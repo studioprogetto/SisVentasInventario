@@ -17,7 +17,7 @@
         <tbody>@foreach($files as $file)<tr>
                 <td>{{ $file['name'] }}</td>
                 <td>{{ number_format($file['bytes']/1024,1) }} KB</td>
-                <td><a href="{{ route('backups.download',$file['name']) }}">Descargar</a></td>
+                <td class="table-actions"><a class="table-icon-action" href="{{ route('backups.download',$file['name']) }}" aria-label="Descargar respaldo {{ $file['name'] }}" title="Descargar respaldo"><x-icon name="download"/><span class="sr-only">Descargar respaldo {{ $file['name'] }}</span></a></td>
             </tr>@endforeach</tbody>
     </table>
 </div>

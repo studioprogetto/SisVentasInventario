@@ -8,8 +8,9 @@
     <title>@yield('title', config('business.name', 'Studio & Progetto'))</title>
     {{-- Aplica el tema guardado antes de pintar la página. --}}
     <script src="{{ asset('js/theme.js') }}?v=2"></script>
+    <script src="{{ asset('js/image-fallback.js') }}?v={{ filemtime(public_path('js/image-fallback.js')) }}" defer></script>
     <script defer src="{{ asset('js/vendor/vanilla-tilt.min.js') }}"></script>
-    <script defer src="{{ asset('js/search.js') }}"></script>
+    <script defer src="{{ asset('js/search.js') }}?v={{ filemtime(public_path('js/search.js')) }}"></script>
     <script defer src="{{ asset('js/workspace.js') }}?v={{ filemtime(public_path('js/workspace.js')) }}"></script>
     <script defer src="{{ asset('js/responsive.js') }}?v={{ filemtime(public_path('js/responsive.js')) }}"></script>
     <script defer src="{{ asset('js/vendor/alpine-csp.min.js') }}"></script>
@@ -163,6 +164,7 @@
 <link rel="stylesheet" href="{{ asset('css/search.css') }}?v={{ filemtime(public_path('css/search.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/scrollbars.css') }}?v={{ filemtime(public_path('css/scrollbars.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/layout-polish.css') }}?v={{ filemtime(public_path('css/layout-polish.css')) }}">
 <script defer src="{{ asset('js/business.js') }}?v={{ filemtime(public_path('js/business.js')) }}"></script>
 </head>
 <body class="admin-app sidebar-collapsed">
@@ -220,7 +222,9 @@
             <div class="neo-search-results neo-card" data-module-results hidden></div>
         </div>
         <div class="topbar-actions">
-            @php($unread = app(\App\Services\Notifications\Inbox::class)->unread(auth()->user()))
+            @php
+                $unread = app(\App\Services\Notifications\Inbox::class)->unread(auth()->user());
+            @endphp
             <a class="icon-button notification-link" href="{{ route('notifications.index') }}" aria-label="Notificaciones: {{ $unread }}" title="Notificaciones">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20a2 2 0 0 0 4 0"/></svg>
                 @if($unread)<span>{{ $unread }}</span>@endif
@@ -236,22 +240,43 @@
     @if(auth()->user()->fecha_nacimiento && substr(auth()->user()->fecha_nacimiento, 5) === now()->format('m-d'))
         <aside class="birthday-banner"><strong>¡Hoy es tu cumpleaños, {{ auth()->user()->nombres ?: auth()->user()->nombre_completo }}!</strong> Tu equipo te desea un feliz día.</aside>
     @endif
-    <main class="shell w-full max-w-full overflow-x-hidden" id="content" tabindex="-1">
-        @if(session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif
-        @if(session('operation.id_venta'))
-            <div class="sale-toast is-visible" data-sale-toast data-ticket-url="{{ route('sales.ticket', session('operation.id_venta')) }}" role="status" aria-live="polite">
-                <div class="sale-toast__header">
-                    <span class="sale-toast__badge">Venta registrada</span>
-                    <button type="button" class="sale-toast__close" data-close-sale-toast aria-label="Cerrar notificación">×</button>
-                </div>
-                <div class="sale-toast__content"><strong>Ticket #{{ session('operation.id_venta') }}</strong><p>Total: {{ session('operation.total') }}</p></div>
-                <div class="sale-toast__actions">
-                    <a class="btn btn-secondary" href="{{ route('sales.history',['id'=>session('operation.id_venta')]) }}">Entregar desde historial</a>
-                    <button type="button" data-open-ticket>Ver ticket</button>
-                    <button type="button" class="button-secondary" data-close-sale-toast>Cerrar</button>
-                </div>
+    @php
+        $globalToast = session('system_toast');
+        if (!$globalToast && session('status')) {
+            $statusMessage = (string) session('status');
+            $globalToast = [
+                'type' => \Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($statusMessage), ['desactiv', 'elimin', 'anulad', 'cancelad', 'borrad', 'rechazad']) ? 'danger' : 'success',
+                'title' => 'Acción completada',
+                'message' => $statusMessage,
+            ];
+        }
+        if (!$globalToast && $errors->any()) {
+            $globalToast = ['type' => 'danger', 'title' => 'No se pudo completar', 'message' => $errors->first()];
+        }
+    @endphp
+    @if($globalToast && !session('operation.id_venta'))
+        <aside class="system-toast is-{{ $globalToast['type'] === 'danger' ? 'danger' : 'success' }}" data-system-toast role="{{ $globalToast['type'] === 'danger' ? 'alert' : 'status' }}" aria-live="{{ $globalToast['type'] === 'danger' ? 'assertive' : 'polite' }}">
+            <span class="system-toast-icon"><x-icon :name="$globalToast['type'] === 'danger' ? 'alert' : 'check-circle'"/></span>
+            <span class="system-toast-copy"><strong>{{ $globalToast['title'] }}</strong><span>{{ $globalToast['message'] }}</span></span>
+            <button type="button" class="system-toast-close" data-close-system-toast aria-label="Cerrar aviso">×</button>
+        </aside>
+    @endif
+    @if(session('operation.id_venta'))
+        <div class="sale-toast is-visible" data-sale-toast data-ticket-url="{{ route('sales.ticket', session('operation.id_venta')) }}" role="status" aria-live="polite">
+            <div class="sale-toast__header">
+                <span class="sale-toast__badge">Venta registrada</span>
+                <button type="button" class="sale-toast__close" data-close-sale-toast aria-label="Cerrar notificación">×</button>
             </div>
-        @endif
+            <div class="sale-toast__content"><strong>Ticket #{{ session('operation.id_venta') }}</strong><p>Total: {{ session('operation.total') }}</p></div>
+            <div class="sale-toast__actions">
+                <a class="btn btn-secondary" href="{{ route('sales.history',['id'=>session('operation.id_venta')]) }}">Entregar desde historial</a>
+                <button type="button" data-open-ticket>Ver ticket</button>
+                <button type="button" class="button-secondary" data-close-sale-toast>Cerrar</button>
+            </div>
+        </div>
+    @endif
+    <main class="shell w-full max-w-full overflow-x-hidden" id="content" tabindex="-1">
+        @if(session('status') && !$globalToast && !session('operation.id_venta'))<p class="notice" role="status">{{ session('status') }}</p>@endif
         @if($errors->any())
             <div class="neo-card p-4 mb-4" role="alert" tabindex="-1"><strong>Revisa los datos</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif

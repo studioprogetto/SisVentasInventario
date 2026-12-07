@@ -13,7 +13,7 @@ body.admin-app #content .ticket-paper :is(.ticket-meta,.ticket-method,.ticket-ho
 @media(prefers-reduced-motion:reduce){.client-notice{animation:none}}
 @media print {
     html:has(.ticket-paper),body.admin-app:has(.ticket-paper),body.admin-app:has(.ticket-paper) :is(.workspace,#content,.ticket-shell,.ticket-paper){background:white!important;color:black!important;box-shadow:none!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important;}
-    body:has(.ticket-paper) :is(.return-panel,.ticket-actions,.workspace-footer,.skip-link,.birthday-banner,.sale-toast,.nav-backdrop,.topbar,.sidebar,.notice){display:none!important;}
+    body:has(.ticket-paper) :is(.return-panel,.ticket-actions,.workspace-footer,.skip-link,.birthday-banner,.sale-toast,.system-toast,.nav-backdrop,.topbar,.sidebar,.notice){display:none!important;}
     body.admin-app #content .ticket-paper {width:100%;max-width:80mm;margin:auto!important;}
     body.admin-app #content .ticket-paper table {display:table!important;min-width:0!important;width:100%;}
     body.admin-app #content .ticket-table td,body.admin-app #content .ticket-table th {padding:3px;font-size:10pt;}

@@ -70,10 +70,10 @@
                         <td><span class="user-status {{ $user->activo ? 'active' : 'inactive' }}">{{ $user->activo ? 'Activo' : 'Inactivo' }}</span></td>
                         <td><div class="user-actions">
                             @can('usuarios_crear_editar')
-                                <button type="button" class="btn btn-success" data-open-create="editar-usuario-{{ $user->getKey() }}">Editar</button>
+                                <button type="button" class="btn btn-success record-icon-action record-icon-action--edit" data-open-create="editar-usuario-{{ $user->getKey() }}" aria-label="Editar usuario {{ $user->nombre_completo }}" title="Editar usuario"><x-icon name="edit"/><span class="sr-only">Editar {{ $user->nombre_completo }}</span></button>
                             @endcan
                             @can('usuarios_cambiar_estado')
-                                <form method="POST" action="{{ route('users.state', $user->getKey()) }}" data-confirm="¿Confirmas cambiar el estado de este usuario?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $user->activo ? 0 : 1 }}"><button type="submit" class="btn {{ $user->activo ? 'btn-danger' : 'btn-success' }}">{{ $user->activo ? 'Desactivar' : 'Activar' }}</button></form>
+                                <form method="POST" action="{{ route('users.state', $user->getKey()) }}" data-confirm="¿{{ $user->activo ? 'Desactivar' : 'Activar' }} al usuario {{ $user->nombre_completo }}?">@csrf @method('PATCH')<input type="hidden" name="activo" value="{{ $user->activo ? 0 : 1 }}"><button type="submit" class="btn {{ $user->activo ? 'btn-danger record-icon-action record-icon-action--deactivate' : 'btn-success record-icon-action record-icon-action--activate' }}" aria-label="{{ $user->activo ? 'Desactivar' : 'Activar' }} usuario {{ $user->nombre_completo }}" title="{{ $user->activo ? 'Desactivar' : 'Activar' }} usuario"><x-icon :name="$user->activo ? 'ban' : 'check-circle'"/><span class="sr-only">{{ $user->activo ? 'Desactivar' : 'Activar' }} {{ $user->nombre_completo }}</span></button></form>
                             @endcan
                         </div></td>
                     </tr>

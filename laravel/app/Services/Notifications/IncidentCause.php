@@ -2,7 +2,6 @@
 
 namespace App\Services\Notifications;
 
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
 
@@ -21,6 +20,8 @@ final class IncidentCause
             default => 'una pantalla del sistema',
         };
         return match (true) {
+            str_contains($message, 'Undefined variable $globalToast') =>
+                'El layout intentó mostrar el aviso de operación antes de preparar sus datos. Eso impedía cargar Inventario y otras páginas; se corrigió el bloque PHP y se recompilaron las vistas.',
             str_contains($message, 'Database file at path') && str_contains($message, 'does not exist') =>
                 'La aplicación intentó abrir una base de datos SQLite y el archivo configurado no existía.',
             str_contains($message, 'No application encryption key') =>
@@ -63,9 +64,24 @@ final class IncidentCause
 
     public static function record(Throwable $exception): void
     {
-        $notice = ['key'=>'incidente-'.Str::uuid(), 'message'=>now()->format('d/m/Y H:i').' · '.self::fromException($exception)];
+        // Artisan/maintenance errors are not failures encountered by a user in the web app.
+        if (app()->runningInConsole()) return;
+
+        $reason = self::fromException($exception);
+        $source = basename($exception->getFile()).':'.$exception->getLine();
+        $fingerprint = hash('sha256', get_class($exception).'|'.$reason.'|'.$source);
+        $bucket = intdiv(now()->timestamp, 3600);
+        $dedupeKey = 'server-incident-seen-'.$fingerprint;
+        $cache = Cache::store('file');
+        if ($cache->has($dedupeKey)) return;
+
+        $notice = [
+            'key' => 'incidente-'.substr($fingerprint, 0, 24).'-'.$bucket,
+            'message' => now()->format('d/m/Y H:i').' · '.$reason,
+        ];
         // The file cache remains available if the database itself caused the failure.
-        Cache::store('file')->put('server-incident', $notice, now()->addDay());
+        $cache->put('server-incident', $notice, now()->addDay());
         app(Inbox::class)->admins($notice['key'], self::TITLE, $notice['message']);
+        $cache->put($dedupeKey, true, now()->addHour());
     }
 }
