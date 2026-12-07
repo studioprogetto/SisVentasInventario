@@ -15,7 +15,9 @@ final class PageController extends Controller
     public function pos(PosQuery $queries): mixed
     {
         $lookups = $queries->lookups();
-        $currency = $lookups['currencies']->firstWhere('id', config('business.operating_currency_id')) ?? $lookups['currencies']->first();
+        $currency = $lookups['currencies']->firstWhere('id', config('business.operating_currency_id'))
+            ?? $lookups['currencies']->firstWhere('codigo', 'PEN')
+            ?? $lookups['currencies']->first();
         return view('sales.pos', $lookups + ['selectedCurrency' => $currency?->id, 'catalog' => $queries->items(['id_moneda' => $currency?->id])]);
     }
 

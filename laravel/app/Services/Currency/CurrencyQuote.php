@@ -11,7 +11,11 @@ final class CurrencyQuote
 {
     public function snapshot(?int $id): array
     {
-        $base = DB::table('tipo_moneda')->where(['principal' => 1, 'activo' => 1])->first();
+        $configured = config('business.operating_currency_id');
+        $base = $configured
+            ? DB::table('tipo_moneda')->where(['id' => $configured, 'activo' => 1])->first()
+            : DB::table('tipo_moneda')->where(['codigo' => 'PEN', 'activo' => 1])->first();
+        $base ??= DB::table('tipo_moneda')->where(['principal' => 1, 'activo' => 1])->first();
         $currency = $id ? DB::table('tipo_moneda')->where(['id' => $id, 'activo' => 1])->first() : $base;
         if (! $base || ! $currency) {
             throw ValidationException::withMessages(['id_moneda' => 'Configure la moneda principal y una moneda activa.']);

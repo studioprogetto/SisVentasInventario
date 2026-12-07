@@ -262,7 +262,10 @@
     });
   }
   $('[data-pos-quote]').addEventListener('click',calculate);
-  form.addEventListener('submit',event=>{
+  let submitting = false;
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if (submitting) return;
     const method = $('[name=metodo_pago]')?.value || 'efectivo';
     const amount = toNumber($('[name=monto_recibido]')?.value || 0);
     const total = due;
@@ -271,6 +274,22 @@
       event.preventDefault();
       $('[data-pos-quote-status]').textContent = 'Ingresa el monto recibido para poder finalizar la venta en efectivo.';
       syncPaymentState();
+      return;
+    }
+    submitting = true;
+    $('[data-confirm-sale]').disabled = true;
+    const status = $('[data-pos-quote-status]');
+    status.setAttribute('role', 'alert');
+    status.textContent = 'Registrando venta…';
+    try {
+      const result = await json(form.action, {method:'POST', body:new FormData(form)});
+      if (!result.success || !result.id_venta || !result.ticket_url) throw new Error('No se recibió la confirmación. Reintenta sin cambiar el carrito.');
+      status.textContent = `Venta #${result.id_venta} registrada. Abriendo ticket…`;
+      window.location.assign(result.ticket_url);
+    } catch (error) {
+      status.textContent = error.message;
+      status.tabIndex = -1; status.focus();
+      submitting = false; syncPaymentState();
     }
   });
   syncPaymentState();

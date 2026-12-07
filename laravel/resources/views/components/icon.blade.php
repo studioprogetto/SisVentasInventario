@@ -1,6 +1,16 @@
 @props(['name' => 'grid'])
 @php
 $paths = [
+'qr'=>'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M15 15h3v3h3v3h-6z',
+'warehouse'=>'M3 21V9l9-6 9 6v12M7 21V11h10v10M7 15h10M7 18h10',
+'truck'=>'M3 5h12v12H3z M15 10h4l3 4v3h-7M5 17v3h3v-3M17 17v3h3v-3',
+'brush'=>'M14 3l7 7-9 9-7-7z M5 12c-4 1-2 6-4 9 5 0 8-1 8-5',
+'bag'=>'M4 7h16v14H4z M8 7V5a4 4 0 0 1 8 0v2',
+'receipt'=>'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 7h8M8 11h8M8 15h4',
+'user-key'=>'M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M2 21v-3a5 5 0 0 1 10-1M16 14a3 3 0 1 0 6 0 3 3 0 0 0-6 0M19 17v5m0-2h-3',
+'return'=>'M8 3 3 8l5 5M3 8h12a6 6 0 0 1 0 12h-4',
+'settings'=>'M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6',
+
 'grid'=>'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
 'box'=>'m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v10M7.5 5l9 4',
 'cart'=>'M3 3h2l3 12h11l2-8H6M9 20h.01M18 20h.01',

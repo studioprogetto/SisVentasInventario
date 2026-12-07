@@ -36,7 +36,9 @@ final class TabularExport
             }
             $this->row($xml, array_values($row), array_keys($row));
         }
-        if (! $header) $this->row($xml, ['Sin registros para esta consulta']);
+        if (! $header) {
+            $this->row($xml, ['Sin registros para esta consulta']);
+        }
         $xml->endElement();
         if ($distribution) {
             $end = 4 + count($distribution);
@@ -75,7 +77,7 @@ final class TabularExport
             if ($columns === []) {
                 $xml->writeAttribute('s', '1');
             }
-            if (is_numeric($value) && in_array($columns[$index] ?? '', ['importe', 'stock', 'minimo', 'costo_actual', 'valor_actual', 'cantidad', 'antes', 'despues', 'operaciones', 'saldo_utilizado', 'cobro_base', 'unidades_netas', 'ganancia_base_documentada', 'esperado', 'declarado', 'diferencia', 'inicial', 'compras', 'sellos'], true)) {
+            if (is_numeric($value) && in_array($columns[$index] ?? '', ['valor', 'importe_PEN', 'costo_unitario_PEN', 'costo_total_PEN', 'defectuoso', 'importe', 'stock', 'minimo', 'costo_actual', 'valor_actual', 'cantidad', 'antes', 'despues', 'operaciones', 'saldo_utilizado', 'cobro_base', 'unidades_netas', 'ganancia_base_documentada', 'esperado', 'declarado', 'diferencia', 'inicial', 'compras', 'sellos'], true)) {
                 $xml->writeElement('v', (string) $value);
                 $xml->endElement();
 

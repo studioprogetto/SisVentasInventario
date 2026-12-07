@@ -16,8 +16,8 @@ final class DashboardController extends Controller
             'desde' => $request->input('desde') ?: now()->startOfMonth()->toDateString(),
             'hasta' => $request->input('hasta') ?: now()->toDateString(),
         ]);
-        $dates = $request->validate(['desde' => ['required', 'date_format:Y-m-d'], 'hasta' => ['required', 'date_format:Y-m-d', 'after_or_equal:desde', 'before_or_equal:today']]);
+        $dates = $request->validate(['metodo_pago' => ['nullable', \Illuminate\Validation\Rule::in(config('business.payment_methods'))], 'desde' => ['required', 'date_format:Y-m-d'], 'hasta' => ['required', 'date_format:Y-m-d', 'after_or_equal:desde', 'before_or_equal:today']]);
 
-        return view('dashboard.index', ['summary' => $dashboard->summary($dates['desde'] ?? null, $dates['hasta'] ?? null)]);
+        return view('dashboard.index', ['summary' => $dashboard->summary($dates['desde'] ?? null, $dates['hasta'] ?? null, $dates['metodo_pago'] ?? null)]);
     }
 }

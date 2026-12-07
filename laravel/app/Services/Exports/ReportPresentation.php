@@ -20,9 +20,15 @@ final class ReportPresentation
     /** Count filtered rows by one documented dimension without summing different currencies. */
     public static function distribution(Builder $query, string $type): array
     {
-        if ($type==='gastos') return DB::query()->fromSub(clone $query,'gasto')->select('categoria')->selectRaw('SUM(importe_PEN) as total')->groupBy('categoria')->orderByDesc('total')->pluck('total','categoria')->all();
-        if ($type==='resultados') return (clone $query)->whereIn('concepto',['ingresos base','costo ventas','utilidad bruta','gastos externos','utilidad neta'])->pluck('valor','concepto')->all();
-        if ($type==='recepciones') return DB::query()->fromSub(clone $query,'lote')->selectRaw("CASE WHEN defectuoso=1 THEN 'Defectuoso' ELSE 'Conforme' END as condicion, SUM(costo_total_PEN) as total")->groupBy('defectuoso')->pluck('total','condicion')->all();
+        if ($type === 'gastos') {
+            return DB::query()->fromSub(clone $query, 'gasto')->select('categoria')->selectRaw('SUM(importe_PEN) as total')->groupBy('categoria')->orderByDesc('total')->pluck('total', 'categoria')->all();
+        }
+        if ($type === 'resultados') {
+            return (clone $query)->whereNotNull('valor')->whereIn('concepto', ['ingresos base', 'costo ventas', 'utilidad bruta', 'gastos externos', 'utilidad neta'])->pluck('valor', 'concepto')->all();
+        }
+        if ($type === 'recepciones') {
+            return DB::query()->fromSub(clone $query, 'lote')->selectRaw("CASE WHEN defectuoso=1 THEN 'Defectuoso' ELSE 'Conforme' END as condicion, SUM(costo_total_PEN) as total")->groupBy('defectuoso')->pluck('total', 'condicion')->all();
+        }
         $field = match ($type) {
             'ventas' => 'pago',
             'compras', 'caja', 'saldos', 'devoluciones' => 'estado',

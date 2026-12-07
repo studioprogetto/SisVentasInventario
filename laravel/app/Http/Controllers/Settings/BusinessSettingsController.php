@@ -78,8 +78,11 @@ final class BusinessSettingsController extends Controller
     public function currency(Request $request, \App\Services\Currency\CurrencyQuote $quotes): mixed
     {
         $input = $request->validate(['id_moneda' => ['required', 'integer', 'exists:tipo_moneda,id']]);
+        $currency = \Illuminate\Support\Facades\DB::table('tipo_moneda')->where(['id' => (int) $input['id_moneda'], 'activo' => 1])->first();
+        abort_unless($currency && $currency->codigo === 'PEN', 422, 'La moneda operativa del negocio debe permanecer en soles (PEN).');
         $quote = $quotes->snapshot((int) $input['id_moneda']);
         EmpresaConfiguracion::query()->updateOrCreate(['clave' => 'operating_currency_id'], ['valor' => (string) $quote['id_moneda']]);
+        EmpresaConfiguracion::query()->updateOrCreate(['clave' => 'display_currency'], ['valor' => 'S/']);
         return back()->with('status', 'Moneda predeterminada de las nuevas operaciones actualizada.');
     }
 

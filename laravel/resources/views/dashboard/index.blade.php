@@ -8,18 +8,25 @@
 <div class="studio-dashboard" data-legacy="{{ json_encode($summary['legacy_series']) }}" data-sales_series="{{ json_encode($summary['sales_series']) }}" data-spark_series="{{ json_encode($summary['spark_series']) }}" data-payments="{{ json_encode($summary['payments']) }}">
     <div class="executive-command">
         <div><h1>¡Hola, {{ explode(' ', auth()->user()->nombre_completo)[0] }}!</h1><p>Resumen ejecutivo · {{ $summary['period_label'] }}</p></div>
-        <form method="GET" action="{{ route('home') }}" class="executive-filter">
-            <label>Desde<input type="date" name="desde" required value="{{ $summary['since'] }}"></label>
-            <label>Hasta<input type="date" name="hasta" max="{{ today()->toDateString() }}" required value="{{ $summary['until'] }}"></label>
-            <button type="submit">Actualizar</button>
-        </form>
     </div>
+    <form method="GET" action="{{ route('home') }}" class="executive-filter dashboard-filter-row">
+        <label>Desde<input type="date" name="desde" required value="{{ $summary['since'] }}"></label>
+        <label>Hasta<input type="date" name="hasta" max="{{ today()->toDateString() }}" required value="{{ $summary['until'] }}"></label>
+        <label>Método de pago<select name="metodo_pago"><option value="">Todos los métodos</option>@foreach(config('business.payment_methods') as $method)<option value="{{ $method }}" @selected(request('metodo_pago') === $method)>{{ ucfirst($method) }}</option>@endforeach</select></label>
+        <button type="submit">Aplicar segmentos</button>
+    </form>
+    <nav class="dashboard-segments" aria-label="Segmentar por periodo">
+        @foreach(['Hoy'=>[today(),today()], 'Últimos 7 días'=>[today()->subDays(6),today()], 'Este mes'=>[today()->startOfMonth(),today()], 'Mes anterior'=>[today()->subMonthNoOverflow()->startOfMonth(),today()->startOfMonth()->subDay()]] as $label=>$range)
+        <a class="btn btn-secondary" href="{{ route('home', ['desde'=>$range[0]->toDateString(),'hasta'=>$range[1]->toDateString(),'metodo_pago'=>request('metodo_pago')]) }}" @if($summary['since']===$range[0]->toDateString() && $summary['until']===$range[1]->toDateString()) aria-current="true" @endif>{{ $label }}</a>
+        @endforeach
+        <a href="{{ route('home') }}">Restablecer</a>
+    </nav>
     <div class="executive-kpis">
         @foreach($summary['cards'] as $card)
         <article class="executive-card kpi">
             <div><span class="eyebrow">{{ $card['label'] }}</span><strong class="kpi-value">{{ $card['value'] }}</strong>
                 @if($loop->index === 0)
-                <small>Base PEN documentada · {{ $summary['sales_missing'] }} ventas sin base</small>
+                <small>Ingresos en soles (PEN) · {{ $summary['sales_count'] }} ventas completadas</small>
                 @elseif($loop->index === 1)
                 <small>{{ $summary['sales_count'] }} ventas completadas</small>
                 @elseif($loop->index === 2)

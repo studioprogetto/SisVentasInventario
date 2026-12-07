@@ -27,13 +27,17 @@ final class PdfReport
         $pdf->SetTextColor(26, 42, 68);
         if ($distribution) {
             $pdf->Cell(0, 7, $this->text($caption), 0, 1);
-            $max = max(1, ...array_values($distribution));
+            $max = max(1, ...array_map(fn ($value) => abs((float) $value), array_values($distribution)));
             foreach ($distribution as $label => $count) {
                 $pdf->Cell(66, 6, $this->text(mb_strimwidth((string) $label, 0, 36, '…')), 0, 0);
-                $width = 90 * max(0, $count) / $max;
-                $pdf->SetFillColor(38, 125, 139);
-                $pdf->Rect($pdf->GetX(), $pdf->GetY()+1, $width, 4, 'F');
-                $pdf->SetX($pdf->GetX()+$width+2);
+                $width = 90 * abs((float) $count) / $max;
+                if ($count < 0) {
+                    $pdf->SetFillColor(173, 41, 64);
+                } else {
+                    $pdf->SetFillColor(38, 125, 139);
+                }
+                $pdf->Rect($pdf->GetX(), $pdf->GetY() + 1, $width, 4, 'F');
+                $pdf->SetX($pdf->GetX() + $width + 2);
                 $pdf->Cell(20, 6, (string) $count, 0, 1);
             }
             $pdf->Ln(4);
@@ -43,7 +47,9 @@ final class PdfReport
             $values = array_values((array) $record);
             $keys = array_keys((array) $record);
             if (! $header || $pdf->GetY() > 183) {
-                if ($header) $pdf->AddPage();
+                if ($header) {
+                    $pdf->AddPage();
+                }
                 $this->tableHeading($pdf, $keys);
                 $header = true;
             }
@@ -59,6 +65,7 @@ final class PdfReport
             $pdf->SetTextColor(96, 110, 130);
             $pdf->Cell(0, 8, 'No hay registros para el periodo seleccionado.', 0, 1);
         }
+
         return $pdf->Output('S');
     }
 

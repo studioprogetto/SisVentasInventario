@@ -1,0 +1,31 @@
+VALIDACIÓN DE VENTAS Y DISEÑO — 06/12/2026
+
+[x] Envío POS por JSON: errores visibles y carrito conservado.
+[x] Confirmación exige success, id_venta y enlace al ticket del servidor.
+[x] Reintentos conservan clave de operación y no duplican la venta.
+[x] Prueba de venta guardada, consulta del historial y ticket accesible.
+[x] Suite: 69 pruebas / 837 aserciones.
+[x] MySQL aislado: 27 pruebas / 278 aserciones.
+[x] POS e inventario: 16 combinaciones de tema/ancho, cero errores JavaScript,
+    cero fallos de menú, modales o desbordamientos; 320,390,768,1366 px.
+[x] Botones de inventario móvil: dos columnas; productos: una columna.
+[x] Sidebar: iconos distintos, estado activo con fondo y borde, foco visible.
+[x] Celebraciones según fecha de Lima: Navidad, Año Nuevo, San Valentín,
+    Trabajo, Fiestas Patrias, Junín, Santa Rosa, Canción Criolla/Halloween,
+    Todos los Santos y Difuntos. Cumpleaños tiene prioridad. Decoración
+    discreta de saludo e icono; ocultable por día, sin animaciones intrusivas.
+[x] PDF de muestra renderizado: logo, gráfico y tabla sin cortes.
+[x] Excel de muestra: archivo ZIP/XML válido y estilos incluidos.
+[x] Blade compilado y JavaScript comprobado.
+
+LÍMITES DE LA VALIDACIÓN
+No se reprodujo una venta real del usuario en producción ni se crearon ventas
+ficticias en su base. El retorno silencioso al POS se sustituyó por confirmación
+explícita; si existe una condición real de rechazo (caja, stock, permisos, etc.),
+ahora permanece visible junto al botón y no se pierde el carrito.
+La revisión completa de 384 combinaciones no terminó en esta ejecución; los
+16 casos indicados sí finalizaron. No se certifican todos los dispositivos.
+Excel se revisó estructuralmente, no visualmente en Microsoft Excel.
+Las celebraciones son una selección de fechas fijas, no un calendario mundial
+exhaustivo ni un cálculo de festividades móviles como Semana Santa.
+Persisten las limitaciones de datos históricos del informe anterior.

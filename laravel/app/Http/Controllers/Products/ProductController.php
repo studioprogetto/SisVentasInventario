@@ -6,6 +6,9 @@ namespace App\Http\Controllers\Products;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Products\SaveProductRequest;
+use App\Models\Producto;
+use App\Services\Products\ProductIdentity;
+use App\Services\Products\ProductImage;
 use App\Services\Products\ProductWriter;
 use App\Services\Queries\BackOfficeQueries;
 use Illuminate\Http\Request;
@@ -19,11 +22,12 @@ final class ProductController extends Controller
         return view('products.index', ['products' => $queries->products($filters), 'stats' => $queries->productStats(isset($filters['id_almacen']) ? (int) $filters['id_almacen'] : null)] + $queries->lookups());
     }
 
-    public function duplicate(Request $request, \App\Services\Products\ProductIdentity $identity): mixed
+    public function duplicate(Request $request, ProductIdentity $identity): mixed
     {
-        $data = $request->validate(['nombre'=>'nullable|string|max:255','codigo_barra'=>'nullable|string|max:100','except'=>'nullable|integer']);
-        $row = $identity->duplicate($data,isset($data['except']) ? (int)$data['except'] : null);
-        return response()->json($row ? ['id'=>$row->id_producto,'nombre'=>$row->nombre] : null);
+        $data = $request->validate(['nombre' => 'nullable|string|max:255', 'codigo_barra' => 'nullable|string|max:100', 'except' => 'nullable|integer']);
+        $row = $identity->duplicate($data, isset($data['except']) ? (int) $data['except'] : null);
+
+        return response()->json($row ? ['id' => $row->id_producto, 'nombre' => $row->nombre] : null);
     }
 
     public function save(SaveProductRequest $request, ProductWriter $products, ?int $id = null): mixed
@@ -46,7 +50,7 @@ final class ProductController extends Controller
         return view('products.ledger', $queries->ledger($id));
     }
 
-    public function image(\App\Models\Producto $product, \App\Services\Products\ProductImage $images): mixed
+    public function image(Producto $product, ProductImage $images): mixed
     {
         return $images->response($product);
     }

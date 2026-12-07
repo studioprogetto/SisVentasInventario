@@ -33,3 +33,188 @@ body.admin-app .topbar .user-meta strong{white-space:normal;max-width:14rem}
 @media(max-width:1023px){body.admin-app .topbar .breadcrumb{display:none}body.admin-app .topbar{padding:12px;gap:10px}body.admin-app .topbar-actions{max-width:100%}}
 @media(max-width:767px){body.admin-app .business-chart-grid{grid-template-columns:minmax(0,1fr)}body.admin-app .business-chart{height:16rem}body.admin-app .panel{padding:1rem;box-shadow:4px 4px 8px var(--shadow-dark),-4px -4px 8px var(--shadow-light)}body.admin-app #content :is(button,.btn,summary){min-height:44px}}
 @media(hover:none){body.admin-app [data-tilt],body.admin-app .kpi{transform:none!important}}
+
+/* Explicit variants outrank legacy generic button selectors. */
+body.admin-app #content :is(.btn-success,.button-success,.is-success){--button-bg:#126945;--button-text:#fff;background:#126945;color:#fff}
+body.admin-app #content :is(.btn-danger,.button-danger,.is-danger){--button-bg:#ad2940;--button-text:#fff;background:#ad2940;color:#fff}
+body.admin-app #content :is(.btn-secondary,.button-secondary,.btn-ghost){--button-bg:var(--raised);--button-text:var(--text);background:var(--raised);color:var(--text);border-color:var(--line)}
+body.admin-app #content :is(.btn-primary,.button-primary){--button-bg:#354fb0;--button-text:#fff;background:#354fb0;color:#fff}
+/* Shared form sizing: intrinsic input widths must never widen a mobile dialog. */
+body.admin-app .form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+body.admin-app .form-grid>*,body.admin-app form label{min-width:0;overflow-wrap:anywhere}
+body.admin-app form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;max-width:100%;min-width:0}
+body.admin-app :is(.create-dialog,.product-modal){max-width:95vw;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:768px){body.admin-app .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){body.admin-app .product-modal__form .form-grid{grid-template-columns:minmax(0,1fr)}body.admin-app .product-modal__form .form-grid>label{grid-column:auto}body.admin-app form :is(input,select,textarea){font-size:16px}body.admin-app form button{min-height:44px}}
+
+body.admin-app .sidebar .nav-link.is-active{background:var(--accent);color:#fff;box-shadow:0 4px 14px #0003;border-inline-start:4px solid currentColor}body.admin-app .sidebar .nav-link:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.admin-app .sidebar .nav-link{min-height:44px}
+.season-greeting{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;margin:.5rem 0;border:1px solid var(--line);border-radius:16px;color:var(--text);background:var(--surface);flex-wrap:wrap}.season-greeting button{margin-inline-start:auto}.season-symbol{font-size:1.5rem}.brand-logo{position:relative}.brand-season{position:absolute;right:-7px;top:-8px;font-size:16px}
+@media(prefers-reduced-motion:reduce){.season-greeting{animation:none}}
+@media(max-width:767px){body.admin-app .inventory-heading-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:.6rem}body.admin-app .inventory-heading-actions .inventory-button{width:100%;min-width:0;min-height:44px;padding:.75rem;white-space:normal;word-break:normal;overflow-wrap:normal;line-height:1.4}body.admin-app .inventory-product-grid{grid-template-columns:minmax(0,1fr)}body.admin-app .inventory-product-card{width:100%;max-width:100%}}
+.season-greeting[hidden]{display:none!important}
+/* Form dialogs: one outer column, responsive fields, one scrolling surface. */
+body.admin-app #content dialog:is(.product-modal,.create-dialog){width:min(95vw,52rem);max-width:95vw;max-height:90dvh;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px #0005;overflow-y:auto;scroll-padding-block:1rem}
+body.admin-app #content dialog:is(.product-modal,.create-dialog)::backdrop{background:#0a1429a6;backdrop-filter:blur(4px)}
+body.admin-app #content .product-modal__surface{position:relative;width:100%;max-height:none;overflow:visible;padding:1.75rem;border:0;border-radius:inherit;box-shadow:none;animation:none}
+body.admin-app #content .product-modal__form{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:1.5rem}
+body.admin-app #content .product-modal__form>.form-grid{grid-column:1/-1;width:100%;gap:1.25rem}
+body.admin-app #content .product-modal__heading{padding:0 3.25rem 1.25rem 0;margin:0 0 1.5rem;border-bottom:1px solid var(--line)}
+body.admin-app #content .product-modal__heading h2{font-size:1.4rem;line-height:1.3;margin:.4rem 0}
+body.admin-app #content .product-modal__heading p{font-size:.95rem;line-height:1.5;margin:0}
+body.admin-app #content .product-modal__close{position:absolute;inset:1.25rem 1.25rem auto auto;width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;background:var(--raised);color:var(--text);border:1px solid var(--line);box-shadow:none;font-size:1.5rem}
+body.admin-app #content .create-dialog{padding:1.5rem}
+body.admin-app #content .create-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem;margin-bottom:1.5rem;border-bottom:1px solid var(--line)}
+body.admin-app #content .create-dialog>header h2{margin:0;font-size:1.3rem}
+body.admin-app #content :is(.create-dialog,.product-modal) label{font-size:.9rem;line-height:1.5;color:var(--text);gap:.5rem;overflow-wrap:normal}
+body.admin-app #content :is(.create-dialog,.product-modal) label small{font-size:.8rem;font-weight:400;color:var(--muted)}
+body.admin-app #content :is(.create-dialog,.product-modal) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-height:48px;font-size:1rem;padding:.75rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--raised);box-shadow:inset 2px 2px 5px var(--shadow-dark),inset -2px -2px 5px var(--shadow-light)}
+body.admin-app #content :is(.create-dialog,.product-modal) textarea{min-height:110px;resize:vertical}
+body.admin-app #content :is(.create-dialog,.product-modal) input[readonly]{box-shadow:none;color:var(--muted)}
+body.admin-app #content .product-modal__form>button{justify-self:end;min-width:190px;margin-top:.25rem}
+body.admin-app #content .product-modal__form label:has(textarea),body.admin-app #content .product-modal__form label:has(input[type=file]),body.admin-app #content .product-modal__form label:has(input[type=url]){grid-column:1/-1}
+/* A consistent table surface without changing mobile accordion behavior. */
+body.admin-app #content :is(.table-wrap,.inventory-table-wrap,.cat-table-scroll){border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:none}
+body.admin-app #content table:not(.pos-cart){border-collapse:separate;border-spacing:0;color:var(--text);font-size:.9rem}
+body.admin-app #content table:not(.pos-cart) th{background:var(--raised);color:var(--muted);padding:1rem;text-align:left;font-size:.78rem;font-weight:700;letter-spacing:.035em;line-height:1.5;border-bottom:1px solid var(--line)}
+body.admin-app #content table:not(.pos-cart) td{padding:1rem;vertical-align:middle;line-height:1.55;font-size:.9rem;border-bottom:1px solid var(--line);background:transparent}
+body.admin-app #content table:not(.pos-cart) tbody tr:last-child td{border-bottom:0}
+body.admin-app #content table:not(.pos-cart) tbody tr:hover{background:var(--raised)}
+body.admin-app #content table :is(.actions,.inventory-table-actions){display:flex;flex-wrap:wrap;gap:.5rem}
+@media(max-width:767px){body.admin-app #content .product-modal__surface{padding:1.1rem}body.admin-app #content .product-modal__close{inset:.75rem .75rem auto auto}body.admin-app #content .product-modal__form .form-grid{grid-template-columns:minmax(0,1fr)}body.admin-app #content .product-modal__form .form-grid>label{grid-column:1/-1}body.admin-app #content .product-modal__form>button{width:100%;justify-self:stretch}body.admin-app #content .create-dialog{padding:1rem}body.admin-app #content .adaptive-list td{padding:.75rem;border-bottom:0}body.admin-app #content .adaptive-list .record-toggle{padding:.8rem;font-size:.95rem}}
+body.admin-app #content dialog.create-dialog{padding:1.5rem}
+body.admin-app #content table:not(.pos-cart) thead :is(th,.sort-column){color:var(--text);opacity:1;text-shadow:none}
+body.admin-app #content table:not(.pos-cart) .sort-column::before{display:none}
+body.admin-app #content table:not(.pos-cart) thead th{background:var(--raised)}
+@media(max-width:767px){body.admin-app #content dialog.create-dialog{padding:1rem}}
+@font-face{font-family:Poppins;src:url('../fonts/poppins/Poppins-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url('../fonts/poppins/Poppins-SemiBold.ttf') format('truetype');font-weight:600 900;font-display:swap}
+body.admin-app,body.admin-app .studio-dashboard{font-family:Poppins,system-ui,sans-serif;font-weight:400;font-size:15px;line-height:1.65;letter-spacing:0}
+body.admin-app :is(h1,h2,h3,strong,b){font-weight:600;letter-spacing:0}
+body.admin-app #content table:not(.pos-cart) :is(th,td){padding:.65rem .75rem;font-size:.83rem;line-height:1.5}
+body.admin-app #content table:not(.pos-cart) th{font-weight:600;letter-spacing:0;text-transform:none}
+body.admin-app #content table :is(button,.btn){min-height:40px;padding:.45rem .65rem;font-size:.8rem;line-height:1.4;box-shadow:0 2px 5px #0002;border-radius:10px}
+body.admin-app #content table .sort-column{padding:0;background:transparent;box-shadow:none;min-height:32px}
+body.admin-app #content .sales-history-table .history-qr{margin:0;gap:0}
+body.admin-app #content .sales-history-table select{min-height:40px;padding:.4rem .5rem;font-size:.85rem}
+body.admin-app #content .sales-history-table th:nth-child(1){width:6%}
+body.admin-app #content .sales-history-table th:nth-child(2){width:11%}
+body.admin-app #content .sales-history-table :is(th,td):nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+body.admin-app .studio-dashboard .executive-card{box-shadow:0 3px 12px #00000012;border-radius:16px;padding:1.15rem;border:1px solid var(--line)}
+body.admin-app .studio-dashboard .executive-filter{flex-wrap:wrap;gap:.75rem;align-items:end}
+body.admin-app .studio-dashboard .executive-filter label{flex:1 1 140px;min-width:0}
+body.admin-app .studio-dashboard .executive-filter button{flex:0 1 auto}
+body.admin-app .studio-dashboard h2{font-size:1rem;font-weight:600}
+body.admin-app .studio-dashboard :is(.data-note,small){font-size:.8rem;line-height:1.6}
+body.admin-app .studio-dashboard .kpi-value{font-size:clamp(1.6rem,2.2vw,2rem);font-weight:600}
+body.admin-app .studio-dashboard .eyebrow{font-size:.75rem;font-weight:600}
+body.admin-app .dashboard-segments{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+body.admin-app .dashboard-segments a{font-size:.85rem}
+body.admin-app .dashboard-segments [aria-current=true]{background:var(--accent);color:white;border-color:var(--accent)}
+body.admin-app .studio-dashboard .executive-ranking li{background:transparent;box-shadow:none;border:0;border-bottom:1px solid var(--line);padding:.9rem 0;border-radius:0}
+body.admin-app .studio-dashboard .executive-ranking strong{font-size:.85rem;font-weight:400;line-height:1.5}
+body.admin-app .studio-dashboard .executive-track{height:8px;margin-top:.6rem}
+@media(max-width:767px){body.admin-app #content table :is(button,.btn){min-height:44px}body.admin-app .studio-dashboard .executive-filter{width:100%}body.admin-app .studio-dashboard .executive-filter>*{width:100%}body.admin-app .dashboard-segments .btn{flex:1 1 42%}}
+body.admin-app .workspace:has(.studio-dashboard) .studio-dashboard{height:auto;min-height:100%;grid-template-rows:auto auto auto auto;align-content:start}
+body.admin-app .studio-dashboard .executive-kpis{align-items:stretch}
+body.admin-app .studio-dashboard .kpi{min-height:170px;height:auto;align-items:flex-start}
+body.admin-app .studio-dashboard .kpi .spark{align-self:center;width:48px}
+body.admin-app .studio-dashboard .executive-filter :is(input,select){width:100%;font-family:inherit}
+body.admin-app .studio-dashboard .executive-filter{max-width:760px}
+body.admin-app .studio-dashboard .executive-filter label:last-of-type{flex-basis:200px}
+body.admin-app,body.admin-app #content,body.admin-app #content :is(section,article,input,textarea,select,button,table,p,label,small,strong,span,th,td,h1,h2,h3,.ticket-brand){font-family:Poppins,system-ui,sans-serif}
+body.admin-app .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+body.admin-app #content .sales-history-table button{overflow-wrap:normal;word-break:normal}
+body.admin-app{--bg:#e9eef4;--surface:#e9eef4;--raised:#f3f6fa;--text:#13243b;--muted:#43536a;--line:#aebdd0;--shadow-dark:#c5ced9;--shadow-light:#fff}
+:root[data-theme=dark] body.admin-app{--bg:#111c2b;--surface:#17263a;--raised:#20334c;--text:#f4f7fc;--muted:#c1cedf;--line:#526982;--accent:#9cbcff;--accent-soft:#2c4264;--green:#72dfad;--green-soft:#1e493b;--amber:#ffd477;--red:#ff9ba9;--red-soft:#512d39;--shadow-dark:#09121e;--shadow-light:#1c2e47;--shadow:7px 7px 15px #09121e,-6px -6px 13px #20334c}
+:root[data-theme=dark] body.admin-app .sidebar{background:#13243a;color:#f4f7fc;border-color:#526982}
+:root[data-theme=dark] body.admin-app .sidebar .nav-link{color:#d9e5f5}
+:root[data-theme=dark] body.admin-app .sidebar .nav-link.is-active{background:#34558a;color:#fff;border-inline-start:4px solid #b4ccff;box-shadow:0 5px 16px #060d18aa}
+:root[data-theme=dark] body.admin-app .sidebar .nav-link.is-active .icon,:root[data-theme=dark] body.admin-app .sidebar .nav-link.is-active .active-dot{color:#fff;background:#c0d5ff}
+body.admin-app .workspace:has(.studio-dashboard) #content{overflow:auto}
+body.admin-app .studio-dashboard .executive-command{margin-top:1rem;margin-bottom:.5rem;padding-top:.5rem}
+body.admin-app .studio-dashboard .dashboard-segments{margin:.4rem 0 .7rem}
+body.admin-app .studio-dashboard .executive-card{background:var(--surface);color:var(--text)}
+body.admin-app .studio-dashboard .executive-ranking li{color:var(--text)}
+body.admin-app .studio-dashboard .executive-ranking strong{color:var(--text)}
+body.admin-app .studio-dashboard .executive-ranking span:not(.executive-track span){color:var(--green)}
+body.admin-app .studio-dashboard .executive-track{background:var(--line)}
+body.admin-app .studio-dashboard .executive-track>span{background:linear-gradient(90deg,var(--accent),var(--green))}
+body.admin-app .studio-dashboard .sales-chart,body.admin-app .studio-dashboard .payment-chart{background:var(--raised);border-radius:14px;padding:.4rem}
+body.admin-app .studio-dashboard th{color:var(--text);font-size:.75rem}
+body.admin-app .studio-dashboard td{color:var(--text);font-size:.85rem}
+@media(max-width:767px){body.admin-app .studio-dashboard .executive-command{margin-top:.65rem;padding-top:.25rem}}
+/* Seasonal system atmosphere: low contrast ornamental line art; all information remains in the normal UI. */
+body.admin-app:has(.seasonal-atmosphere){--season-ink:#277b63;--season-wash:#d9eee4;--season-glow:#eff8f2;--accent:#277b63;--accent-soft:#d9eee4;--season-on-accent:#fff}
+body.admin-app:has(.seasonal-atmosphere[data-season=christmas]){--season-ink:#177052;--season-wash:#d9f0e4;--season-glow:#f4f8ed;--accent:#17684c;--accent-soft:#d9f0e4}
+body.admin-app:has(.seasonal-atmosphere[data-season=new-year]){--season-ink:#876222;--season-wash:#f3e7c8;--season-glow:#fbf7e9;--accent:#765311;--accent-soft:#f3e7c8}
+body.admin-app:has(.seasonal-atmosphere[data-season=peru]){--season-ink:#a23d48;--season-wash:#f3dfe0;--season-glow:#fbf0ed;--accent:#982f3c;--accent-soft:#f3dfe0}
+body.admin-app:has(.seasonal-atmosphere[data-season=valentine]){--season-ink:#a54669;--season-wash:#f3e0e8;--season-glow:#fff2f5;--accent:#913754;--accent-soft:#f3e0e8}
+body.admin-app:has(.seasonal-atmosphere[data-season=remembrance]){--season-ink:#80644e;--season-wash:#ebe3d8;--season-glow:#f7f3eb;--accent:#725b45;--accent-soft:#ebe3d8}
+body.admin-app:has(.seasonal-atmosphere[data-season=saints]){--season-ink:#785d79;--season-wash:#eee3f0;--season-glow:#f9f4fa;--accent:#704f72;--accent-soft:#eee3f0}
+body.admin-app:has(.seasonal-atmosphere[data-season=criolla]){--season-ink:#8d4c38;--season-wash:#f1e1d7;--season-glow:#fbf4eb;--accent:#83452f;--accent-soft:#f1e1d7}
+body.admin-app:has(.seasonal-atmosphere[data-season=earth]){--season-ink:#3e8061;--season-wash:#e0eee1;--season-glow:#f2f7ee;--accent:#347251;--accent-soft:#e0eee1}
+body.admin-app:has(.seasonal-atmosphere[data-season=spring]){--season-ink:#587e55;--season-wash:#e2efdd;--season-glow:#f4f8ee;--accent:#4e7049;--accent-soft:#e2efdd}
+body.admin-app:has(.seasonal-atmosphere[data-season=birthday]){--season-ink:#7355a4;--season-wash:#e8e0f5;--season-glow:#f8f3ff;--accent:#6648a0;--accent-soft:#e8e0f5}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere){--season-ink:#83d7b5;--season-wash:#1a3a34;--season-glow:#192b35;--accent:#83d7b5;--accent-soft:#1a3a34;--season-on-accent:#10241e}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=christmas]){--season-ink:#7de0b2;--season-wash:#183d35;--season-glow:#192e38;--accent:#7de0b2;--accent-soft:#183d35}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=new-year]){--season-ink:#f1ca77;--season-wash:#403721;--season-glow:#292b30;--accent:#f1ca77;--accent-soft:#403721;--season-on-accent:#30230b}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=peru]){--season-ink:#ff9ca0;--season-wash:#442833;--season-glow:#302530;--accent:#ff9ca0;--accent-soft:#442833;--season-on-accent:#35161d}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=valentine]){--season-ink:#f39aba;--season-wash:#402737;--season-glow:#302533;--accent:#f39aba;--accent-soft:#402737;--season-on-accent:#321824}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=remembrance]){--season-ink:#d8ba94;--season-wash:#39352f;--season-glow:#2e2c2b;--accent:#d8ba94;--accent-soft:#39352f;--season-on-accent:#282016}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=saints]){--season-ink:#d4b6da;--season-wash:#392d40;--season-glow:#2d2733;--accent:#d4b6da;--accent-soft:#392d40;--season-on-accent:#2b1d30}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=criolla]){--season-ink:#f0aa8b;--season-wash:#422c2b;--season-glow:#30272a;--accent:#f0aa8b;--accent-soft:#422c2b;--season-on-accent:#351b12}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=earth]){--season-ink:#9dd8a5;--season-wash:#203c34;--season-glow:#202f30;--accent:#9dd8a5;--accent-soft:#203c34;--season-on-accent:#172a1b}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=spring]){--season-ink:#b8d99d;--season-wash:#2c3c31;--season-glow:#27312f;--accent:#b8d99d;--accent-soft:#2c3c31;--season-on-accent:#1f291b}
+:root[data-theme=dark] body.admin-app:has(.seasonal-atmosphere[data-season=birthday]){--season-ink:#cab0ff;--season-wash:#342b4a;--season-glow:#29253a;--accent:#cab0ff;--accent-soft:#342b4a;--season-on-accent:#251d37}
+body.admin-app .seasonal-atmosphere{pointer-events:none;position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;background:radial-gradient(ellipse at 10% 12%,color-mix(in srgb,var(--season-wash) 35%,transparent),transparent 42%),radial-gradient(ellipse at 90% 75%,color-mix(in srgb,var(--season-glow) 44%,transparent),transparent 48%)}
+body.admin-app .season-doodles{position:absolute;inset:2% -5% auto;display:block;white-space:nowrap;overflow:hidden;max-width:110%;color:var(--season-ink);opacity:.18;font-size:clamp(1.5rem,4vw,3.4rem);letter-spacing:1.05rem;line-height:1.6;transform:rotate(-7deg);user-select:none}
+body.admin-app .season-doodles-bottom{inset:auto -8% 5%;opacity:.14;transform:rotate(5deg);letter-spacing:1.4rem}
+body.admin-app .season-lineart{position:absolute;inset:0;width:100%;height:100%;color:var(--season-ink);opacity:.12;pointer-events:none}
+body.admin-app .season-silhouette-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));grid-auto-rows:minmax(165px,1fr);align-content:space-around;justify-items:center;align-items:center;gap:1rem 1.5rem;padding:1.5rem 2.5rem;color:var(--season-ink);opacity:.2;pointer-events:none;user-select:none}
+body.admin-app .season-silhouette{display:block;width:clamp(42px,4vw,72px);height:clamp(42px,4vw,72px);overflow:visible;filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--season-ink) 14%,transparent))}
+body.admin-app .season-balloons{display:none}
+body.admin-app .seasonal-atmosphere[data-season=birthday] .season-balloons{display:inline}
+body.admin-app:has(.seasonal-atmosphere) .sidebar .nav-link.is-active{background:var(--accent);color:var(--season-on-accent,#fff);border-inline-start-color:var(--season-on-accent,#fff)}
+body.admin-app:has(.seasonal-atmosphere) #content :is(.btn-primary,.button-primary,.dashboard-segments [aria-current=true]){background:var(--accent);border-color:var(--accent);color:var(--season-on-accent,#fff)}
+body.admin-app .seasonal-atmosphere.season-dismissed{display:none}
+body.admin-app .workspace{position:relative;isolation:isolate}
+body.admin-app .sidebar{position:fixed}
+body.admin-app .workspace>*:not(.seasonal-atmosphere){position:relative;z-index:1}
+body.admin-app .workspace>.seasonal-atmosphere{position:absolute;inset:0;z-index:0}
+body.admin-app .season-greeting{position:relative;z-index:2;background:color-mix(in srgb,var(--surface) 88%,var(--season-wash));border-color:color-mix(in srgb,var(--season-ink) 30%,var(--line));box-shadow:0 4px 14px #0000000b}
+body.admin-app .season-greeting .season-symbol{filter:drop-shadow(0 3px 3px #0002)}
+body.admin-app .brand-logo::after{content:'';position:absolute;inset:-7px;border:1px solid color-mix(in srgb,var(--season-ink) 40%,transparent);border-radius:50%;pointer-events:none}
+body.admin-app .brand-season{z-index:1;color:var(--season-ink);filter:drop-shadow(0 1px 2px var(--surface));font-size:18px}
+body.admin-app .studio-dashboard .executive-command{margin-top:2rem;margin-bottom:1rem;padding-top:.5rem}
+body.admin-app .studio-dashboard .dashboard-segments{margin:.75rem 0 1rem}
+body.admin-app .studio-dashboard .executive-filter{padding:.7rem .85rem;background:var(--raised);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px #00000012}
+body.admin-app .studio-dashboard .executive-filter label{font-size:.72rem;letter-spacing:.025em;color:var(--muted)}
+body.admin-app .studio-dashboard .executive-filter :is(input,select){min-height:44px;color:var(--text);background:var(--surface);border-color:var(--line);font-size:.9rem}
+body.admin-app .studio-dashboard .executive-filter button{min-height:44px;background:var(--accent);color:var(--bg);font-size:.85rem;font-weight:600}
+:root[data-theme=dark] body.admin-app .studio-dashboard .executive-filter button{color:#101a29}
+body.admin-app .studio-dashboard .executive-filter button:focus-visible{outline:3px solid var(--season-ink);outline-offset:3px}
+body.admin-app .studio-dashboard .dashboard-filter-row{justify-self:end;width:min(100%,950px);max-width:950px;margin-top:.6rem;margin-bottom:.4rem}
+body.admin-app .studio-dashboard .executive-command{margin-top:2.15rem;padding-top:.65rem}
+body.admin-app .studio-dashboard .dashboard-segments{margin:.65rem 0 1rem}
+@media(max-width:767px){body.admin-app .studio-dashboard .executive-command{margin-top:1.25rem;padding-top:.4rem}body.admin-app .studio-dashboard .executive-filter{padding:.8rem}body.admin-app .studio-dashboard .dashboard-filter-row{width:100%;margin-top:.75rem}}
+@media(prefers-reduced-motion:reduce){body.admin-app .seasonal-atmosphere{scroll-behavior:auto}}
+/* El mensaje estacional vive en una pestaña lateral y no desplaza el contenido del dashboard. */
+body.admin-app .season-drawer{position:fixed;inset:0 0 0 auto;width:0;height:0;z-index:90;pointer-events:none}
+body.admin-app .season-drawer-tab{position:fixed;right:0;top:44vh;z-index:91;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:0;padding:.8rem .55rem;border:1px solid color-mix(in srgb,var(--season-ink) 55%,var(--line));border-right:0;border-radius:14px 0 0 14px;background:var(--surface);color:var(--text);box-shadow:-5px 5px 18px #0003}
+body.admin-app .season-drawer-tab-label{writing-mode:vertical-rl;font-size:.68rem;font-weight:700;letter-spacing:.04em}
+body.admin-app .season-drawer-tab .season-symbol{font-size:1.15rem;line-height:1.2}
+body.admin-app .season-greeting{position:fixed;right:14px;top:44vh;z-index:90;width:min(370px,calc(100vw - 28px));margin:0;padding:1rem;border:1px solid color-mix(in srgb,var(--season-ink) 40%,var(--line));border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 18px 50px #0005;display:grid;gap:.9rem;transform:translateX(calc(100% + 30px));opacity:0;visibility:hidden;transition:transform .24s ease,opacity .24s ease,visibility .24s ease;pointer-events:auto}
+body.admin-app .season-drawer.is-open .season-greeting:not([hidden]){transform:translateX(0);opacity:1;visibility:visible}
+body.admin-app .season-greeting-copy{display:flex;align-items:flex-start;gap:.75rem;line-height:1.55}
+body.admin-app .season-greeting-copy p{margin:0;font-size:.92rem}
+body.admin-app .season-greeting-actions{display:flex;justify-content:flex-end;gap:.55rem;flex-wrap:wrap}
+body.admin-app .season-greeting-actions button{min-height:40px}
+body.admin-app .season-drawer.is-open .season-drawer-tab{opacity:.25;pointer-events:none}
+body.admin-app .studio-dashboard{gap:12px}
+body.admin-app .studio-dashboard .executive-command{margin:.55rem 0 .1rem;padding-top:0}
+body.admin-app .studio-dashboard .dashboard-filter-row{margin:0;}
+body.admin-app .studio-dashboard .dashboard-segments{margin:.2rem 0 .35rem}
+body.admin-app .studio-dashboard .kpi{min-height:145px}
+body.admin-app .studio-dashboard .executive-card{padding:1rem}
+@media(max-width:767px){body.admin-app .season-drawer-tab{top:auto;bottom:35%;padding:.7rem .45rem}body.admin-app .season-greeting{top:auto;bottom:calc(35% - 20px);right:10px;width:min(340px,calc(100vw - 20px))}body.admin-app .season-silhouette-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:.25rem;padding:1rem .5rem;opacity:.14}body.admin-app .studio-dashboard .executive-command{margin:.35rem 0 0;padding:0}body.admin-app .studio-dashboard .dashboard-filter-row{margin:.15rem 0}body.admin-app .studio-dashboard .kpi{min-height:125px}}
+@media(prefers-reduced-motion:reduce){body.admin-app .season-greeting{transition:none}}

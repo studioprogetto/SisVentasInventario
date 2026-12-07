@@ -30,11 +30,13 @@ final class StockLedger
         DB::table('movimientos_inventario')->insert([
             'id_producto' => $product, 'id_almacen' => $warehouse, 'tipo_movimiento' => $cause,
             'cantidad' => abs($delta), 'stock_anterior' => $before, 'stock_nuevo' => $before + $delta,
-            'id_usuario' => $user, 'referencia_id' => $reference, 'motivo'=>$reason,
+            'id_usuario' => $user, 'referencia_id' => $reference, 'motivo' => $reason ?? ('Operación: '.$cause),
         ]);
         $total = (int) DB::table('existencias')->where('id_producto', $product)->sum('stock');
-        $values = ['stock'=>$total];
-        if ($record->producto_original_id) $values['activo'] = $total > 0;
+        $values = ['stock' => $total];
+        if ($record->producto_original_id) {
+            $values['activo'] = $total > 0;
+        }
         DB::table('productos')->where('id_producto', $product)->update($values);
     }
 

@@ -1,0 +1,98 @@
+STUDIO & PROGUETO — ENTREGA Y VALIDACIÓN
+Fecha: 6 de diciembre de 2026. Entorno: Laravel / XAMPP / MySQL.
+
+1. HALLAZGOS
+La aplicación consulta la base configurada y el POS devuelve 1269 artículos.
+Se verificaron consultas del dashboard y de los 17 tipos de reporte sin escribir
+movimientos ficticios en la base real. Las pruebas de escritura usan bases aisladas.
+El costo de compra incluye transporte repartido entre TODAS las unidades recibidas.
+Comprar mercadería no se contabiliza también como gasto externo: se capitaliza en
+inventario, y el costo se reconoce cuando se vende. Los gastos externos se descuentan
+después de la utilidad bruta.
+
+2. ARCHIVOS PRINCIPALES
+app/Services/Inventory/InventoryCost.php, StockLedger.php, InventoryAdjustment.php
+app/Services/Products/ProductIdentity.php, ProductWriter.php
+app/Services/Purchases/PurchaseReceipt.php, DefectiveProduct.php
+app/Services/Sales/SalePricing.php, SaleCheckout.php, ReturnCredit.php
+app/Services/Reports/ReportQuery.php
+app/Services/Exports/ReportPresentation.php, PdfReport.php, TabularExport.php
+app/Http/Controllers/PurchaseController.php, ExpenseController.php
+app/Http/Requests/SaveExpenseRequest.php, Purchases/ReceivePurchaseRequest.php
+resources/views/purchases/show.blade.php
+resources/views/expenses/form.blade.php, index.blade.php
+resources/views/products/ledger.blade.php, users/index.blade.php
+public/css/business.css, public/js/business.js, public/js/dashboard-operativo.js
+tests/Feature/BusinessCostsTest.php, ResponsiveFixturesTest.php
+tools/check-business-readonly.php, test-business-mysql.php, check-responsive.cjs
+
+3. TABLAS
+Nuevas: identidades_producto, recepciones_compra, lotes_compra,
+categorias_gasto, gastos_externos.
+Ampliadas: productos, compras, detalle_ventas, movimientos_inventario,
+detalles_cambio. Permisos adicionales para gastos.
+Se reutilizan existencias, operaciones y los registros de auditoría existentes.
+
+4. MIGRACIONES
+2026_11_28_000000_business_costs
+2026_11_28_010000_expense_permissions
+Ambas constan aplicadas en la base real. Actualización controlada con respaldo.
+No se utilizó migrate:fresh ni se eliminó el historial del negocio.
+
+5. FUNCIONALIDADES
+- Compras con estados, fecha estimada, detalle, recepción parcial y lotes históricos.
+- Transporte obligatorio, incluido cero, distribuido sin perder céntimos.
+- Existencias y costos actualizados con transacciones y bloqueo de registros.
+- Un producto defectuoso derivado por original; reutilización en nuevas recepciones,
+  descripción del defecto, margen configurable y reactivación al recibir stock.
+- Precio mínimo de recuperación y autorización administrativa auditada para excepciones.
+- El margen configurado se conserva como valor inicial en posteriores recepciones.
+- Ventas con costo histórico; devoluciones defectuosas no eliminan el costo perdido.
+- Control de duplicados normalizados y restricciones de administración en servidor.
+- Kardex con costo real, motivos y movimientos por almacén.
+- Gastos con categorías, comprobante privado, edición con control de versión y anulación.
+- Reintentar la misma creación de gasto no duplica el importe; cambiar el contenido
+  con la misma clave se rechaza.
+- Reportes de recepciones, gastos y resultados, con exportaciones y gráficos.
+- KPI de stock bajo basado en existencias reales por almacén.
+- Estilos compartidos, botones legibles, formularios adaptables y tablas móviles.
+
+6. PRUEBAS
+Suite completa: 68 pruebas aprobadas, 826 aserciones.
+MySQL aislado: 26 pruebas aprobadas, 267 aserciones, cubriendo BusinessCostsTest,
+CommercialWorkflowTest, PosTest y CatalogAndExportsTest. La base temporal se elimina
+al terminar. Se corrigió APP_URL del proceso de pruebas para evitar rutas 404.
+Pruebas visuales: 384 combinaciones aprobadas, sin errores JavaScript ni desbordamiento
+horizontal: 24 páginas, dos temas, anchos 320/360/390/480/768/1024/1366/1920.
+Revisión adicional de gastos a 390/1366 en ambos temas: cuatro casos aprobados.
+Son pruebas de navegador Chrome con viewport simulado, no certificación de todos los
+dispositivos físicos. Incluyen menú, acordeones y modales cuando están disponibles.
+Blade compilado correctamente; sintaxis JavaScript validada.
+Evidencias: storage/logs/test-business-output.txt, test-mysql-output.txt,
+storage/app/qa/business/responsive-results.json y capturas en ese directorio.
+
+7. PENDIENTES DE DATOS REALES Y LÍMITES
+Auditoría de solo lectura al 06/12/2026:
+- Del 01 al 06 de diciembre: 178 ventas sin importe base documentado,
+  356 líneas sin costo histórico y 356 sin ingreso de línea documentado.
+- 29 productos sin registro en existencias.
+- 439 productos con stock antiguo distinto de la suma de existencias por almacén.
+- 15 grupos de nombres normalizados repetidos.
+El POS usa existencias por almacén como fuente; los datos antiguos no se reconstruyen
+inventando cantidades, costos ni movimientos. La utilidad incompleta se presenta como
+no determinable, en vez de mostrar una cifra engañosa. Estos registros requieren
+conciliación con comprobantes y conteo físico. No se fusionaron productos automáticamente.
+La prueba verifica el código y las consultas; no permite prometer exactitud contable
+del 100% mientras falten esos datos históricos.
+
+8. COMANDOS
+Desde la carpeta laravel, para verificar:
+C:\xampp\php\php.exe artisan test --compact
+C:\xampp\php\php.exe tools/test-business-mysql.php
+C:\xampp\php\php.exe tools/check-business-readonly.php
+C:\xampp\php\php.exe artisan view:cache
+
+Para actualizar OTRA instalación, después de revisar su configuración y respaldo:
+C:\xampp\php\php.exe artisan system:upgrade --database-name=tienda_sistema
+En esta instalación las dos migraciones ya están aplicadas.
+No ejecutar migrate:fresh ni borrar tablas para actualizar.

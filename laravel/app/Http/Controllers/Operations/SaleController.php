@@ -18,7 +18,9 @@ final class SaleController extends Controller
 
     public function sale(OperationRequest $request, SaleCheckout $sales): mixed
     {
-        return $this->result($request, $sales->checkout((int) $request->user()->getKey(), $request->validated()), 'sales.pos');
+        $result = $sales->checkout((int) $request->user()->getKey(), $request->validated());
+        $result['ticket_url'] = route('sales.ticket', $result['id_venta']);
+        return $this->result($request, $result, 'sales.pos');
     }
 
     private function result(OperationRequest $request, array $result, string $route): mixed

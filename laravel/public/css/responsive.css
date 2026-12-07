@@ -70,7 +70,8 @@ body.admin-app #content dialog:not(.cart-sheet) { width:min(95vw,32rem); max-wid
 .admin-app .cart-sheet .pos-cart-wrap { overflow-x:hidden; }
 .admin-app .user-profile:focus-visible,.admin-app .profile-form input:focus-visible { outline:3px solid var(--accent);outline-offset:3px; }
 @media(min-width:768px) {
-    .admin-app .create-dialog form:not(.form-grid),.admin-app .product-modal__form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+    .admin-app .create-dialog form:not(.form-grid) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+    .admin-app .product-modal__form {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;}
     .admin-app .create-dialog form > :is(.form-grid,[data-lines],fieldset,button),.admin-app .product-modal__form > :is(fieldset,button){grid-column:1/-1;}
 }
 @media(max-width:767px){

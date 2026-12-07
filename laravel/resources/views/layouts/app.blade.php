@@ -18,6 +18,7 @@
     
     
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=9">
+    <link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
     
     <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
     @stack('styles')
@@ -170,6 +171,45 @@
 @include('layouts.sidebar')
 <button type="button" class="nav-backdrop" data-close-nav aria-label="Cerrar menú" aria-hidden="true" tabindex="-1"></button>
 <div class="workspace">
+    @php
+        $seasonDate = now('America/Lima')->startOfDay();
+        $seasonDay = $seasonDate->format('m-d');
+        $birthdayDays = null;
+        if (auth()->user()->fecha_nacimiento) {
+            $nextBirthday = \Carbon\Carbon::parse(auth()->user()->fecha_nacimiento)->setYear($seasonDate->year)->startOfDay();
+            if ($nextBirthday->lt($seasonDate)) $nextBirthday->addYear();
+            $birthdayDays = $seasonDate->diffInDays($nextBirthday);
+        }
+        $themeSeason = $birthdayDays !== null && $birthdayDays <= 7 ? 'birthday' : match (true) {
+            $seasonDate->month === 12 => 'christmas',
+            $seasonDate->month === 1 => 'new-year',
+            $seasonDay === '02-14' => 'valentine',
+            $seasonDay === '10-31' => 'criolla',
+            $seasonDay === '11-01' => 'saints',
+            $seasonDay === '11-02' => 'remembrance',
+            $seasonDate->month === 11 => 'remembrance',
+            in_array($seasonDate->month, [7, 8], true) => 'peru',
+            $seasonDay === '06-24' => 'peru',
+            $seasonDay === '03-08' => 'celebration',
+            $seasonDay === '04-22' => 'earth',
+            $seasonDay === '09-23' => 'spring',
+            default => 'everyday',
+        };
+        $themeArt = match ($themeSeason) {
+            'christmas' => '✳ · · ☆ · · ✳ · · ☆ · · ✳',
+            'new-year' => '✦ · · ✧ · · ✦ · · ✧ · · ✦',
+            'peru' => '◇ · · ✦ · · ◇ · · ✦ · · ◇',
+            'valentine' => '♡ · · ✧ · · ♡ · · ✧ · · ♡',
+            'birthday' => '○ · · ✦ · · ○ · · ✦ · · ○',
+            'remembrance', 'saints' => '✿ · · ✧ · · ✿ · · ✧ · · ✿',
+            'criolla' => '♫ · · ✦ · · ♫ · · ✦ · · ♫',
+            'earth', 'spring' => '✿ · · ◇ · · ✿ · · ◇ · · ✿',
+            default => '✧ · · ✦ · · ✧ · · ✦ · · ✧',
+        };
+    @endphp
+    <div class="seasonal-atmosphere" data-season="{{ $themeSeason }}" data-season-date="{{ $seasonDate->toDateString() }}" aria-hidden="true">
+        @include('layouts.season-art')
+    </div>
     <header class="topbar">
         <div class="topbar-context">
             <button type="button" id="nav-toggle" class="icon-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav"><x-icon name="menu" /></button>
@@ -215,6 +255,7 @@
         @if($errors->any())
             <div class="neo-card p-4 mb-4" role="alert" tabindex="-1"><strong>Revisa los datos</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
+        @include('layouts.season')
         @yield('content')
        
     </main>

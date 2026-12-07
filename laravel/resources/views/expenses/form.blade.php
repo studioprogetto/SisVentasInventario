@@ -9,3 +9,5 @@
 <label>Descripción<textarea name="descripcion" maxlength="2000">{{ old('descripcion',$expense->descripcion ?? '') }}</textarea></label><label>Sustento (imagen o PDF, hasta 5 MB)<input name="sustento" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small>Al editar, se conserva el archivo si no seleccionas uno nuevo.</small></label>
 </div>
 @isset($expense)<input type="hidden" name="version" value="{{ $expense->version }}">@endisset
+
+@if(empty($expense))<input type="hidden" name="idempotency_key" value="{{ old('idempotency_key',(string)\Illuminate\Support\Str::uuid()) }}">@endif

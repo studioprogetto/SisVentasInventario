@@ -11,6 +11,20 @@ use Tests\Support\CommercialTestCase;
 
 final class PosTest extends CommercialTestCase
 {
+    public function test_checkout_confirms_persisted_sale_and_retry_does_not_duplicate_it(): void
+    {
+        app(CashSession::class)->open($this->operator->getKey(), '0');
+        $data = $this->cart();
+        $response = $this->actingAs($this->operator)->postJson(route('sales.store'), $data)->assertOk()->assertJsonPath('success', true);
+        $id = $response->json('id_venta');
+        $response->assertJsonPath('ticket_url', route('sales.ticket', $id));
+        $this->assertDatabaseHas('ventas', ['id_venta' => $id]);
+        $this->postJson(route('sales.store'), $data)->assertOk()->assertJsonPath('id_venta', $id);
+        $this->assertDatabaseCount('ventas', 1);
+        $this->assertSame($id, app(\App\Services\Queries\BackOfficeQueries::class)->sales(['id' => $id])->first()->id_venta);
+        $this->get($response->json('ticket_url'))->assertOk();
+    }
+
     public function test_pos_filters_real_warehouse_stock_and_exposes_private_product_image_only_to_sales_staff(): void
     {
         DB::table('productos')->where('id_producto', $this->product)->update(['publicado' => 0, 'codigo_barra' => 'PAP001']);

@@ -7,16 +7,16 @@
 <label>Método<select name="metodo_pago"><option value="">Todos</option>@foreach(config('business.payment_methods') as $method)<option @selected(request('metodo_pago')===$method)>{{ $method }}</option>@endforeach</select></label>
 <label>Estado<select name="estado"><option value="">Todos</option>@foreach(['completada','parcialmente_devuelta','anulada'] as $state)<option @selected(request('estado')===$state)>{{ $state }}</option>@endforeach</select></label><button type="submit" class="btn btn-secondary">Filtrar</button></form>
 <div data-search-results>
-<div class="table-wrap"><table><caption>Operaciones de venta</caption><thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Usuario</th><th>Importe</th><th>Pago</th><th>Estado</th><th>Detalle</th><th>Entrega por QR</th></tr></thead><tbody>
+<div class="table-wrap"><table class="sales-history-table"><caption>Operaciones de venta</caption><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Usuario</th><th>Importe</th><th>Pago</th><th>Estado</th><th>Detalle</th><th>Duración QR</th><th>Entregar ticket</th></tr></thead><tbody>
 @forelse($sales as $sale)<tr><td>{{ $sale->id_venta }}</td><td>{{ $sale->fecha_venta }}</td><td>{{ $sale->cliente?->nombre_cliente ?? 'Venta sin cliente' }}</td><td>{{ $sale->usuario?->nombre_completo }}</td><td>{{ $sale->moneda_codigo ?? $sale->usuario?->moneda ?? config('business.display_currency', 'S/') }} {{ $sale->total_venta }}</td><td><span class="payment-badge" data-payment="{{ strtolower(trim((string) $sale->metodo_pago)) }}">{{ ucfirst($sale->metodo_pago ?? 'Sin documentar') }}</span></td><td>{{ $sale->estado }}</td><td><a class="btn btn-success" href="{{ route('sales.ticket',$sale->id_venta) }}">Ver / imprimir</a></td><td>
 @if(auth()->user()->can('ventas_crear') && (auth()->user()->isAdministrator() || (int)$sale->id_usuario === (int)auth()->id()))
-<form class="history-qr" method="POST" action="{{ route('tickets.manage',$sale->id_venta) }}">@csrf
+<form id="qr-sale-{{ $sale->id_venta }}" class="history-qr" method="POST" action="{{ route('tickets.manage',$sale->id_venta) }}">@csrf
     <input type="hidden" name="accion" value="publicar">
-    @include('tickets.duration', ['seconds'=>60])
-    <button class="btn btn-primary" type="submit">Mostrar ticket por QR</button>
+    <label class="sr-only" for="qr-duration-{{ $sale->id_venta }}">Duración del QR de la venta {{ $sale->id_venta }}</label><select id="qr-duration-{{ $sale->id_venta }}" name="segundos">@foreach([10,30,60,120,0] as $seconds)<option value="{{ $seconds }}" @selected($seconds===60)>{{ $seconds ? $seconds.' s' : 'Manual' }}</option>@endforeach</select>
+
 </form>
 @else<span>Sin permiso de entrega</span>@endif
-</td></tr>@empty<tr><td colspan="9">No hay ventas con estos filtros.</td></tr>@endforelse
+</td><td>@if(auth()->user()->can('ventas_crear') && (auth()->user()->isAdministrator() || (int)$sale->id_usuario === (int)auth()->id()))<button class="btn btn-primary" type="submit" form="qr-sale-{{ $sale->id_venta }}" aria-label="Mostrar ticket por QR de la venta {{ $sale->id_venta }}"><x-icon name="qr"/>Mostrar QR</button>@else<span>—</span>@endif</td></tr>@empty<tr><td colspan="10">No hay ventas con estos filtros.</td></tr>@endforelse
 </tbody></table></div>{{ $sales->links('vendor.pagination.tailwind') }}
 </div>
 @endsection

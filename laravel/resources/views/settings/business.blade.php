@@ -61,9 +61,9 @@ $logoUrl = route('brand.logo').'?v='.now()->timestamp;
     </div>
 </div>
 <section class="activity-card neo-card currency-settings"><h2>Monedas y tipos de cambio</h2>
-<form method="POST" action="{{ route('settings.currency') }}">@csrf<label>Moneda para nuevas ventas y compras
-<select name="id_moneda" required>@foreach($currencies as $currency)<option value="{{ $currency->id }}" @selected(config('business.operating_currency_id') ? $currency->id == config('business.operating_currency_id') : $currency->principal)>{{ $currency->descripcion }} · {{ $currency->codigo }}</option>@endforeach</select></label>
-<button class="btn btn-success">Guardar moneda</button></form>
+<form method="POST" action="{{ route('settings.currency') }}">@csrf<input type="hidden" name="id_moneda" value="{{ $currencies->firstWhere('codigo', 'PEN')?->id }}"><label>Moneda predeterminada del negocio
+<input value="Soles peruanos · PEN (S/)" readonly aria-readonly="true"><small>Moneda única para compras, ventas, caja e informes.</small></label>
+<button class="btn btn-success">Confirmar soles como moneda global</button></form>
 @can('tipomoneda_gestionar')<a href="{{ route('masters.index','tipomoneda') }}">Gestionar monedas</a>@endcan
 @canany(['tipocambio_ver_lista','tipocambio_gestionar'])@include('currency.rate-list')@endcanany</section>
 @endsection
