@@ -1,0 +1,227 @@
+/* Responsive foundations shared by the admin pages.
+   XXS <360 · XS 360–479 · S 480–767 · M 768–1023
+   L 1024–1279 · XL 1280–1535 · XXL 1536+ */
+:root {
+    --layout-gutter: clamp(.5rem, 2vw, 1.25rem);
+    --layout-gap: clamp(.65rem, 1.6vw, 1.25rem);
+    --touch-target: 44px;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-block-start: calc(var(--header-height, 72px) + 1rem);
+}
+
+body.admin-app { min-width: 0; overflow-x: clip; }
+body.admin-app :is(.workspace, .shell, #content) { min-width: 0; max-width: 100%; }
+body.admin-app #content :where(section, article, form, fieldset, label, .card, .panel, .table-wrap, .inventory-table-wrap, .table-actions, .user-actions, .cat-actions, .actions, .filters, .form-grid, .form-actions) {
+    min-width: 0;
+    max-width: 100%;
+}
+body.admin-app #content :where(img, video, canvas, iframe, svg) { max-width: 100%; }
+body.admin-app #content :where(p, li, td, th, small, a, label, legend, summary, figcaption) {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+body.admin-app #content :where(pre, code) { max-width: 100%; }
+body.admin-app #content pre { overflow: auto; overscroll-behavior-inline: contain; }
+
+body.admin-app #content :where(.module-header, .page-heading, .panel-header, .toolbar, .filters, .actions, .module-actions, .form-actions, .table-actions, .user-actions, .cat-actions, .inventory-heading-actions) {
+    min-width: 0;
+    max-width: 100%;
+}
+body.admin-app #content :where(.module-actions, .page-actions, .actions, .module-header, .page-heading, .filters, .form-actions, .table-actions, .user-actions, .cat-actions, .inventory-heading-actions) {
+    flex-wrap: wrap;
+}
+body.admin-app #content :where(.module-actions, .actions, .form-actions, .table-actions, .user-actions, .cat-actions) > * { min-width: 0; }
+body.admin-app #content :where(.stats-grid, .content-grid, .top-grid, .secondary-grid, .bottom-grid, .executive-grid, .executive-kpis, .report-summary-grid, .inventory-kpis, .inventory-product-grid, .purchase-kpis, .form-grid, .cash-columns) {
+    gap: var(--layout-gap);
+}
+body.admin-app #content :where(button, .btn, .button, summary.btn, [role="button"]) {
+    max-width: 100%;
+    min-width: 0;
+    line-height: 1.3;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+}
+body.admin-app #content :where(.icon-button, .table-icon-action, .inventory-icon-action, .record-icon-action, .voice-trigger) {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+body.admin-app #content :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+}
+body.admin-app #content textarea { resize: vertical; }
+body.admin-app #content :where(.table-wrap, .inventory-table-wrap, .cat-table-scroll, .executive-scroll) {
+    max-width: 100%;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+}
+body.admin-app #content :where(table) { max-width: 100%; }
+
+body.admin-app :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--accent, #315ee9);
+    outline-offset: 3px;
+}
+body.admin-app #content :where(a, button, input, select, textarea, summary) { scroll-margin-block: 1rem; }
+
+/* Accordion cards keep the record name in the heading and expose labeled values. */
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+    body.admin-app #content .adaptive-list thead {
+        display: table-header-group !important;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+    body.admin-app #content .adaptive-list td.adaptive-list__sequence { display: none !important; }
+    body.admin-app #content .adaptive-list .record-toggle {
+        min-height: 48px;
+        padding: .7rem .8rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: .9rem;
+        font-weight: 650;
+        line-height: 1.35;
+        text-align: left;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+    body.admin-app #content .adaptive-list .record-toggle span:first-child { flex: 1 1 auto; min-width: 0; }
+    body.admin-app #content .adaptive-list .record-toggle span + span { flex: 0 1 auto; text-align: right; }
+    body.admin-app #content .adaptive-list td[data-field]::before {
+        margin-bottom: .15rem;
+        color: var(--muted);
+        font-size: .68rem;
+        font-weight: 750;
+        letter-spacing: .045em;
+        line-height: 1.35;
+        text-transform: uppercase;
+    }
+    body.admin-app #content .adaptive-list tr[data-expanded="true"] > td:not(.record-heading) {
+        padding: .65rem .55rem;
+        line-height: 1.45;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    body.admin-app #content :where(button, .btn, .button, summary, [role="button"]) { min-height: var(--touch-target); }
+    body.admin-app #content :where(.icon-button, .table-icon-action, .inventory-icon-action, .record-icon-action, .voice-trigger) {
+        min-width: var(--touch-target);
+        min-height: var(--touch-target);
+    }
+    body.admin-app .topbar :where(.icon-button, .theme-toggle, .notification-link) {
+        min-width: var(--touch-target);
+        min-height: var(--touch-target);
+    }
+}
+
+/* L */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    body.admin-app .shell { padding-inline: var(--layout-gutter); }
+    body.admin-app #content :where(.form-grid, .bs-fields, .bs-brand) { gap: .85rem; }
+}
+
+/* M: portrait tablets share the compact navigation and card tables. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    body.admin-app .workspace { margin-left: 0 !important; }
+    body.admin-app #content :where(.stats-grid, .executive-kpis, .report-summary-grid, .inventory-kpis, .purchase-kpis) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* S */
+@media (min-width: 480px) and (max-width: 767px) {
+    body.admin-app #content :where(.stats-grid, .executive-kpis, .report-summary-grid, .inventory-kpis, .purchase-kpis) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* XS */
+@media (min-width: 360px) and (max-width: 479px) {
+    body.admin-app .shell { padding-inline: min(.5rem, var(--layout-gutter)); }
+    body.admin-app #content :where(.stats-grid, .executive-kpis, .report-summary-grid, .inventory-kpis, .purchase-kpis) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body.admin-app #content :where(.form-actions, .module-actions, .page-actions) > .btn,
+    body.admin-app #content :where(.form-actions, .module-actions, .page-actions) > .button { flex: 1 1 100%; }
+}
+
+/* XXS */
+@media (max-width: 359px) {
+    body.admin-app .workspace { padding-inline: 6px !important; }
+    body.admin-app .shell { padding-inline: 0; }
+    body.admin-app #content :where(.stats-grid, .executive-kpis, .report-summary-grid, .inventory-kpis, .purchase-kpis, .form-grid) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body.admin-app #content :where(.card, .panel, .executive-card) { border-radius: 14px; }
+    body.admin-app #content :where(.table-wrap, .inventory-table-wrap, .cat-table-scroll, .executive-scroll) { margin-inline: 0; }
+    body.admin-app #content :is(.module-actions, .page-actions, .table-actions, .user-actions, .cat-actions, .inventory-heading-actions) :is(button, .btn, .button):has(> .icon) {
+        flex: 0 0 44px;
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        padding: 0 !important;
+        gap: 0;
+        font-size: 0 !important;
+        line-height: 0;
+    }
+    body.admin-app #content :is(.module-actions, .page-actions, .table-actions, .user-actions, .cat-actions, .inventory-heading-actions) :is(button, .btn, .button):has(> .icon) > :not(.icon):not(.sr-only) {
+        font-size: 0 !important;
+        line-height: 0 !important;
+    }
+}
+
+/* XL and XXL: bound line length while allowing dashboards to use the space. */
+@media (min-width: 1280px) {
+    body.admin-app .workspace { min-width: 0; }
+    body.admin-app .shell { width: 100%; }
+}
+@media (min-width: 1536px) {
+    body.admin-app #content :where(.module-header, .page-heading) { gap: 1.25rem; }
+}
+
+@media (max-width: 767px) {
+    body.admin-app form :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+        font-size: 16px;
+    }
+    body.admin-app #content :where(.form-actions, .module-actions, .page-actions) { gap: .6rem; }
+    body.admin-app #content :where(.form-actions, .module-actions, .page-actions) > .btn,
+    body.admin-app #content :where(.form-actions, .module-actions, .page-actions) > .button { min-width: min(100%, 9rem); }
+}
+
+@media (max-width: 479px) {
+    body.admin-app .topbar { min-width: 0; }
+    body.admin-app .topbar-actions { min-width: 0; flex-wrap: wrap; }
+    body.admin-app #content :where(.profile-heading, .activity-card, .cash-panel) { padding: .85rem; }
+    body.admin-app #content :where(.filters, .report-filters, .executive-filter) { min-width: 0; }
+    body.admin-app #content :where(.form-actions, .module-actions, .page-actions) > :is(.btn, .button) { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    body.admin-app *, body.admin-app *::before, body.admin-app *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+@media (forced-colors: active) {
+    body.admin-app :where(a, button, input, select, textarea, summary):focus-visible { outline-color: Highlight; }
+}

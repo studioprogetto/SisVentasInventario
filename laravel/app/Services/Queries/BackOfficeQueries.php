@@ -116,6 +116,12 @@ final class BackOfficeQueries
         $active = TurnoCaja::query()->where(['id_usuario' => $user, 'estado' => 'abierto'])->with('ventas')->first();
         $activeExternalExpenses = $active ? (float) DB::table('gastos_externos')->where(['id_turno' => $active->id_turno, 'estado' => 'activo'])->sum('importe') : 0.0;
         $turns = ! $history ? null : TurnoCaja::query()->where('id_usuario', $user)->orderByDesc('fecha_apertura')->paginate(config('business.pagination'));
+        $movements = ! $history ? null : DB::table('movimientos_caja as mc')
+            ->join('turnos_caja as t', 't.id_turno', '=', 'mc.id_turno')
+            ->where('t.id_usuario', $user)
+            ->select('mc.id_movimiento_caja', 'mc.id_turno', 'mc.fecha', 'mc.tipo_movimiento', 'mc.monto', 'mc.descripcion', 't.estado as estado_turno')
+            ->orderByDesc('mc.fecha')->orderByDesc('mc.id_movimiento_caja')
+            ->paginate(config('business.pagination'), ['*'], 'movimientos')->withQueryString();
         if ($turns) foreach ($turns as $turn) {
             $turn->ingresos = (float) DB::table('ventas')->where('id_turno', $turn->id_turno)->whereIn('estado', ['completada', 'parcialmente_devuelta'])->sum('total_base');
             $turn->costo_ventas = (float) DB::table('detalle_ventas as d')->join('ventas as v', 'v.id_venta', '=', 'd.id_venta')->where('v.id_turno', $turn->id_turno)->sum(DB::raw('d.cantidad * COALESCE(d.costo_unitario_base, 0)'));
@@ -124,7 +130,7 @@ final class BackOfficeQueries
             $turn->utilidad_neta = $turn->utilidad_bruta - $turn->gastos_externos;
         }
 
-        return ['active' => $active, 'activeExternalExpenses' => $activeExternalExpenses, 'dailyFinancials' => app(\App\Services\Reports\ReportQuery::class)->financialSummary(today()->toDateString(), today()->toDateString()), 'monthlyExpenses' => (float) DB::table('gastos_externos')->where('estado','activo')->whereBetween('fecha',[today()->startOfMonth()->toDateString(),today()->toDateString()])->sum('importe'), 'monthlyFinancials' => app(\App\Services\Reports\ReportQuery::class)->financialSummary(today()->startOfMonth()->toDateString(), today()->toDateString()), 'movements' => ! $history ? null : $active?->movimientos()->orderBy('descripcion')->orderBy('fecha')->paginate(config('business.pagination'), ['*'], 'movimientos')->withQueryString(), 'turns' => $turns,
+        return ['active' => $active, 'activeExternalExpenses' => $activeExternalExpenses, 'dailyFinancials' => app(\App\Services\Reports\ReportQuery::class)->financialSummary(today()->toDateString(), today()->toDateString()), 'monthlyExpenses' => (float) DB::table('gastos_externos')->where('estado','activo')->whereBetween('fecha',[today()->startOfMonth()->toDateString(),today()->toDateString()])->sum('importe'), 'monthlyFinancials' => app(\App\Services\Reports\ReportQuery::class)->financialSummary(today()->startOfMonth()->toDateString(), today()->toDateString()), 'movements' => $movements, 'turns' => $turns,
             'backupStatus' => DB::table('auditoria_operaciones')->where('id_usuario', $user)->whereIn('accion', ['backup_fallido', 'backup_cierre'])->orderByDesc('id')->first()];
     }
 

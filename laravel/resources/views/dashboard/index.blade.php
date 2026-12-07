@@ -15,11 +15,11 @@
         <a href="{{ route('home') }}">Restablecer</a>
     </nav>
     <form method="GET" action="{{ route('home') }}" class="executive-filter dashboard-filter-row">
-        <label>Desde<input type="date" name="desde" required value="{{ $summary['since'] }}"></label>
-        <label>Hasta<input type="date" name="hasta" max="{{ today()->toDateString() }}" required value="{{ $summary['until'] }}"></label>
-        <label>Método de pago<select name="metodo_pago"><option value="">Todos los métodos</option>@foreach(config('business.payment_methods') as $method)<option value="{{ $method }}" @selected(request('metodo_pago') === $method)>{{ ucfirst($method) }}</option>@endforeach</select></label>
-        <button type="submit" class="btn btn-primary">Aplicar segmentos</button>
-        <a class="btn btn-secondary filter-clear" href="{{ route('home') }}">Limpiar</a>
+        <label class="dashboard-filter-date">Desde<input type="date" name="desde" required value="{{ $summary['since'] }}"></label>
+        <label class="dashboard-filter-date">Hasta<input type="date" name="hasta" max="{{ today()->toDateString() }}" required value="{{ $summary['until'] }}"></label>
+        <label class="dashboard-filter-payment">Método de pago<select name="metodo_pago"><option value="">Todos los métodos</option>@foreach(config('business.payment_methods') as $method)<option value="{{ $method }}" @selected(request('metodo_pago') === $method)>{{ ucfirst($method) }}</option>@endforeach</select></label>
+        <button type="submit" class="btn btn-primary dashboard-filter-apply">Aplicar</button>
+        <a class="btn btn-secondary filter-clear dashboard-filter-clear" href="{{ route('home') }}">Limpiar</a>
     </form></div>
     <div class="executive-kpis">
         @foreach($summary['cards'] as $card)

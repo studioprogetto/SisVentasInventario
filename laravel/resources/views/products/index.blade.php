@@ -21,20 +21,20 @@
         </div>
         <div class="inventory-heading-actions">
             <a class="inventory-button inventory-button-soft inventory-button--excel" href="{{ route('reports.show', 'inventario') }}?formato=xlsx" aria-label="Exportar inventario a Excel" title="Exportar inventario a Excel">
-                <x-icon name="spreadsheet"/> Excel
+                <x-icon name="spreadsheet"/><span class="inventory-button__label">Excel</span>
             </a>
             <a class="inventory-button inventory-button-soft inventory-button--pdf" href="{{ route('reports.show', 'inventario') }}?formato=pdf" aria-label="Exportar inventario a PDF" title="Exportar inventario a PDF">
-                <x-icon name="file-pdf"/> PDF
+                <x-icon name="file-pdf"/><span class="inventory-button__label">PDF</span>
             </a>
-            <a class="inventory-button inventory-button-soft inventory-button--labels" href="{{ route('products.labels') }}">
-                <x-icon name="tag"/> Preparar etiquetas
+            <a class="inventory-button inventory-button-soft inventory-button--labels" href="{{ route('products.labels') }}" aria-label="Preparar etiquetas" title="Preparar etiquetas">
+                <x-icon name="tag"/><span class="inventory-button__label">Preparar etiquetas</span>
             </a>
-            <a class="inventory-button inventory-button-soft inventory-button--state" href="{{ route('products.index', ['estado' => $activeState === 'activos' ? 'inactivos' : 'activos']) }}">
+            <a class="inventory-button inventory-button-soft inventory-button--state" href="{{ route('products.index', ['estado' => $activeState === 'activos' ? 'inactivos' : 'activos']) }}" aria-label="{{ $activeState === 'activos' ? 'Ver inactivos' : 'Ver activos' }}" title="{{ $activeState === 'activos' ? 'Ver inactivos' : 'Ver activos' }}">
                 <x-icon name="box"/>
-                {{ $activeState === 'activos' ? 'Ver inactivos' : 'Ver activos' }}
+                <span class="inventory-button__label">{{ $activeState === 'activos' ? 'Ver inactivos' : 'Ver activos' }}</span>
             </a>
             @can('productos_crear')
-                <button class="inventory-button inventory-button-primary" type="button" data-open-product-modal="new-product-modal"><x-icon name="plus"/> Nuevo producto</button>
+                <button class="inventory-button inventory-button-primary" type="button" data-open-product-modal="new-product-modal" aria-label="Nuevo producto" title="Nuevo producto"><x-icon name="plus"/><span class="inventory-button__label">Nuevo producto</span></button>
             @endcan
         </div>
     </header>

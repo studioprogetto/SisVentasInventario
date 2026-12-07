@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /ProyectoWeb/index.php
+Allow: /ProyectoWeb/mi_sistema_mvc/laravel/public/catalogo
+Disallow: /ProyectoWeb/mi_sistema_mvc/public/
+Disallow: /ProyectoWeb/mi_sistema_mvc/laravel/public/auth/
+Disallow: /ProyectoWeb/mi_sistema_mvc/laravel/public/usuario
+Disallow: /ProyectoWeb/mi_sistema_mvc/laravel/public/cliente
+Disallow: /ProyectoWeb/mi_sistema_mvc/laravel/public/venta
+Disallow: /ProyectoWeb/mi_sistema_mvc/laravel/public/compra
+Disallow: /ProyectoWeb/mi_sistema_mvc/laravel/public/reporte
+Sitemap: http://localhost/ProyectoWeb/mi_sistema_mvc/laravel/public/sitemap.xml

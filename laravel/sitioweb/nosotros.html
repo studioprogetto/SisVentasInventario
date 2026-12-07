@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Studio & Progetto</title>
+    <meta name="description"
+        content="Tienda online de útiles escolares, universitarios y de oficina. Productos de arquitectura, diseño y servicios de impresión en Studio & Progetto.">
+    <meta name="keywords"
+        content="útiles escolares, útiles universitarios, oficina, productos de arquitectura, diseño, servicios de impresión, papelería, librería, Studio & Progetto">
+    <meta name="author" content="Nesch0811">
+
+    <meta property="og:title" content="Studio & Progetto">
+    <meta property="og:description"
+        content="Encuentra útiles escolares, universitarios, de oficina, arquitectura y diseño. También ofrecemos servicios variados.">
+    <meta property="og:image" content="https://tusitio.com/imagenes/logosinfondo.png">
+    <meta property="og:url" content="https://tusitio.com">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" href="imagenes/logosinfondo.png" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+
+    <style>
+        body {
+            padding-top: 120px;
+            /* Compensa la altura del navbar fijo */
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 140px;
+                /* Ajuste para móviles */
+            }
+        }
+
+        /* MODAL CENTRADO Y MEJORADO */
+        .consent-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1040;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .consent-modal p {
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .welcome-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            z-index: 1050;
+            text-align: center;
+            display: none;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .welcome-message h3 {
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        .welcome-message p {
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1039;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div id="overlayer"></div>
+    <div id="preloader">
+        <div class="preloader-content">
+            <img src="imagenes/studio/logosinfondo.png" alt="Logo Studio & Progetto" class="preloader-logo">
+            <h2 class="preloader-text">STUDIO & PROGETTO</h2>
+        </div>
+    </div>
+
+
+
+
+     <!-- TOP BANNER-->
+    <div class="container-fluid bg-white text-dark py-0 py-sm-1 py-md-2 fixed-top"
+        style="z-index: 1032; height: 40px; display: flex; align-items: center;">
+        <div class="row w-100">
+            <div class="col-12 text-center d-flex align-items-center justify-content-center flex-wrap banner-text">
+                <i class="fas fa-truck me-1 text-menu fs-7 fs-sm-6 fs-md-5 fs-lg-4"></i>
+                <span class="fw-bold text-menu fs-7 fs-sm-6 fs-md-5 fs-lg-4">DELIVERY GRATIS</span>
+                <span class="fw-bold text-menu ms-1 fs-7 fs-sm-6 fs-md-5 fs-lg-4">por compras mayores a</span>
+                <span class="fw-bold text-dark ms-1 fs-7 fs-sm-6 fs-md-5 fs-lg-4">S/99</span>
+                <span class="fw-bold text-dark ms-2 fs-7 fs-sm-6 fs-md-5 fs-lg-4">Válido solo para la ciudad de
+                    Trujillo</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- NAVBAR CORREGIDO -->
+    <nav class="navbar navbar-dark bg-menu fixed-top px-4 mb-5" style="top: 40px; z-index: 1031;">
+        <div class="container-fluid py-1">
+
+            <!-- === LAYOUT PARA MÓVILES === -->
+            <div class="d-flex d-md-none w-100 align-items-center fixed-top mt-1"
+                style="top: 44px; left: 0; right: 0; background-color: #1A2A44; padding: 6px 15px; z-index: 1032;">
+
+                <!-- Botón hamburguesa -->
+                <div class="me-auto">
+                    <button class="btn btn-outline-light btn-custom d-flex align-items-center justify-content-center"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                        style="font-size: clamp(1rem, 2vw, 0.9rem); height: 40px; width: 40px;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+
+                <!-- Logo -->
+                <div class="position-absolute start-50 translate-middle-x">
+                    <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none" href="index.php">
+                        <img src="imagenes/logosinfondo.png" alt="Logo" class="me-2 img-fluid"
+                            style="max-height: 45px; min-height: 35px;">
+                        <span class="logo-text lh-1 fw-bold text-white" style="font-size: clamp(1rem, 3.5vw, 1.8rem);">
+                            Studio &<br><span>Progetto</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Lista de deseos -->
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <a href="lista-deseo.html"
+                        class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center position-relative"
+                        style="font-size: clamp(0.9rem, 1.8vw, 0.8rem); height: 40px; width: 40px;">
+                        <i class="fa fa-heart text-danger"></i>
+                        <span
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success d-flex align-items-center justify-content-center"
+                            style="min-width: 18px; height: 18px; font-size: 0.65rem; padding: 0;">0</span>
+                    </a>
+
+                    <!-- Icono de Iniciar Sesión (Móvil) -->
+                    <a href="/ProyectoWeb/mi_sistema_mvc/public/auth/login" 
+                        class="btn btn-outline-light d-inline-flex align-items-center justify-content-center"
+                        style="font-size: 1rem; height: 40px; width: 40px;" title="Iniciar Sesión">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Buscador móvil -->
+            <div class="w-100 d-flex d-md-none fixed-top"
+                style="top: 95px; left: 0; right: 0; padding: 0 15px 15px 15px; z-index: 1032; background-color: #1A2A44;">
+                <form class="w-100">
+                    <div class="input-group">
+                        <input class="form-control border-0" type="search" placeholder="¿Qué producto deseas?"
+                            aria-label="Buscar productos"
+                            style="font-size: clamp(0.8rem, 2vw, 0.9rem); height: 40px; box-shadow: 0 2px 8px var(--shadow-color);">
+                        <button class="btn btn-outline-light btn-custom" type="submit"
+                            style="height: 40px; width: 45px;">
+                            <i class="fas fa-search" style="font-size: clamp(0.85rem, 2vw, 1rem);"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- === LAYOUT PARA DESKTOP / TABLET === -->
+            <div class="row w-100 align-items-center g-3 d-none d-md-flex">
+
+                <!-- Logo -->
+                <div class="col-md-3 col-lg-2">
+                    <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none" href="index.php">
+                        <img src="imagenes/logosinfondo.png" alt="Logo"
+                            style="width: clamp(35px, 6vw, 50px); height: clamp(35px, 6vw, 50px);" class="me-2">
+                        <span class="logo-text lh-1 fw-bold text-white"
+                            style="font-size: clamp(0.9rem, 2.8vw, 1.3rem);">
+                            Studio &<br><span>Progetto</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Botón Categorías -->
+                <div class="col-md-2 col-lg-2">
+                    <button
+                        class="btn btn-outline-light btn-custom w-100 d-flex align-items-center justify-content-center gap-2 shadow-custom"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu" style="height: 45px;">
+                        <i class="fas fa-bars"></i>
+                        <span>CATEGORÍAS</span>
+                    </button>
+                </div>
+
+                <!-- Buscador -->
+                <div class="col-md-4 col-lg-5">
+                    <form class="d-flex w-100">
+                        <div class="input-group">
+                            <input class="form-control border-0" type="search" placeholder="¿Qué necesitas studiolover?"
+                                aria-label="Buscar productos"
+                                style="font-size: clamp(0.85rem, 2.2vw, 1rem); height: 45px; box-shadow: 0 2px 8px var(--shadow-color);">
+                            <button class="btn btn-outline-light btn-custom" type="submit"
+                                style="height: 45px; width: 50px;">
+                                <i class="fas fa-search" style="font-size: clamp(0.9rem, 2.2vw, 1.1rem);"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Deseos + Iniciar Sesión -->
+                <div class="col-md-3 col-lg-3">
+                    <div class="d-flex justify-content-end align-items-center gap-2">
+                        <!-- Lista de Deseos -->
+                        <a href="lista-deseo.html"
+                            class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center"
+                            style="font-size: clamp(0.7rem, 2vw, 0.85rem); height: 45px; white-space: nowrap;">
+                            <i class="fa fa-heart me-1 text-danger"></i>
+                            <span class="d-none d-lg-inline">Lista de deseos</span>
+                            <span class="d-none d-md-inline d-lg-none">Deseos</span>
+                            <span class="badge bg-success ms-1" id="wishlistCountDesktop">0</span>
+                        </a>
+
+                        <!-- Iniciar Sesión -->
+                       <a href="/ProyectoWeb/mi_sistema_mvc/public/auth/login" 
+                            class="btn btn-outline-light btn-custom d-inline-flex align-items-center justify-content-center"
+                            style="font-size: clamp(0.7rem, 2vw, 0.85rem); height: 45px; white-space: nowrap;">
+                            <i class="fas fa-user me-1"></i>
+                            <span class="d-none d-lg-inline">Iniciar sesión</span>
+                            <span class="d-none d-md-inline d-lg-none">Login</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+        </div>
+    </nav>
+
+  
+    <!-- Menú lateral con collapse -->
+    <div class="collapse sidebar-menu" id="sidebarMenu">
+        <!-- Header con logo -->
+        <div class="sidebar-header">
+            <button class="close-btn" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                title="Cerrar menú">&times;</button>
+            <div class="d-flex align-items-center justify-content-center">
+                <img src="imagenes/logosinfondo.png" alt="Logo" class="me-3" style="height: 50px;">
+                <div class="logo-text">Studio & Progetto</div>
+            </div>
+        </div>
+
+        <!-- Lista de categorías -->
+        <ul class="sidebar-categories">
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('arte&manualidades')">
+                    <i class="fas fa-paint-brush me-3"></i>ARTE & MANUALIDADES
+                </a>
+                <div class="sidebar-submenu" id="arte&manualidades">
+                    <a href="productos.php?cat[]=6">Acuarela x12 colores</a>
+                    <a href="productos.php?cat[]=6">Bajalenguas</a>
+                    <a href="productos.php?cat[]=6">Bolsa de Escarcha</a>
+                    <a href="productos.php?cat[]=6">Chenille</a>
+                    <a href="productos.php?cat[]=6">Corrospum</a>
+                    <a href="productos.php?cat[]=6">Ganchos naturales</a>
+                    <a href="productos.php?cat[]=6">Goma Eva</a>
+                    <a href="productos.php?cat[]=6">Ojos Movibles</a>
+                      <a href="productos.php?cat[]=6">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('cartones&bases')">
+                    <i class="fas fa-layer-group me-3"></i>CARTONES & BASES
+                </a>
+                <div class="sidebar-submenu" id="cartones&bases">
+                    <a href="productos.php?cat[]=2">Base de Corte</a>
+                    <a href="productos.php?cat[]=2">Cartones Corrugados</a>
+                    <a href="productos.php?cat[]=2">Cartones Maquetas</a>
+                    <a href="productos.php?cat[]=2">Esferas de Tecnopor</a>
+                    <a href="productos.php?cat[]=2">Liner</a>
+                    <a href="productos.php?cat[]=2">Plancha de corcho</a>
+                    <a href="productos.php?cat[]=2">Texturas adhesivas</a>
+                      <a href="productos.php?cat[]=2">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('coleccionacademica')">
+                    <i class="fas fa-graduation-cap me-3"></i>COLECCIÓN ACADÉMICA
+                </a>
+                <div class="sidebar-submenu" id="coleccionacademica">
+                    <a href="productos.php?cat[]=9">Bitácora Canson</a>
+                    <a href="productos.php?cat[]=9">Block Canson</a>
+                    <a href="productos.php?cat[]=9">Folder Escolar</a>
+                    <a href="productos.php?cat[]=9">Tablero Acrílico</a>
+                    <a href="productos.php?cat[]=9">Tablero de Madera</a>
+                    <a href="productos.php?cat[]=9">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('dibujotecnico')">
+                    <i class="fas fa-pencil-ruler me-3"></i>MATERIALES DE DIBUJO TÉCNICO
+                </a>
+                <div class="sidebar-submenu" id="dibujotecnico">
+                    <a href="productos.php?cat[]=3">Borradores</a>
+                    <a href="productos.php?cat[]=3">Compáces con alargadera</a>
+                    <a href="productos.php?cat[]=3">Cutters</a>
+                    <a href="productos.php?cat[]=3">Lápices de Colores</a>
+                    <a href="productos.php?cat[]=3">Lápices de Dibujo (2B, 4B, 6B)</a>
+                    <a href="productos.php?cat[]=3">Papeles milimetrados</a>
+                    <a href="productos.php?cat[]=3">Portaminas 0.5 / 0.7 mm</a>
+                    <a href="productos.php?cat[]=3">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('escolares&oficina')">
+                    <i class="fas fa-briefcase me-3"></i>ESCOLARES & OFICINA
+                </a>
+                <div class="sidebar-submenu" id="escolares&oficina">
+                    <a href="productos.php?cat[]=7">Alfileres</a>
+                    <a href="productos.php?cat[]=7">Blinder</a>
+                    <a href="productos.php?cat[]=7">Caja de tizas de colores</a>
+                    <a href="productos.php?cat[]=7">Chinches de colores</a>
+                    <a href="productos.php?cat[]=7">Clips Metálicos</a>
+                    <a href="productos.php?cat[]=7">Fasteners</a>
+                    <a href="productos.php?cat[]=7">Grapas Metálicas</a>
+                     <a href="productos.php?cat[]=7">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('limpieza&emergencia')">
+                    <i class="fas fa-broom me-3"></i>LIMPIEZA & BÁSICOS DE EMERGENCIA
+                </a>
+                <div class="sidebar-submenu" id="limpieza&emergencia">
+                    <a href="productos.php?cat[]=8">Bicarbonato de Sodio</a>
+                    <a href="productos.php?cat[]=8">Encendedores con diseño</a>
+                    <a href="productos.php?cat[]=8">Hisopos</a>
+                    <a href="productos.php?cat[]=8">Navaja de Afeitar</a>
+                    <a href="productos.php?cat[]=8">Papel Higiénico</a>
+                    <a href="productos.php?cat[]=8">Pilas</a>
+                    <a href="productos.php?cat[]=8">Velas</a>
+                     <a href="productos.php?cat[]=8">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('maquetas&arquitectura')">
+                    <i class="fas fa-city me-3"></i>MAQUETAS & ARQUITECTURA
+                </a>
+                <div class="sidebar-submenu" id="maquetas&arquitectura">
+                    <a href="productos.php?cat[]=1">Acerrín</a>
+                    <a href="productos.php?cat[]=1">Árboles de 6cm</a>
+                    <a href="productos.php?cat[]=1">Escalas de Colores</a>
+                    <a href="productos.php?cat[]=1">Flores Secas</a>
+                    <a href="productos.php?cat[]=1">Inmuebles en miniatura</a>
+                    <a href="productos.php?cat[]=1">Palmeras</a>
+                    <a href="productos.php?cat[]=1">Pasto de colores</a>
+                      <a href="productos.php?cat[]=1">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('maderas')">
+                    <i class="fas fa-tree me-3"></i>MADERAS
+                </a>
+                <div class="sidebar-submenu" id="maderas">
+                    <a href="productos.php?cat[]=5">Madera Balsa</a>
+                    <a href="productos.php?cat[]=5">Madera Caoba</a>
+                    <a href="productos.php?cat[]=5">Madera Caoba Laminada</a>
+                    <a href="productos.php?cat[]=5">Varilla Cuadrada</a>
+                    <a href="productos.php?cat[]=5">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('papeleria')">
+                    <i class="fas fa-file-alt me-3"></i>PAPELERÍA
+                </a>
+                <div class="sidebar-submenu" id="papeleria">
+                    <a href="productos.php?cat[]=4">Block de dibujo A4 / A3</a>
+                    <a href="productos.php?cat[]=4">Cartulinas de colores</a>
+                    <a href="productos.php?cat[]=4">Cartulina Escolar</a>
+                    <a href="productos.php?cat[]=4">Papel de Regalo</a>
+                    <a href="productos.php?cat[]=4">Papeles Bond</a>
+                    <a href="productos.php?cat[]=4">Papeles Carta</a>
+                    <a href="productos.php?cat[]=4">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="productos.php">
+                    <i class="fas fa-box-open me-3"></i>TODOS LOS PRODUCTOS
+                </a>
+            </li>
+        </ul>
+    </div>
+
+
+
+    <section class="contenido py-5 bg-menu text-white">
+        <div class="container">
+            <div class="row align-items-center g-5">
+
+                <!-- Texto -->
+                <div class="col-md-7 text-center text-md-start">
+                    <h1 class="display-5 fw-bold mb-4 mt-4">Sobre Nosotros</h1>
+                    <p class="lead">
+                        En <strong>Studio & Progetto</strong> creemos que la educación y la productividad merecen un
+                        espacio donde
+                        puedan florecer. Por eso ofrecemos una amplia selección de productos diseñados para cada etapa
+                        académica:
+                        desde los primeros años escolares, pasando por la vida universitaria, hasta las exigencias del
+                        mundo
+                        profesional y de oficina.
+                    </p>
+                    <p class="lead">
+                        Nuestro compromiso es ser tu aliado de confianza, brindándote artículos de papelería de calidad,
+                        materiales
+                        de estudio innovadores, accesorios prácticos y soluciones que potencian tu aprendizaje y tu
+                        trabajo diario.
+                        Más que vender productos, buscamos inspirar organización, creatividad y éxito.
+                    </p>
+                    <a href="#about" class="btn btn-success btn-lg mt-3 shadow"> Conoce Más </a>
+
+                </div>
+
+                <!-- Imagen -->
+                <div class="col-md-5 text-center">
+                    <img src="imagenes/logosinfondo.png" alt="Logo Studio & Progetto"
+                        class="img-fluid rounded-3 shadow-lg p-3 bg-white" style="max-height: 300px; min-height: 35px;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Close Banner -->
+
+
+    <section class="section bg-dark text-light py-5" id="about">
+        <div class="container">
+            <!-- Título principal -->
+            <h2 class="text-center fw-bold mb-5 display-4">
+                <span class="text-banner">Conócenos más</span>
+            </h2>
+
+            <!-- Cards -->
+            <div class="row justify-content-center">
+                <!-- Card 1 -->
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 border-0 shadow-lg bg-transparent text-light">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-4">
+                                <img src="https://cdn-icons-png.flaticon.com/512/1001/1001371.png" alt="Historia"
+                                    class="img-fluid"
+                                    style="max-height: 120px; width: auto; filter: invert(1) sepia(1) saturate(5) hue-rotate(15deg);">
+                            </div>
+                            <h4 class="card-title fw-bold mb-3">Nuestra Historia</h4>
+                            <p class="card-text">
+                                <span class="text-warning">Studio & Progetto</span> es mucho más que una tienda; es una
+                                historia de familia, esfuerzo y sueños compartidos.
+                                Este proyecto nació de las manos y corazones de tres hermanas extraordinarias:
+                                Sarai, Andrea y Daniela Echegaray.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 border-0 shadow-lg bg-transparent text-light">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-4">
+                                <img src="https://cdn-icons-png.flaticon.com/512/1001/1001272.png" alt="Creación"
+                                    class="img-fluid" style="max-height: 120px; width: auto;">
+                            </div>
+                            <h4 class="card-title fw-bold mb-3 text-warning">¿Cómo se creó?</h4>
+                            <p class="card-text">
+                                Hace tres años, Daniela Echegaray, nuestra gerente general,
+                                notó la carencia de un lugar donde estudiantes y profesionales pudieran encontrar
+                                todo lo necesario en un solo sitio. Con el apoyo de sus hermanas, nació
+                                <span class="text-warning fw-bold">Studio & Progetto</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 border-0 shadow-lg bg-transparent text-light">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-4">
+                                <div class="mb-4">
+                                    <div class="mb-4">
+                                        <img src="https://cdn-icons-png.flaticon.com/512/1001/1001426.png"
+                                            alt="Objetivo" class="img-fluid"
+                                            style="max-height: 120px; width: auto; filter: brightness(0) saturate(100%) invert(68%) sepia(30%) saturate(600%) hue-rotate(340deg) brightness(95%) contrast(85%);">
+                                    </div>
+                                </div>
+                                <h4 class="card-title fw-bold mb-3">Nuestro objetivo</h4>
+                                <p class="card-text">
+                                    Nuestro objetivo es garantizar que cada cliente tenga una experiencia de compra
+                                    agradable,
+                                    segura y satisfactoria. Queremos que no solo encuentres productos de calidad, sino
+                                    también
+                                    un servicio cercano, confiable y pensado en tus necesidades.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+
+
+
+    <!-- Visión de Crecimiento -->
+    <section class="section bg-light py-5" id="vision">
+        <div class="container">
+            <h2 class="fw-bold mb-5 display-6 text-center">
+                Nuestra <span class="text-menu">Visión y Misión</span>
+            </h2>
+            <div class="row align-items-center g-4">
+
+                <!-- Imagen -->
+                <div class="col-md-6">
+                    <img src="https://images.pexels.com/photos/355952/pexels-photo-355952.jpeg" alt="Visión" class="img-fluid rounded-4 shadow-lg w-100">
+                </div>
+
+                <!-- Contenido con estilo -->
+                <div class="col-md-6">
+                    <div class="p-4 rounded-4 shadow-sm bg-white border-start border-4 border-menu">
+                        <h4 class="fw-bold mb-3 text-menu">
+                            <i class="fa fa-lightbulb me-2 text-warning"></i> Nuestra Visión
+                        </h4>
+                        <p class="text-muted mb-3">
+                            Planeamos expandirnos más allá de Trujillo, llevando nuestros productos a distintas ciudades
+                            del Perú, mediante un servicio de delivery nacional en los próximos 2 años.
+                        </p>
+                        <p class="fw-semibold mb-3 text-dark">
+                            Para el 2027, proyectamos abrir una segunda tienda en Trujillo.
+                        </p>
+                        <p class="text-muted mb-0">
+                            Nuestra estrategia incluye alianzas con colegios y universidades, descuentos exclusivos,
+                            talleres y una aplicación móvil que permitirá personalizar y rastrear pedidos en tiempo
+                            real.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Misión -->
+    <section class="section bg-light py-5" id="mision">
+        <div class="container">
+
+            <div class="row align-items-center g-4 flex-md-row-reverse">
+
+                <!-- Imagen -->
+                <div class="col-md-6">
+                    <img src="https://images.pexels.com/photos/6147381/pexels-photo-6147381.jpeg" alt="Misión" class="img-fluid rounded-4 shadow-lg w-100">
+                </div>
+
+                <!-- Contenido con estilo -->
+                <div class="col-md-6">
+                    <div class="p-4 rounded-4 shadow-sm bg-light border-start border-4 border-menu">
+                        <h4 class="fw-bold mb-3 text-menu">
+                            <i class="fa fa-bullseye me-2 text-danger"></i> Nuestra Misión
+                        </h4>
+                        <p class="text-muted mb-3">
+                            En <b>Studio & Progetto</b>, nuestra misión es brindar a estudiantes, profesionales y
+                            familias
+                            un espacio donde encuentren no solo materiales escolares y de oficina, sino también
+                            inspiración
+                            para alcanzar sus metas académicas y laborales.
+                        </p>
+                        <p class="text-muted mb-3">
+                            Nos esforzamos por ofrecer productos de calidad, un servicio cercano y soluciones
+                            innovadoras
+                            como el delivery y la tienda online, siempre con el respaldo de nuestros valores familiares:
+                            <b>confianza, esfuerzo y dedicación</b>.
+                        </p>
+                        <p class="fw-semibold text-dark mb-0">
+                            Buscamos ser más que una tienda: queremos ser un aliado en el camino de aprendizaje,
+                            crecimiento y superación de cada uno de nuestros clientes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-light  pb-3 ps-5 pe-5 fs-5">
+        <div class="container-fluid">
+            <div class="row gy-4">
+                <div class="col-12 col-md-3">
+                    <div
+                        class="d-flex align-items-center mb-3 justify-content-center justify-content-md-start text-center text-md-start">
+                        <a href="index.php">
+                            <img src="imagenes/logosinfondo.png" width="80" height="80" alt="Studio & Progetto Logo"
+                                class="me-2 me-lg-3 flex-shrink-0">
+                        </a>
+
+                        <span class="logo-text d-inline-block lh-1 fw-bold text-break">
+                            <!-- Versión para TABLET (md) más pequeña -->
+                            <span class="d-none d-md-inline d-lg-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+
+                            <!-- Versión para DESKTOP (lg+) tamaño normal -->
+                            <span class="d-none d-lg-inline">
+                                <span class="fs-4">Studio &</span><br>
+                                <span class="fs-3">Progetto</span>
+                            </span>
+
+                            <!-- (opcional) Versión para móvil xs/sm, si la necesitas -->
+                            <span class="d-inline d-md-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+                        </span>
+                    </div>
+
+                    <p class="small text-center text-md-start">
+                        Studio & Progetto es tu tienda online donde encontrarás útiles escolares,
+                        universitarios, de
+                        oficina y más.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Enlaces Rápidos</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="index.php" class="text-light text-decoration-none">Inicio</a>
+                        </li>
+                        <li class="mb-2"><a href="productos.php" class="text-light text-decoration-none">Productos</a>
+                        </li>
+                        <li class="mb-2"><a href="nosotros.html" class="text-light text-decoration-none">Sobre
+                                Nosotros</a></li>
+                        <li class="mb-2"><a href="lista-deseo.html" class="text-light text-decoration-none">Lista de
+                                Deseos</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Soporte</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="contacto.html" class="text-light text-decoration-none">Contacto</a>
+                        </li>
+                        <li class="mb-2"><a href="preguntasFrecuentes.html"
+                                class="text-light text-decoration-none">Preguntas frecuentes</a>
+                        </li>
+                        <li class="mb-2"><a href="politicasPrivacidad.html"
+                                class="text-light text-decoration-none">Política de privacidad</a>
+                        </li>
+                        <li class="mb-2"><a href="terminosCondiciones.html" class="text-light text-decoration-none">Términos y
+                                condiciones</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-3 text-md-start text-center">
+                    <h5 class="fw-semibold mb-3">Síguenos</h5>
+                    <div class="social-icons d-flex justify-content-center  justify-content-md-start     ">
+                        <a href="https://www.facebook.com/profile.php?id=61576368759571" target="_blank"
+                            aria-label="Facebook" class="icon facebook">
+                            <i class="fab fa-facebook-f"></i>
+                            <span class="tooltip">Facebook</span>
+                        </a>
+                        <a href="https://www.instagram.com/studioprogettosac/?utm_source=ig_web_button_share_sheet"
+                            target="_blank" aria-label="Instagram" class="icon instagram">
+                            <i class="fab fa-instagram"></i>
+                            <span class="tooltip">Instagram</span>
+                        </a>
+                        <a href="https://www.tiktok.com/@tu_usuario" target="_blank" aria-label="TikTok"
+                            class="icon tiktok">
+                            <i class="fab fa-tiktok"></i>
+                            <span class="tooltip">TikTok</span>
+                        </a>
+                    </div>
+
+                    <p class="text-center text-md-start mt-4 ">
+                        <i class="fas fa-envelope me-2"></i>studioprogettosac@gmail.com<br>
+                        <i class="fas fa-phone me-2"></i>+51 939 275 406
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="border-top border-secondary text-center text-secondary small mt-4 pt-3">
+                <div class="row">
+                    <div class="col-12">
+                        © 2025 Studio & Progetto. <i class="fas fa-heart text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Botón flotante de WhatsApp -->
+    <a id="whatsapp-btn" href="https://wa.me/51939275406" target="_blank" aria-label="Chatea con nosotros en WhatsApp"
+        class="btn btn-success rounded-circle d-flex align-items-center justify-content-center position-fixed"
+        style="width: 60px; height: 60px; bottom: 20px; right: 20px; z-index: 1035;">
+        <i class="fab fa-whatsapp fa-2x"></i>
+    </a>
+
+    <script>
+        jQuery(window).on("load", function () {
+            setTimeout(function () {
+                jQuery("#preloader").fadeOut(700);
+                jQuery("#overlayer").fadeOut(700);
+            }, 1500);
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            jQuery("#preloader, #overlayer").show();
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const hora = new Date().getHours();
+            let saludo;
+            if (hora >= 6 && hora < 12) {
+                saludo = "¡Buenos días";
+            } else if (hora >= 12 && hora < 19) {
+                saludo = "¡Buenas tardes";
+            } else {
+                saludo = "¡Buenas noches";
+            }
+
+            const texto =
+                `${saludo}, Studio & Progetto!\n\n` +
+                "Quisiera más información sobre sus productos y servicios.\n\n" +
+                "Me interesa conocer:\n" +
+                "1) Catálogo completo\n" +
+                "2) Precios y disponibilidad\n" +
+                "3) Servicios (impresión, escaneo, anillado, etc.)\n" +
+                "4) Promociones activas\n" +
+                "5) Dirección y horario de atención\n\n" +
+                "Gracias, quedo atent@ a su respuesta.";
+
+            const mensaje = encodeURIComponent(texto);
+            document.getElementById("whatsapp-btn").href =
+                `https://wa.me/51939275406?text=${mensaje}`;
+
+            // Ajuste de padding (opcional)
+            const headerHeight = document.querySelector(".bg-banner").offsetHeight
+                + document.querySelector(".navbar").offsetHeight;
+            document.body.style.paddingTop = headerHeight + "px";
+        });
+
+        jQuery(window).on("load", function () {
+            // Espera un poco para permitir ver la animación
+            setTimeout(function () {
+                jQuery("#preloader").fadeOut(700);
+                jQuery("#overlayer").fadeOut(700);
+            }, 1500);
+        });
+
+        // Evita que quede oculto si recargas muy rápido
+        document.addEventListener("DOMContentLoaded", function () {
+            jQuery("#preloader, #overlayer").show();
+        });
+
+        // Función para el menú lateral (si no está en main.js)
+        function toggleSubmenu(id) {
+            event.preventDefault();
+            const submenu = document.getElementById(id);
+            if (submenu) {
+                submenu.classList.toggle('active');
+            }
+        }
+    </script>
+</body>
+
+</html>

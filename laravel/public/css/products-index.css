@@ -1210,36 +1210,59 @@ body.admin-app #content .inventory-table th:nth-child(6), body.admin-app #conten
 /* Acciones compactas y fáciles de identificar, especialmente en móvil. */
 .inventory-page .inventory-heading-actions {
     align-items: center;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 6px;
 }
 .inventory-page .inventory-heading-actions .inventory-button {
-    min-height: 40px;
-    padding: 8px 11px;
-    gap: 7px;
-    font-size: .72rem;
+    min-height: 38px;
+    flex: 0 0 auto;
+    gap: 6px;
+    padding: 7px 9px;
+    font-size: .69rem;
 }
 .inventory-page .inventory-heading-actions .inventory-button .icon {
     width: 16px;
     height: 16px;
     flex: 0 0 16px;
 }
+.inventory-page .inventory-button__label { white-space: nowrap; }
 .inventory-page .inventory-button--excel .icon { color: #16834e; }
 .inventory-page .inventory-button--pdf .icon { color: #d9435f; }
 .inventory-page .inventory-button--labels .icon { color: #8056d9; }
 .inventory-page .inventory-button--state .icon { color: #315ee9; }
 .inventory-page .inventory-button-primary .icon { color: currentColor; }
+@media (max-width: 1024px) {
+    .inventory-page .inventory-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
 @media (max-width: 640px) {
     .inventory-page .inventory-heading-actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        display: flex;
+        width: 100%;
+        gap: 4px;
     }
     .inventory-page .inventory-heading-actions .inventory-button {
-        width: 100%;
-        min-width: 0;
-        min-height: 40px;
-        flex: initial;
-        padding: 7px 9px;
-        font-size: .7rem;
+        display: grid;
+        width: 42px;
+        min-width: 42px;
+        min-height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        padding: 0;
+    }
+    .inventory-page .inventory-heading-actions .inventory-button .icon {
+        width: 18px;
+        height: 18px;
+        flex-basis: 18px;
+    }
+    .inventory-page .inventory-button__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }

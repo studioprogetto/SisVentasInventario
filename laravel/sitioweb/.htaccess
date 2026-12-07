@@ -1,0 +1,7 @@
+Options -Indexes
+DirectoryIndex index.php
+RedirectMatch 302 ^/ProyectoWeb/index\.html$ /ProyectoWeb/index.php
+RedirectMatch 404 /\.(git|codex|agents)(/|$)
+<FilesMatch "(?i)(^\.env|^composer\.(json|lock)$|\.(zip|sql|log)$)">
+    Require all denied
+</FilesMatch>

@@ -185,6 +185,7 @@
 <link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/layout-polish.css') }}?v={{ filemtime(public_path('css/layout-polish.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}?v={{ filemtime(public_path('css/sidebar.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/responsive-system.css') }}?v={{ filemtime(public_path('css/responsive-system.css')) }}">
 <script defer src="{{ asset('js/business.js') }}?v={{ filemtime(public_path('js/business.js')) }}"></script>
 </head>
 <body class="admin-app sidebar-collapsed">

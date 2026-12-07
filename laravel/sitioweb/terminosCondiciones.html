@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos y Condiciones - Studio & Progetto</title>
+    <meta name="description"
+        content="Conoce nuestra política de privacidad sobre cómo recopilamos, usamos y protegemos tus datos personales en Studio & Progetto.">
+    <link rel="icon" href="imagenes/logosinfondo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<style>
+    /* === CONFIGURACIÓN BASE === */
+    body {
+        margin: 0;
+        padding: 0;
+    }
+
+    nav.navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000 !important;
+        /* Siempre sobre todo */
+    }
+
+    main {
+        position: relative;
+        z-index: 10;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+
+    /* === BANNER DE POLÍTICA === */
+    #BannerPolitica .pp-header {
+        background: linear-gradient(135deg, #1A2A44 0%, #2c3e50 100%);
+        color: white;
+        margin-top: 70px;
+        /* Será ajustado dinámicamente por JS */
+        padding: 40px 0;
+        position: relative;
+        z-index: 1;
+        transition: margin-top 0.3s ease;
+        /* Animación suave */
+    }
+
+    .pp-title {
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .pp-lead {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+
+    /* === ACORDEÓN === */
+    .accordion-button {
+        background-color: transparent !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+
+    .accordion-button:focus {
+        box-shadow: none !important;
+    }
+
+    .accordion-body {
+        padding: 0.5rem 1rem;
+    }
+
+    .accordion.d-md-none {
+        margin-top: 0 !important;
+        /* Ajustado por JS */
+        position: relative;
+        z-index: 1060;
+        background: #fff;
+    }
+
+    /* === CONTENEDOR PRINCIPAL === */
+    .pp-terms-container {
+        padding-top: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* === SIDEBAR RESPONSIVE - MÓVILES === */
+    @media (max-width: 767.98px) {
+        .pp-sidebar {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .pp-sidebar h5 {
+            cursor: pointer;
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .pp-sidebar h5::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            transition: transform 0.3s ease;
+        }
+
+        .pp-sidebar h5.active::after {
+            transform: rotate(180deg);
+        }
+
+        .pp-sidebar .nav {
+            display: none;
+            padding: 10px 15px;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+        }
+
+        .pp-sidebar .nav.show {
+            display: block;
+            position: relative;
+            z-index: 10;
+            background: #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .pp-sidebar .nav li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .pp-sidebar .nav li:last-child {
+            border-bottom: none;
+        }
+
+        /* Ajustes de scroll para móviles */
+        html {
+            scroll-padding-top: 120px !important;
+        }
+
+        #introduccion,
+        #informacion,
+        #uso,
+        #cookies,
+        #base-legal,
+        #terceros,
+        #comparticion,
+        #derechos,
+        #seguridad,
+        #retencion,
+        #menores,
+        #cambios,
+        #contacto {
+            scroll-margin-top: 120px !important;
+        }
+    }
+
+    /* === TABLETS (768px - 991px) - CORRECCIÓN CRÍTICA === */
+    @media (min-width: 768px) and (max-width: 991.98px) {
+        .pp-sidebar {
+            display: block !important;
+            position: sticky;
+            top: 180px;
+            height: fit-content;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .pp-sidebar h5 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #1A2A44;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1A2A44;
+        }
+
+        .pp-sidebar .nav-link {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            border-left: 3px solid transparent;
+            color: #495057;
+            transition: all 0.3s ease;
+        }
+
+        .pp-sidebar .nav-link:hover {
+            border-left-color: #1A2A44;
+            background-color: #e9ecef;
+            color: #1A2A44;
+        }
+
+        /* Layout para tablets */
+        .pp-main-content-row .col-md-4 {
+            flex: 0 0 33.333333%;
+            max-width: 33.333333%;
+        }
+
+        .pp-main-content-row .col-lg-9 {
+            flex: 0 0 66.666667%;
+            max-width: 66.666667%;
+        }
+
+        /* Oculta el acordeón en tablets */
+        .accordion.d-md-none {
+            display: none !important;
+        }
+
+        /* Ajustes de scroll para tablets */
+        #introduccion,
+        #informacion,
+        #uso,
+        #cookies,
+        #base-legal,
+        #terceros,
+        #comparticion,
+        #derechos,
+        #seguridad,
+        #retencion,
+        #menores,
+        #cambios,
+        #contacto {
+            scroll-margin-top: 200px;
+        }
+    }
+
+    /* === ESCRITORIO (992px+) === */
+    @media (min-width: 992px) {
+        .pp-main-content-row .col-md-4 {
+            flex: 0 0 25%;
+            max-width: 25%;
+        }
+
+        .pp-main-content-row .col-lg-9 {
+            flex: 0 0 75%;
+            max-width: 75%;
+        }
+
+        .pp-sidebar {
+            position: sticky;
+            top: 180px;
+            height: fit-content;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        /* Asegura que el acordeón esté oculto en desktop */
+        .accordion.d-md-none {
+            display: none !important;
+        }
+    }
+
+    /* === SCROLL Y ANCLAS - CONFIGURACIÓN GENERAL === */
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 180px;
+    }
+
+    /* Secciones con anclas - Configuración base */
+    #introduccion,
+    #informacion,
+    #uso,
+    #cookies,
+    #base-legal,
+    #terceros,
+    #comparticion,
+    #derechos,
+    #seguridad,
+    #retencion,
+    #menores,
+    #cambios,
+    #contacto {
+        scroll-margin-top: 180px;
+        position: relative;
+    }
+
+    /* === ELIMINACIÓN DE REGLAS CONFLICTIVAS === */
+    /* Se han eliminado las reglas problemáticas que causaban:
+       - #faq-sidebar { display: none } en tablets
+       - Conflicto entre .col-md-4 y .col-lg-3
+    */
+
+    /* === AJUSTES ADICIONALES MEJORADOS === */
+    @media (min-width: 769px) and (max-width: 1024px) {
+
+        #introduccion,
+        #informacion,
+        #uso,
+        #cookies,
+        #base-legal,
+        #terceros,
+        #comparticion,
+        #derechos,
+        #seguridad,
+        #retencion,
+        #menores,
+        #cambios,
+        #contacto {
+            scroll-margin-top: 200px;
+        }
+    }
+
+    /* Mejora la apariencia general del sidebar */
+    .pp-sidebar .nav {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pp-sidebar .nav-link {
+        color: #495057;
+        text-decoration: none;
+        padding: 8px 0;
+        border-bottom: 1px solid #f1f1f1;
+        transition: all 0.3s ease;
+    }
+
+    .pp-sidebar .nav-link:last-child {
+        border-bottom: none;
+    }
+
+    .pp-sidebar .nav-link:hover {
+        color: #1A2A44;
+        background-color: #f8f9fa;
+        padding-left: 10px;
+    }
+
+    /* Asegura que el contenido principal tenga buen espaciado */
+    .pp-terms-container section {
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        color: #1A2A44;
+        border-bottom: 2px solid #1A2A44;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+</style>
+
+
+<body>
+
+    <div id="overlayer"></div>
+    <div id="preloader">
+        <div class="preloader-content">
+            <img src="imagenes/studio/logosinfondo.png" alt="Logo Studio & Progetto" class="preloader-logo">
+            <h2 class="preloader-text">STUDIO & PROGETTO</h2>
+        </div>
+    </div>
+    <!-- TOP BANNER-->
+    <div class="container-fluid bg-white text-dark py-0 py-sm-1 py-md-2 fixed-top"
+        style="z-index: 1032; height: 40px; display: flex; align-items: center;">
+        <div class="row w-100">
+            <div class="col-12 text-center d-flex align-items-center justify-content-center flex-wrap banner-text">
+                <i class="fas fa-truck me-1 text-menu fs-7 fs-sm-6 fs-md-5 fs-lg-4"></i>
+                <span class="fw-bold text-menu fs-7 fs-sm-6 fs-md-5 fs-lg-4">DELIVERY GRATIS</span>
+                <span class="fw-bold text-menu ms-1 fs-7 fs-sm-6 fs-md-5 fs-lg-4">por compras mayores a</span>
+                <span class="fw-bold text-dark ms-1 fs-7 fs-sm-6 fs-md-5 fs-lg-4">S/199</span>
+                <span class="fw-bold text-dark ms-2 fs-7 fs-sm-6 fs-md-5 fs-lg-4">Válido solo para la ciudad de
+                    Trujillo</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- NAVBAR CORREGIDO-->
+    <nav class="navbar navbar-dark bg-menu fixed-top px-4 mb-5" style="top: 40px; z-index: 1031;">
+        <div class="container-fluid py-1">
+
+            <!-- === LAYOUT PARA MÓVILES === -->
+            <!-- Navbar superior móvil - MENOS PEGADO AL BANNER -->
+            <div class="d-flex d-md-none w-100 align-items-center fixed-top mt-1"
+                style="top: 44px; left: 0; right: 0; background-color: #1A2A44; padding: 6px 15px; z-index: 1032;">
+                <!-- Hamburger (izquierda) -->
+                <div class="me-auto">
+                    <button class="btn btn-outline-light btn-custom d-flex align-items-center justify-content-center"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                        style="font-size: clamp(1rem, 2vw, 0.9rem); height: 40px; width: 40px;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+
+                <!-- Logo (centro) -->
+                <div class="position-absolute start-50 translate-middle-x">
+                    <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none" href="index.php">
+                        <img src="imagenes/logosinfondo.png" alt="Logo" class="me-2 img-fluid"
+                            style="max-height: 45px; min-height: 35px;">
+                        <span class="logo-text lh-1 fw-bold text-white" style="font-size: clamp(1rem, 3.5vw, 1.8rem);">
+                            Studio &<br><span>Progetto</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Lista de Deseos (derecha) -->
+                <div class="ms-auto">
+                    <a href="lista-deseo.html"
+                        class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center position-relative"
+                        style="font-size: clamp(0.9rem, 1.8vw, 0.8rem); height: 40px; width: 40px;">
+                        <i class="fa fa-heart text-danger"></i>
+                        <span
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success d-flex align-items-center justify-content-center"
+                            style="min-width: 18px; height: 18px; font-size: 0.65rem; padding: 0;">
+                            0
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Barra de búsqueda para móviles - MENOS SEPARADA -->
+            <div class="w-100 d-flex d-md-none fixed-top"
+                style=" top: 95px; left: 0; right: 0; padding: 0 15px 15px 15px; z-index: 1032; background-color: #1A2A44;">
+                <form class="w-100">
+                    <div class="input-group">
+                        <input class="form-control border-0" type="search" placeholder="¿Qué producto deseas?"
+                            aria-label="Buscar productos"
+                            style="font-size: clamp(0.8rem, 2vw, 0.9rem); height: 40px; box-shadow: 0 2px 8px var(--shadow-color);">
+                        <button class="btn btn-outline-light btn-custom" type="submit"
+                            style="height: 40px; width: 45px;">
+                            <i class="fas fa-search" style="font-size: clamp(0.85rem, 2vw, 1rem);"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Layout para desktop/tablet -->
+            <div class="row w-100 align-items-center g-3 d-none d-md-flex">
+                <!-- Logo y Nombre -->
+                <div class="col-md-3 col-lg-2">
+                    <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none" href="index.php">
+                        <img src="imagenes/logosinfondo.png" alt="Logo"
+                            style="width: clamp(35px, 6vw, 50px); height: clamp(35px, 6vw, 50px);" class="me-2">
+                        <span class="logo-text lh-1 fw-bold text-white"
+                            style="font-size: clamp(0.9rem, 2.8vw, 1.3rem);">
+                            Studio &<br><span>Progetto</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Botón Categorías -->
+                <div class="col-md-2 col-lg-2">
+                    <button
+                        class="btn btn-outline-light btn-custom w-100 d-flex align-items-center justify-content-center gap-2 shadow-custom"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu" style="height: 45px;">
+                        <i class="fas fa-bars"></i>
+                        <span>CATEGORÍAS</span>
+                    </button>
+                </div>
+
+                <!-- Buscador -->
+                <div class="col-md-5 col-lg-6">
+                    <form class="d-flex">
+                        <div class="input-group">
+                            <input class="form-control border-0" type="search" placeholder="¿Qué necesitas studiolover?"
+                                aria-label="Buscar productos"
+                                style="font-size: clamp(0.85rem, 2.2vw, 1rem); height: 45px; box-shadow: 0 2px 8px var(--shadow-color);">
+                            <button class="btn btn-outline-light btn-custom" type="submit"
+                                style="height: 45px; width: 50px;">
+                                <i class="fas fa-search" style="font-size: clamp(0.9rem, 2.2vw, 1.1rem);"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Deseos -->
+                <div class="col-md-2 col-lg-2">
+                    <div class="text-end">
+                        <a href="lista-deseo.html"
+                            class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center"
+                            style="font-size: clamp(0.7rem, 2vw, 0.85rem); height: 45px; white-space: nowrap;">
+                            <i class="fa fa-heart me-1 text-danger"></i>
+                            <span class="d-none d-lg-inline">Lista de deseos</span>
+                            <span class="d-none d-md-inline d-lg-none">Deseos</span>
+                            <span class="badge bg-success ms-1" id="wishlistCountDesktop">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Menú lateral con collapse -->
+    <div class="collapse sidebar-menu" id="sidebarMenu">
+        <!-- Header con logo -->
+        <div class="sidebar-header">
+            <button class="close-btn" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                title="Cerrar menú">&times;</button>
+            <div class="d-flex align-items-center justify-content-center">
+                <img src="imagenes/logosinfondo.png" alt="Logo" class="me-3" style="height: 50px;">
+                <div class="logo-text">Studio & Progetto</div>
+            </div>
+        </div>
+
+        <!-- Lista de categorías -->
+        <ul class="sidebar-categories">
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('arte&manualidades')">
+                    <i class="fas fa-paint-brush me-3"></i>ARTE & MANUALIDADES
+                </a>
+                <div class="sidebar-submenu" id="arte&manualidades">
+                    <a href="productos.php?cat[]=6">Acuarela x12 colores</a>
+                    <a href="productos.php?cat[]=6">Bajalenguas</a>
+                    <a href="productos.php?cat[]=6">Bolsa de Escarcha</a>
+                    <a href="productos.php?cat[]=6">Chenille</a>
+                    <a href="productos.php?cat[]=6">Corrospum</a>
+                    <a href="productos.php?cat[]=6">Ganchos naturales</a>
+                    <a href="productos.php?cat[]=6">Goma Eva</a>
+                    <a href="productos.php?cat[]=6">Ojos Movibles</a>
+                      <a href="productos.php?cat[]=6">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('cartones&bases')">
+                    <i class="fas fa-layer-group me-3"></i>CARTONES & BASES
+                </a>
+                <div class="sidebar-submenu" id="cartones&bases">
+                    <a href="productos.php?cat[]=2">Base de Corte</a>
+                    <a href="productos.php?cat[]=2">Cartones Corrugados</a>
+                    <a href="productos.php?cat[]=2">Cartones Maquetas</a>
+                    <a href="productos.php?cat[]=2">Esferas de Tecnopor</a>
+                    <a href="productos.php?cat[]=2">Liner</a>
+                    <a href="productos.php?cat[]=2">Plancha de corcho</a>
+                    <a href="productos.php?cat[]=2">Texturas adhesivas</a>
+                      <a href="productos.php?cat[]=2">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('coleccionacademica')">
+                    <i class="fas fa-graduation-cap me-3"></i>COLECCIÓN ACADÉMICA
+                </a>
+                <div class="sidebar-submenu" id="coleccionacademica">
+                    <a href="productos.php?cat[]=9">Bitácora Canson</a>
+                    <a href="productos.php?cat[]=9">Block Canson</a>
+                    <a href="productos.php?cat[]=9">Folder Escolar</a>
+                    <a href="productos.php?cat[]=9">Tablero Acrílico</a>
+                    <a href="productos.php?cat[]=9">Tablero de Madera</a>
+                    <a href="productos.php?cat[]=9">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('dibujotecnico')">
+                    <i class="fas fa-pencil-ruler me-3"></i>MATERIALES DE DIBUJO TÉCNICO
+                </a>
+                <div class="sidebar-submenu" id="dibujotecnico">
+                    <a href="productos.php?cat[]=3">Borradores</a>
+                    <a href="productos.php?cat[]=3">Compáces con alargadera</a>
+                    <a href="productos.php?cat[]=3">Cutters</a>
+                    <a href="productos.php?cat[]=3">Lápices de Colores</a>
+                    <a href="productos.php?cat[]=3">Lápices de Dibujo (2B, 4B, 6B)</a>
+                    <a href="productos.php?cat[]=3">Papeles milimetrados</a>
+                    <a href="productos.php?cat[]=3">Portaminas 0.5 / 0.7 mm</a>
+                    <a href="productos.php?cat[]=3">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('escolares&oficina')">
+                    <i class="fas fa-briefcase me-3"></i>ESCOLARES & OFICINA
+                </a>
+                <div class="sidebar-submenu" id="escolares&oficina">
+                    <a href="productos.php?cat[]=7">Alfileres</a>
+                    <a href="productos.php?cat[]=7">Blinder</a>
+                    <a href="productos.php?cat[]=7">Caja de tizas de colores</a>
+                    <a href="productos.php?cat[]=7">Chinches de colores</a>
+                    <a href="productos.php?cat[]=7">Clips Metálicos</a>
+                    <a href="productos.php?cat[]=7">Fasteners</a>
+                    <a href="productos.php?cat[]=7">Grapas Metálicas</a>
+                     <a href="productos.php?cat[]=7">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('limpieza&emergencia')">
+                    <i class="fas fa-broom me-3"></i>LIMPIEZA & BÁSICOS DE EMERGENCIA
+                </a>
+                <div class="sidebar-submenu" id="limpieza&emergencia">
+                    <a href="productos.php?cat[]=8">Bicarbonato de Sodio</a>
+                    <a href="productos.php?cat[]=8">Encendedores con diseño</a>
+                    <a href="productos.php?cat[]=8">Hisopos</a>
+                    <a href="productos.php?cat[]=8">Navaja de Afeitar</a>
+                    <a href="productos.php?cat[]=8">Papel Higiénico</a>
+                    <a href="productos.php?cat[]=8">Pilas</a>
+                    <a href="productos.php?cat[]=8">Velas</a>
+                     <a href="productos.php?cat[]=8">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('maquetas&arquitectura')">
+                    <i class="fas fa-city me-3"></i>MAQUETAS & ARQUITECTURA
+                </a>
+                <div class="sidebar-submenu" id="maquetas&arquitectura">
+                    <a href="productos.php?cat[]=1">Acerrín</a>
+                    <a href="productos.php?cat[]=1">Árboles de 6cm</a>
+                    <a href="productos.php?cat[]=1">Escalas de Colores</a>
+                    <a href="productos.php?cat[]=1">Flores Secas</a>
+                    <a href="productos.php?cat[]=1">Inmuebles en miniatura</a>
+                    <a href="productos.php?cat[]=1">Palmeras</a>
+                    <a href="productos.php?cat[]=1">Pasto de colores</a>
+                      <a href="productos.php?cat[]=1">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('maderas')">
+                    <i class="fas fa-tree me-3"></i>MADERAS
+                </a>
+                <div class="sidebar-submenu" id="maderas">
+                    <a href="productos.php?cat[]=5">Madera Balsa</a>
+                    <a href="productos.php?cat[]=5">Madera Caoba</a>
+                    <a href="productos.php?cat[]=5">Madera Caoba Laminada</a>
+                    <a href="productos.php?cat[]=5">Varilla Cuadrada</a>
+                    <a href="productos.php?cat[]=5">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('papeleria')">
+                    <i class="fas fa-file-alt me-3"></i>PAPELERÍA
+                </a>
+                <div class="sidebar-submenu" id="papeleria">
+                    <a href="productos.php?cat[]=4">Block de dibujo A4 / A3</a>
+                    <a href="productos.php?cat[]=4">Cartulinas de colores</a>
+                    <a href="productos.php?cat[]=4">Cartulina Escolar</a>
+                    <a href="productos.php?cat[]=4">Papel de Regalo</a>
+                    <a href="productos.php?cat[]=4">Papeles Bond</a>
+                    <a href="productos.php?cat[]=4">Papeles Carta</a>
+                    <a href="productos.php?cat[]=4">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="productos.php">
+                    <i class="fas fa-box-open me-3"></i>TODOS LOS PRODUCTOS
+                </a>
+            </li>
+        </ul>
+    </div>
+
+
+    <div class="mt-0 ">
+        <div id="BannerPolitica">
+            <header class="pp-header text-center">
+                <div class="container">
+                    <h1 class="pp-title fw-bold mb-2">Términos y Condiciones</h1>
+                    <p class="pp-lead mb-1">Conoce los términos que rigen nuestra relación comercial</p>
+                    <p class="mt-2 mb-0"><small>Última actualización: 24 de Agosto, 2025</small></p>
+                </div>
+            </header>
+        </div>
+    </div>
+
+
+    <main class="container">
+        <div class="accordion d-md-none mt-3" id="accordionContenido">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseContenido" aria-expanded="false" aria-controls="collapseContenido">
+                        Contenido
+                    </button>
+                </h2>
+                <div id="collapseContenido" class="accordion-collapse collapse" aria-labelledby="headingContenido"
+                    data-bs-parent="#accordionContenido">
+                    <div class="accordion-body p-0">
+                        <ul class="list-unstyled mb-0">
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#informacion-general">1. Información General</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#condiciones-uso">2. Condiciones de Uso</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#proceso-compra">3. Proceso de Compra</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#politica-cambios">4. Política de Cambios y Devoluciones</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#productos-precios">5. Productos y Precios</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#facturacion">6. Facturación</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#metodos-pago">7. Métodos de Pago</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#envios">8. Envíos y Entregas</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#usos-prohibidos">9. Usos Prohibidos</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#privacidad">10. Privacidad y Protección de Datos Personales</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#propiedad">11. Propiedad Intelectual</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#responsabilidad">12. Limitación de Responsabilidad</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#conflictos">13. Resolución de Conflictos</a></li>
+                            <li><a style="text-decoration: none; color: inherit;" class="d-block py-2 px-3 scroll-link"
+                                    href="#cambios">14. Cambios en los Términos y Condiciones</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row pp-main-content-row pb-4">
+            <!-- Sidebar fijo -->
+            <nav class="col-12 col-md-4 col-lg-3 mb-4 mb-lg-0 pp-sidebar d-none d-md-block">
+                <h5 class="mt-5">Contenido</h5>
+                <div class="nav flex-column">
+                    <a class="nav-link pp-nav-link-1" href="#informacion-general">1. Información General</a>
+                    <a class="nav-link pp-nav-link-2" href="#condiciones-uso">2. Condiciones de uso</a>
+                    <a class="nav-link pp-nav-link-3" href="#proceso-compra">3. Proceso de compra</a>
+                    <a class="nav-link pp-nav-link-4" href="#politica-cambios">4. Politica de cambios y Devoluciones</a>
+                    <a class="nav-link pp-nav-link-5" href="#productos-precios">5. Productos y precios</a>
+                    <a class="nav-link pp-nav-link-6" href="#facturacion">6. Facturación</a>
+                    <a class="nav-link pp-nav-link-7" href="#metodos-pago">7. Metodos de pago</a>
+                    <a class="nav-link pp-nav-link-8" href="#envios">8. Envios y entregas</a>
+                    <a class="nav-link pp-nav-link-9" href="#usos-prohibidos">9. Usos Prohibidos</a>
+                    <a class="nav-link pp-nav-link-10" href="#privacidad">10. Privacidad y Protección de Datos
+                        Personales</a>
+                    <a class="nav-link pp-nav-link-11" href="#propiedad">11. Propiedad Intelectual</a>
+                    <a class="nav-link pp-nav-link-12" href="#responsabilidad">12. Limitación de Responsabilidad</a>
+                    <a class="nav-link pp-nav-link-13" href="#conflictos">13. Contacto y Soporte</a>
+
+                </div>
+            </nav>
+
+
+            <!-- Contenido principal -->
+            <section class="col-lg-9 ">
+                <div class="pp-terms-container">
+                    <!-- 1 -->
+                    <section id="informacion-general">
+                        <h2 class="section-title mt-3">1. Información General</h2>
+                        <p>Bienvenido a <strong>Studio & Progetto</strong>, un servicio dedicado a ofrecer productos y
+                            servicios de alta calidad en el rubro de útiles escolares, universitarios, de oficina,
+                            impresiones y soluciones personalizadas.</p>
+                        <p>Este documento establece los términos y condiciones que rigen el uso de nuestro sitio web,
+                            aplicaciones, redes sociales y cualquier interacción con nuestros servicios, ya sea en línea
+                            o en nuestras tiendas físicas.</p>
+                        <div class="highlight">
+                            <p>Al acceder o utilizar cualquiera de nuestras plataformas, aceptas estar sujeto a estos
+                                términos, que forman un <strong>acuerdo legalmente vinculante</strong> entre tú y
+                                <strong>Studio & Progetto S.A.C.</strong>.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section id="condiciones-uso" class="mt-5">
+                        <h2 class="section-title">2. Condiciones de Uso</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">El uso de este sitio y sus servicios está restringido a
+                                <strong>personas mayores de 18 años</strong> o menores bajo supervisión y consentimiento
+                                expreso de un tutor legal.
+                            </li>
+                            <li class="list-group-item">Al contactarnos o realizar un pedido, declaras que la
+                                información proporcionada es veraz, completa y actualizada.</li>
+                            <li class="list-group-item">Está prohibido:
+                                <ul>
+                                    <li>Usar nuestros servicios para fines ilegales, fraudulentos o que perjudiquen a
+                                        terceros.</li>
+                                    <li>Reproducir, copiar o distribuir contenido del sitio sin autorización escrita.
+                                    </li>
+                                    <li>Acceder a áreas restringidas, usar bots, hacks o herramientas automatizadas sin
+                                        permiso.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <p class="mt-3 text-danger">El incumplimiento puede derivar en la <strong>suspensión inmediata
+                                del servicio</strong>, bloqueo de acceso y acciones legales.</p>
+                    </section>
+                    <!-- 3 -->
+                    <section id="proceso-compra" class="mt-5">
+                        <h2 class="section-title">3. Proceso de Compra</h2>
+                        <div class="whatsapp-highlight">
+                            <i class="fab fa-whatsapp me-2"></i>
+                            <strong>Nota importante:</strong> Todas las compras se coordinan exclusivamente a través de
+                            WhatsApp. Este sitio web funciona como catálogo y no procesa transacciones en línea.
+                        </div>
+                        <p>El proceso de compra se realiza de la siguiente manera:</p>
+                        <ol>
+                            <li>Selección de productos a través de nuestro catálogo en línea</li>
+                            <li>Contacto a través de WhatsApp para confirmar disponibilidad</li>
+                            <li>Coordinación de método de pago y entrega</li>
+                            <li>Confirmación de pedido y acuerdo de tiempo de entrega</li>
+                        </ol>
+                    </section>
+                    <!-- 4 -->
+                    <section id="politica-cambios" class="mt-5">
+                        <h2 class="section-title">4. Política de Cambios y Devoluciones</h2>
+                        <p>Nuestra política busca garantizar la satisfacción del cliente.</p>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <i class="bi bi-arrow-left-right"></i> Cambios
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Dentro de los <strong>3 días hábiles</strong> posteriores a la entrega,
+                                            presentando boleta o factura original.</p>
+                                        <p>Los productos deben estar <strong>sin uso, sin daños, en su empaque
+                                                original</strong>.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header bg-secondary">
+                                        <i class="bi bi-currency-exchange"></i> Devoluciones
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>No realizamos devoluciones con reembolso de dinero.</strong></p>
+                                        <p>En casos excepcionales (defectos de fabricación comprobados), podemos
+                                            otorgar:</p>
+                                        <ul>
+                                            <li>Crédito a favor para futuras compras</li>
+                                            <li>Reemplazo del producto (sujeto a stock)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!-- 5 -->
+                    <section id="productos-precios" class="mt-5">
+                        <h2 class="section-title">5. Productos y Precios</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Los precios pueden modificarse sin previo aviso por ajustes de
+                                mercado.</li>
+                            <li class="list-group-item">Los precios mostrados son referenciales y deben confirmarse al
+                                momento de la compra.</li>
+                            <li class="list-group-item">Nos esforzamos en mostrar descripciones e imágenes precisas; sin
+                                embargo, pueden existir <strong>variaciones menores</strong> en color, tamaño o diseño
+                                debido a procesos de fabricación o configuración de pantalla.</li>
+                            <li class="list-group-item">La disponibilidad de productos está sujeta a stock existente al
+                                momento de confirmar el pedido.</li>
+                        </ul>
+                    </section>
+                    <!-- 6 -->
+                    <section id="facturacion" class="mt-5">
+                        <h2 class="section-title">6. Facturación</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Es obligación del cliente proporcionar datos correctos y
+                                completos para la emisión de boleta o factura.</li>
+                            <li class="list-group-item">Los comprobantes se emiten de forma <strong>electrónica</strong>
+                                y pueden solicitarse dentro de los <strong>30 días posteriores a la compra</strong>.
+                            </li>
+                            <li class="list-group-item">Studio & Progetto no se responsabiliza por errores derivados de
+                                datos proporcionados incorrectamente por el cliente.</li>
+                        </ul>
+                    </section>
+                    <!-- 7 -->
+                    <section id="metodos-pago" class="mt-5">
+                        <h2 class="section-title">7. Métodos de Pago</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Aceptamos pagos en efectivo, transferencias bancarias, Yape/Plin
+                                y tarjetas de crédito o débito (Visa, MasterCard).</li>
+                            <li class="list-group-item">Los pagos se coordinan y confirman exclusivamente a través de
+                                WhatsApp.</li>
+                            <li class="list-group-item">En casos sospechosos de fraude, nos reservamos el derecho de
+                                cancelar la operación y solicitar verificación adicional.</li>
+                        </ul>
+                    </section>
+                    <!-- 8 -->
+                    <section id="envios" class="mt-5">
+                        <h2 class="section-title">8. Envíos y Entregas</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Las entregas se realizan principalmente en <strong>Trujillo y
+                                    áreas aledañas</strong>.</li>
+                            <li class="list-group-item">Los tiempos de entrega varían de <strong>24 a 72 horas
+                                    hábiles</strong> dependiendo de disponibilidad y ubicación.</li>
+                            <li class="list-group-item">El cliente es responsable de proporcionar una dirección
+                                correcta. En caso de ausencia, se podrá coordinar una nueva entrega con costo adicional.
+                            </li>
+                            <li class="list-group-item">Studio & Progetto no se responsabiliza por retrasos ocasionados
+                                por factores externos como huelgas, desastres naturales o fallas de transportistas.</li>
+                        </ul>
+                    </section>
+                    <!-- 9 -->
+                    <section id="usos-prohibidos" class="mt-5">
+                        <h2 class="section-title">9. Usos Prohibidos</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Difundir virus, malware o cualquier código dañino.</li>
+                            <li class="list-group-item">Usar el sitio para acosar, difamar o vulnerar derechos de otros
+                                usuarios.</li>
+                            <li class="list-group-item">Recopilar información de clientes sin consentimiento.</li>
+                            <li class="list-group-item">Revender productos adquiridos sin autorización previa.</li>
+                        </ul>
+                        <p class="mt-3 text-danger">Cualquier infracción puede derivar en <strong>acciones legales y
+                                reclamos por daños y perjuicios</strong>.</p>
+                    </section>
+                    <!-- 10 -->
+                    <section id="privacidad" class="mt-5">
+                        <h2 class="section-title">10. Privacidad y Protección de Datos Personales</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">La información proporcionada será utilizada solo para fines de
+                                facturación, envío y contacto.</li>
+                            <li class="list-group-item">Cumplimos con la <strong>Ley N.º 29733 – Ley de Protección de
+                                    Datos Personales (Perú)</strong>.</li>
+                            <li class="list-group-item">El cliente tiene derecho a acceder, rectificar o solicitar la
+                                eliminación de sus datos escribiendo a nuestro correo oficial.</li>
+                            <li class="list-group-item">Studio & Progetto no vende ni comparte información con terceros,
+                                salvo obligación legal.</li>
+                        </ul>
+                    </section>
+                    <!-- 11 -->
+                    <section id="propiedad" class="mt-5">
+                        <h2 class="section-title">11. Propiedad Intelectual</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Todo el contenido del sitio (logos, imágenes, textos, diseños,
+                                catálogos) es propiedad de <strong>Studio & Progetto S.A.C.</strong></li>
+                            <li class="list-group-item">Queda prohibida su reproducción, modificación o distribución sin
+                                autorización previa por escrito.</li>
+                        </ul>
+                    </section>
+                    <!-- 12 -->
+                    <section id="responsabilidad" class="mt-5">
+                        <h2 class="section-title">12. Limitación de Responsabilidad</h2>
+                        <p>Studio & Progetto no será responsable por:</p>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Daños indirectos, incidentales o consecuentes derivados del uso
+                                de sus servicios.</li>
+                            <li class="list-group-item">Mal uso de productos por parte del cliente.</li>
+                            <li class="list-group-item">Retrasos imputables a terceros (couriers, pasarelas de pago,
+                                etc.).</li>
+                        </ul>
+                        <div class="highlight mt-3">
+                            <p>Nuestra responsabilidad máxima, en cualquier caso, se limitará al valor del producto
+                                adquirido.</p>
+                        </div>
+                    </section>
+                    <!-- 13 -->
+                    <section id="conflictos" class="mt-5">
+                        <h2 class="section-title">13. Resolución de Conflictos</h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Toda controversia será resuelta bajo las leyes de <strong>la
+                                    República del Perú</strong>.</li>
+                            <li class="list-group-item">La jurisdicción corresponde exclusivamente a los
+                                <strong>tribunales de Lima</strong>.
+                            </li>
+                            <li class="list-group-item">Antes de acudir a la vía judicial, ambas partes se comprometen a
+                                una <strong>instancia de mediación</strong> con nuestro equipo legal.</li>
+                        </ul>
+                    </section>
+                    <!-- 14 -->
+                    <section id="cambios" class="mt-5">
+                        <h2 class="section-title">14. Cambios en los Términos y Condiciones</h2>
+                        <p>Studio & Progetto se reserva el derecho de actualizar este documento en cualquier momento. La
+                            última modificación fue el <strong>08 de junio de 2025, 02:44 AM (GMT-5)</strong>.</p>
+                        <div class="highlight">
+                            <p>El uso continuo de nuestros servicios implica la aceptación de los términos vigentes.</p>
+                        </div>
+                    </section>
+                    <!-- 15 -->
+                    <section id="contacto" class="mt-5 mb-5">
+                        <h2 class="section-title">Contacto</h2>
+                        <p>Si tienes dudas, solicitudes o reclamos sobre esta política, contáctanos:</p>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">📧 Correo: <a
+                                    href="mailto:studioprogettosac@gmail.com">studioprogettosac@gmail.com</a></li>
+                            <li class="list-group-item">📞 Teléfono: <a href="tel:+51939275406">+51 939 275 406</a></li>
+                            <li class="list-group-item">🏢 Dirección: <strong>Calle Las Gemas 626 - Urb. Santa Inés,
+                                    Trujillo - Perú</strong></li>
+                        </ul>
+                        <div class="highlight mt-3">
+                            <h4><i class="fas fa-headset me-2"></i> ¿Necesitas ayuda?</h4>
+                            <p>Nuestro equipo está disponible para responder tus preguntas sobre privacidad y protección
+                                de datos.</p>
+                            <a href="contacto.html" class="btn btn-light mt-2">Contáctanos</a>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a id="whatsapp-btn" href="https://wa.me/51939275406" target="_blank" aria-label="Chatea con nosotros en WhatsApp"
+        class="btn btn-success rounded-circle d-flex align-items-center justify-content-center position-fixed"
+        style="width: 60px; height: 60px; bottom: 20px; right: 20px; z-index: 1035;">
+        <i class="fab fa-whatsapp fa-2x"></i>
+    </a>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-light  pb-3 ps-5 pe-5 fs-5">
+        <div class="container-fluid">
+            <div class="row gy-4">
+                <div class="col-12 col-md-3">
+                    <div
+                        class="d-flex align-items-center mb-3 justify-content-center justify-content-md-start text-center text-md-start">
+                        <a href="index.php">
+                            <img src="imagenes/logosinfondo.png" width="80" height="80" alt="Studio & Progetto Logo"
+                                class="me-2 me-lg-3 flex-shrink-0">
+                        </a>
+
+                        <span class="logo-text d-inline-block lh-1 fw-bold text-break">
+                            <!-- Versión para TABLET (md) más pequeña -->
+                            <span class="d-none d-md-inline d-lg-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+
+                            <!-- Versión para DESKTOP (lg+) tamaño normal -->
+                            <span class="d-none d-lg-inline">
+                                <span class="fs-4">Studio &</span><br>
+                                <span class="fs-3">Progetto</span>
+                            </span>
+
+                            <!-- (opcional) Versión para móvil xs/sm, si la necesitas -->
+                            <span class="d-inline d-md-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+                        </span>
+                    </div>
+
+                    <p class="small text-center text-md-start">
+                        Studio & Progetto es tu tienda online donde encontrarás útiles escolares,
+                        universitarios, de
+                        oficina y más.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Enlaces Rápidos</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="index.php" class="text-light text-decoration-none">Inicio</a>
+                        </li>
+                        <li class="mb-2"><a href="productos.php" class="text-light text-decoration-none">Productos</a>
+                        </li>
+                        <li class="mb-2"><a href="nosotros.html" class="text-light text-decoration-none">Sobre
+                                Nosotros</a></li>
+                        <li class="mb-2"><a href="lista-deseo.html" class="text-light text-decoration-none">Lista de
+                                Deseos</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Soporte</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="contacto.html" class="text-light text-decoration-none">Contacto</a>
+                        </li>
+                        <li class="mb-2"><a href="preguntasFrecuentes.html"
+                                class="text-light text-decoration-none">Preguntas frecuentes</a>
+                        </li>
+                        <li class="mb-2"><a href="politicasPrivacidad.html"
+                                class="text-light text-decoration-none">Política de privacidad</a>
+                        </li>
+                        <li class="mb-2"><a href="terminosCondiciones.html" class="text-light text-decoration-none">Términos y
+                                condiciones</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-3 text-md-start text-center">
+                    <h5 class="fw-semibold mb-3">Síguenos</h5>
+                    <div class="social-icons d-flex justify-content-center  justify-content-md-start     ">
+                        <a href="https://www.facebook.com/profile.php?id=61576368759571" target="_blank"
+                            aria-label="Facebook" class="icon facebook">
+                            <i class="fab fa-facebook-f"></i>
+                            <span class="tooltip">Facebook</span>
+                        </a>
+                        <a href="https://www.instagram.com/studioprogettosac/?utm_source=ig_web_button_share_sheet"
+                            target="_blank" aria-label="Instagram" class="icon instagram">
+                            <i class="fab fa-instagram"></i>
+                            <span class="tooltip">Instagram</span>
+                        </a>
+                        <a href="https://www.tiktok.com/@tu_usuario" target="_blank" aria-label="TikTok"
+                            class="icon tiktok">
+                            <i class="fab fa-tiktok"></i>
+                            <span class="tooltip">TikTok</span>
+                        </a>
+                    </div>
+
+                    <p class="text-center text-md-start mt-4 ">
+                        <i class="fas fa-envelope me-2"></i>studioprogettosac@gmail.com<br>
+                        <i class="fas fa-phone me-2"></i>+51 939 275 406
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="border-top border-secondary text-center text-secondary small mt-4 pt-3">
+                <div class="row">
+                    <div class="col-12">
+                        © 2025 Studio & Progetto. <i class="fas fa-heart text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    
+    <script src="js/main.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+
+
+        jQuery(window).on("load", function () {
+            // Espera un poco para permitir ver la animación
+            setTimeout(function () {
+                jQuery("#preloader").fadeOut(700);
+                jQuery("#overlayer").fadeOut(700);
+            }, 1500);
+        });
+
+        // Evita que quede oculto si recargas muy rápido
+        document.addEventListener("DOMContentLoaded", function () {
+            jQuery("#preloader, #overlayer").show();
+        });
+
+        // === FUNCIÓN PRINCIPAL: AJUSTA OFFSET SIN ESPACIO BLANCO ===
+        function adjustOffsets() {
+            const navbar = document.querySelector('.navbar.fixed-top');
+            const accordion = document.querySelector('.accordion.d-md-none');
+            const bannerHeader = document.querySelector('#BannerPolitica .pp-header');
+            const isMobile = window.innerWidth < 768;
+
+            // Esperamos hasta que el navbar tenga altura válida
+            const navbarHeight = navbar && navbar.offsetHeight ? navbar.offsetHeight : 0;
+
+            // 🔧 Forzamos el banner a posicionarse justo debajo del navbar
+            if (isMobile) {
+                if (bannerHeader) {
+                    bannerHeader.style.marginTop = navbarHeight + 'px';
+                }
+                if (accordion) {
+                    accordion.style.marginTop = navbarHeight + 'px';
+                }
+            } else {
+                // En escritorio, puede haber otros fixed-top (ej: barra de idioma o notificación)
+                const fixedElems = document.querySelectorAll('.fixed-top');
+                let totalHeight = 0;
+                fixedElems.forEach(el => {
+                    if (el.offsetHeight) totalHeight += el.offsetHeight;
+                });
+
+                if (bannerHeader) bannerHeader.style.marginTop = totalHeight + 'px';
+                if (accordion) accordion.style.marginTop = '';
+            }
+        }
+
+        // 🧭 Ejecutamos luego de que todo esté renderizado (evita cálculos prematuros)
+        window.addEventListener('load', () => setTimeout(adjustOffsets, 50));
+        window.addEventListener('resize', adjustOffsets);
+        document.addEventListener('DOMContentLoaded', adjustOffsets);
+
+        // === SCROLL SUAVE PARA ANCLAS ===
+        document.addEventListener('DOMContentLoaded', function () {
+            const handleAnchorClick = (targetId) => {
+                const targetElement = document.querySelector(targetId);
+                if (!targetElement) return;
+
+                const fixedElems = document.querySelectorAll('.fixed-top');
+                let totalHeight = 0;
+                fixedElems.forEach(el => {
+                    if (el.offsetHeight) totalHeight += el.offsetHeight;
+                });
+
+                const offset = window.innerWidth < 768 ? totalHeight + 40 : totalHeight + 20;
+                const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - offset;
+
+                window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+                history.pushState(null, null, targetId);
+            };
+
+            // Enlaces dentro del acordeón móvil
+            const accordionLinks = document.querySelectorAll('#collapseContenido .scroll-link');
+            accordionLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (!targetId || targetId === '#') return;
+
+                    const accordionInstance = bootstrap.Collapse.getInstance(document.getElementById('collapseContenido'));
+                    if (accordionInstance) accordionInstance.hide();
+
+                    handleAnchorClick(targetId);
+                });
+            });
+
+            // Enlaces normales
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const targetId = this.getAttribute('href');
+                    if (!targetId || targetId === '#') return;
+                    e.preventDefault();
+                    handleAnchorClick(targetId);
+                });
+            });
+        });
+
+        // === BUSCADOR GLOBAL DEL NAVBAR ===
+        document.addEventListener('DOMContentLoaded', function () {
+            const setupSearchForm = (form) => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const input = this.querySelector('input[type="search"]');
+                    const term = input ? input.value.trim() : '';
+                    if (term) window.location.href = `productos.php?search=${encodeURIComponent(term)}`;
+                });
+            };
+
+            document.querySelectorAll('nav form').forEach(setupSearchForm);
+
+            document.querySelectorAll('nav input[type="search"]').forEach(input => {
+                input.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const term = this.value.trim();
+                        if (term) window.location.href = `productos.php?search=${encodeURIComponent(term)}`;
+                    }
+                });
+            });
+
+            if (window.location.pathname.includes('productos.php')) {
+                const params = new URLSearchParams(window.location.search);
+                const searchParam = params.get('search');
+                if (searchParam) {
+                    setTimeout(() => {
+                        const searchInput = document.getElementById('productSearch');
+                        if (searchInput) {
+                            searchInput.value = searchParam;
+                            const inputEvent = new Event('input', { bubbles: true });
+                            searchInput.dispatchEvent(inputEvent);
+                        }
+                    }, 100);
+                }
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>

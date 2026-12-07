@@ -308,3 +308,65 @@ body.admin-app .shell .record-icon-action:focus-visible { outline:3px solid var(
     body.admin-app.sidebar-collapsed .workspace{margin-left:88px;transition:margin-left .22s ease}
     body.admin-app:not(.sidebar-collapsed) .workspace>.topbar{margin-inline-start:0}
 }
+
+/* Keep dashboard date and payment filters compact without stacking on phones. */
+body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    align-items: end;
+    flex: 0 1 760px;
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+    gap: .45rem;
+}
+body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row > label {
+    display: grid;
+    min-width: 0;
+    flex: initial;
+    gap: .25rem;
+    color: var(--muted);
+    font-size: .68rem;
+    letter-spacing: .015em;
+    text-transform: none;
+}
+body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row > .dashboard-filter-date,
+body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row > .dashboard-filter-payment {
+    grid-column: span 2;
+}
+body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: .4rem .55rem;
+    font-size: .78rem;
+}
+body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row > :is(.dashboard-filter-apply, .dashboard-filter-clear) {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    justify-content: center;
+    align-self: end;
+    padding: .4rem .35rem;
+    font-size: .72rem;
+    white-space: nowrap;
+}
+@media(max-width:1199px) {
+    body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row {
+        flex: 1 1 100%;
+        max-width: none;
+        margin-left: 0;
+    }
+}
+@media(max-width:767px) {
+    body.admin-app .studio-dashboard .dashboard-controls .dashboard-segments {
+        flex: 0 0 auto;
+        align-content: flex-start;
+    }
+    body.admin-app .studio-dashboard .dashboard-controls .dashboard-filter-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        flex: 0 0 auto;
+        gap: .4rem;
+        padding: .6rem;
+    }
+}

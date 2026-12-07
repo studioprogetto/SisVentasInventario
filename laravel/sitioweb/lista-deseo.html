@@ -1,0 +1,874 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- 🔹 Título (máx. 60 caracteres, incluye palabras clave) -->
+    <title>Mi Lista de Deseos - Studio & Progetto</title>
+    <!-- 🔹 Descripción (máx. 160 caracteres, clave para Google) -->
+    <meta name="description"
+        content="Tu lista de deseos en Studio & Progetto. Guarda tus productos favoritos y compártelos por WhatsApp.">
+    <!-- 🔹 Palabras clave (ya no las usa Google, pero sí buscadores pequeños) -->
+    <meta name="keywords"
+        content="lista de deseos, favoritos, productos, útiles escolares, arquitectura, diseño, Studio & Progetto">
+
+    <!-- 🔹 Autor (opcional, pero útil) -->
+    <meta name="author" content="Nesch0811">
+
+    <!-- 🔹 Open Graph (para compartir en redes sociales) -->
+    <meta property="og:title" content="Mi Lista de Deseos - Studio & Progetto">
+    <meta property="og:description" content="Guarda tus productos favoritos y compártelos por WhatsApp.">
+    <meta property="og:image" content="https://tusitio.com/imagenes/logosinfondo.png">
+    <meta property="og:url" content="https://tusitio.com/lista-deseos.html">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" href="imagenes/logosinfondo.png" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+
+    <style>
+        :root {
+            --primary-color: #1A2A44;
+            --secondary-color: #5673a2;
+            --accent-color: #295caf;
+            --success-color: #28a745;
+            --light-color: #f8f9fc;
+            --dark-color: #343a40;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: #f8f9fc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 160px;
+        }
+
+        .wishlist-page {
+            padding: 20px 0;
+            min-height: 60vh;
+        }
+
+        .wishlist-item {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px var(--shadow-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .wishlist-item-img {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            margin-right: 15px;
+            background-color: var(--light-color);
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        .wishlist-item-details {
+            flex-grow: 1;
+        }
+
+        .wishlist-item-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .wishlist-total {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            /* 👇 igualamos el padding al de btn-primary */
+            padding: 0.68rem 0.75rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-radius: 0.375rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #128C7E;
+            border-color: #128C7E;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .empty-wishlist {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .empty-wishlist i {
+            font-size: 5rem;
+            color: #dddfeb;
+            margin-bottom: 20px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--light-color);
+            border: 1px solid #dddfeb;
+            cursor: pointer;
+        }
+
+        .quantity-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .page-title {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 3px;
+        }
+
+        .btn-remove {
+            color: #e74a3b;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .btn-remove:hover {
+            color: #c13526;
+        }
+
+        .product-brand {
+            color: var(--secondary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .btn-custom {
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--shadow-color);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 180px;
+            }
+
+            .wishlist-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .wishlist-item-img {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+
+            .wishlist-item-actions {
+                align-items: center;
+                margin-top: 15px;
+            }
+        }
+
+        /* hvd */
+    </style>
+</head>
+
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-menu px-4 fixed-top m-0">
+        <div class="container-fluid py-2">
+            <!-- Layout para móviles -->
+            <div class="d-flex d-md-none w-100 align-items-center">
+                <!-- Hamburger (izquierda) -->
+                <div class="me-auto">
+                    <button class="btn btn-outline-light btn-custom d-flex align-items-center justify-content-center"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                        style="font-size: clamp(1.1rem, 2.2vw, 0.95rem); height: 45px; width: 45px;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+
+                <!-- Logo (centro) -->
+                <div class="container">
+                    <div class="row justify-content-center align-items-center">
+                        <div class="col-auto">
+                            <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none"
+                                href="index.php">
+                                <img src="imagenes/logosinfondo.png" alt="Logo" class="me-2 img-fluid"
+                                    style="max-height: 60px; min-height: 40px;">
+                                <span class="logo-text lh-1 fw-bold text-white"
+                                    style="font-size: clamp(1.2rem, 4vw, 2rem);">
+                                    Studio &<br><span>Progetto</span>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Deseos (derecha) -->
+                <div class="ms-auto">
+                    <a href="listadeseos.html"
+                        class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center position-relative"
+                        style="font-size: clamp(0.95rem, 2vw, 0.85rem); height: 45px; width: 45px;">
+                        <i class="fa fa-heart text-danger"></i>
+                        <span
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success d-flex align-items-center justify-content-center"
+                            style="min-width: 20px; height: 20px; font-size: 0.7rem; padding: 0;"
+                            id="wishlistCountMobile">
+                            0
+                        </span>
+                    </a>
+                </div>
+            </div>
+            <!-- Barra de búsqueda para móviles -->
+            <div class="w-100 mt-2 d-flex d-md-none">
+                <form class="w-100">
+                    <div class="input-group">
+                        <input class="form-control border-0" type="search" placeholder="¿Qué necesitas studiolover?"
+                            aria-label="Buscar productos"
+                            style="font-size: clamp(0.85rem, 2.2vw, 1rem); height: 45px; box-shadow: 0 2px 8px var(--shadow-color);">
+                        <button class="btn btn-outline-light btn-custom" type="submit"
+                            style="height: 45px; width: 50px;">
+                            <i class="fas fa-search" style="font-size: clamp(0.9rem, 2.2vw, 1.1rem);"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Layout para desktop/tablet -->
+            <div class="row w-100 align-items-center g-3 d-none d-md-flex">
+                <!-- Logo y Nombre -->
+                <div class="col-md-3 col-lg-2">
+                    <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none" href="index.php">
+                        <img src="imagenes/logosinfondo.png" alt="Logo"
+                            style="width: clamp(35px, 6vw, 50px); height: clamp(35px, 6vw, 50px);" class="me-2">
+                        <span class="logo-text lh-1 fw-bold text-white"
+                            style="font-size: clamp(0.9rem, 2.8vw, 1.3rem);">
+                            Studio &<br><span>Progetto</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Botón Categorías -->
+                <div class="col-md-2 col-lg-2">
+                    <button
+                        class="btn btn-outline-light btn-custom w-100 d-flex align-items-center justify-content-center gap-2 shadow-custom"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu" style="height: 45px;">
+                        <i class="fas fa-bars"></i>
+                        <span>CATEGORÍAS</span>
+                    </button>
+                </div>
+
+                <!-- Buscador -->
+                <div class="col-md-5 col-lg-6">
+                    <form class="d-flex">
+                        <div class="input-group">
+                            <input class="form-control border-0" type="search" placeholder="¿Qué necesitas studiolover?"
+                                aria-label="Buscar productos"
+                                style="font-size: clamp(0.85rem, 2.2vw, 1rem); height: 45px; box-shadow: 0 2px 8px var(--shadow-color);">
+                            <button class="btn btn-outline-light btn-custom" type="submit"
+                                style="height: 45px; width: 50px;">
+                                <i class="fas fa-search" style="font-size: clamp(0.9rem, 2.2vw, 1.1rem);"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Deseos -->
+                <div class="col-md-2 col-lg-2">
+                    <div class="text-end">
+                        <a href=""
+                            class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center"
+                            style="font-size: clamp(0.7rem, 2vw, 0.85rem); height: 45px; white-space: nowrap;">
+                            <i class="fa fa-heart me-1 text-danger"></i>
+                            <span class="d-none d-lg-inline">Lista de deseos</span>
+                            <span class="d-none d-md-inline d-lg-none">Deseos</span>
+                            <span class="badge bg-success ms-1" id="wishlistCountDesktop">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    
+  <!-- Menú lateral con collapse -->
+  <div class="collapse sidebar-menu" id="sidebarMenu">
+    <!-- Header con logo -->
+    <div class="sidebar-header">
+      <button class="close-btn" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+        title="Cerrar menú">&times;</button>
+      <div class="d-flex align-items-center justify-content-center">
+        <img src="imagenes/logosinfondo.png" alt="Logo" class="me-3" style="height: 50px;">
+        <div class="logo-text">Studio & Progetto</div>
+      </div>
+    </div>
+
+    <!-- Lista de categorías -->
+    <ul class="sidebar-categories">
+
+      <li>
+        <a href="productos.php?cat[]=6">
+          <i class="fas fa-paint-brush me-3"></i>ARTE & MANUALIDADES
+        </a>
+        <div class="sidebar-submenu" id="arte&manualidades">
+          <a href="productos.php?cat[]=6">Acuarela x12 colores</a>
+          <a href="productos.php?cat[]=6">Bajalenguas</a>
+          <a href="productos.php?cat[]=6">Bolsa de Escarcha</a>
+          <a href="productos.php?cat[]=6">Chenille</a>
+          <a href="productos.php?cat[]=6">Corrospum</a>
+          <a href="productos.php?cat[]=6">Ganchos naturales</a>
+          <a href="productos.php?cat[]=6">Goma Eva</a>
+          <a href="productos.php?cat[]=6">Ojos Movibles</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=2">
+          <i class="fas fa-layer-group me-3"></i>CARTONES & BASES
+        </a>
+        <div class="sidebar-submenu" id="cartones&bases">
+          <a href="productos.php?cat[]=2">Base de Corte</a>
+          <a href="productos.php?cat[]=2">Cartones Corrugados</a>
+          <a href="productos.php?cat[]=2">Cartones Maquetas</a>
+          <a href="productos.php?cat[]=2">Esferas de Tecnopor</a>
+          <a href="productos.php?cat[]=2">Liner</a>
+          <a href="productos.php?cat[]=2">Plancha de corcho</a>
+          <a href="productos.php?cat[]=2">Texturas adhesivas</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=9">
+          <i class="fas fa-graduation-cap me-3"></i>COLECCIÓN ACADÉMICA
+        </a>
+        <div class="sidebar-submenu" id="coleccionacademica">
+          <a href="productos.php?cat[]=9">Bitácora Canson</a>
+          <a href="productos.php?cat[]=9">Block Canson</a>
+          <a href="productos.php?cat[]=9">Folder Escolar</a>
+          <a href="productos.php?cat[]=9">Tablero Acrílico</a>
+          <a href="productos.php?cat[]=9">Tablero de Madera</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=3">
+          <i class="fas fa-pencil-ruler me-3"></i>MATERIALES DE DIBUJO TÉCNICO
+        </a>
+        <div class="sidebar-submenu" id="dibujotecnico">
+          <a href="productos.php?cat[]=3">Borradores</a>
+          <a href="productos.php?cat[]=3">Compáces con alargadera</a>
+          <a href="productos.php?cat[]=3">Cutters</a>
+          <a href="productos.php?cat[]=3">Lápices de Colores</a>
+          <a href="productos.php?cat[]=3">Lápices de Dibujo (2B, 4B, 6B)</a>
+          <a href="productos.php?cat[]=3">Papeles milimetrados</a>
+          <a href="productos.php?cat[]=3">Portaminas 0.5 / 0.7 mm</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=7">
+          <i class="fas fa-briefcase me-3"></i>ESCOLARES & OFICINA
+        </a>
+        <div class="sidebar-submenu" id="escolares&oficina">
+          <a href="productos.php?cat[]=7">Alfileres</a>
+          <a href="productos.php?cat[]=7">Blinder</a>
+          <a href="productos.php?cat[]=7">Caja de tizas de colores</a>
+          <a href="productos.php?cat[]=7">Chinches de colores</a>
+          <a href="productos.php?cat[]=7">Clips Metálicos</a>
+          <a href="productos.php?cat[]=7">Fasteners</a>
+          <a href="productos.php?cat[]=7">Grapas Metálicas</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=8">
+          <i class="fas fa-broom me-3"></i>LIMPIEZA & BÁSICOS DE EMERGENCIA
+        </a>
+        <div class="sidebar-submenu" id="limpieza&emergencia">
+          <a href="productos.php?cat[]=8">Bicarbonato de Sodio</a>
+          <a href="productos.php?cat[]=8">Encendedores con diseño</a>
+          <a href="productos.php?cat[]=8">Hisopos</a>
+          <a href="productos.php?cat[]=8">Navaja de Afeitar</a>
+          <a href="productos.php?cat[]=8">Papel Higiénico</a>
+          <a href="productos.php?cat[]=8">Pilas</a>
+          <a href="productos.php?cat[]=8">Velas</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=1">
+          <i class="fas fa-city me-3"></i>MAQUETAS & ARQUITECTURA
+        </a>
+        <div class="sidebar-submenu" id="maquetas&arquitectura">
+          <a href="productos.php?cat[]=1">Acerrín</a>
+          <a href="productos.php?cat[]=1">Árboles de 6cm</a>
+          <a href="productos.php?cat[]=1">Escalas de Colores</a>
+          <a href="productos.php?cat[]=1">Flores Secas</a>
+          <a href="productos.php?cat[]=1">Inmuebles en miniatura</a>
+          <a href="productos.php?cat[]=1">Palmeras</a>
+          <a href="productos.php?cat[]=1">Pasto de colores</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=5">
+          <i class="fas fa-tree me-3"></i>MADERAS
+        </a>
+        <div class="sidebar-submenu" id="maderas">
+          <a href="productos.php?cat[]=5">Madera Balsa</a>
+          <a href="productos.php?cat[]=5">Madera Caoba</a>
+          <a href="productos.php?cat[]=5">Madera Caoba Laminada</a>
+          <a href="productos.php?cat[]=5">Varilla Cuadrada</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php?cat[]=4">
+          <i class="fas fa-file-alt me-3"></i>PAPELERÍA
+        </a>
+        <div class="sidebar-submenu" id="papeleria">
+          <a href="productos.php?cat[]=4">Block de dibujo A4 / A3</a>
+          <a href="productos.php?cat[]=4">Cartulinas de colores</a>
+          <a href="productos.php?cat[]=4">Cartulina Escolar</a>
+          <a href="productos.php?cat[]=4">Papel de Regalo</a>
+          <a href="productos.php?cat[]=4">Papeles Bond</a>
+          <a href="productos.php?cat[]=4">Papeles Carta</a>
+        </div>
+      </li>
+
+      <li>
+        <a href="productos.php">
+          <i class="fas fa-box-open me-3"></i>TODOS LOS PRODUCTOS
+        </a>
+      </li>
+    </ul>
+  </div>
+
+    <!-- Contenido de la lista de deseos -->
+    <div class="container wishlist-page">
+        <h1 class="page-title">Mi Lista de Deseos</h1>
+
+        <div id="wishlistContainer">
+            <!-- Los elementos de la lista de deseos se cargarán aquí -->
+        </div>
+
+        <div id="wishlistTotal" class="wishlist-total col-12">
+            <h4 class="text-center">Total: S/<span id="totalAmount">0.00</span></h4>
+        </div>
+
+        <div class="row mt-3 mb-5">
+            <div class="col-6">
+                <button id="btnWhatsApp" class="btn btn-whatsapp w-100">
+                    <i class="fab fa-whatsapp"></i> Recoger en tienda
+                </button>
+            </div>
+
+            <div class="col-6">
+                <button type="button" id="btnRecojer" class="btn btn-primary w-100" data-bs-toggle="modal"
+                    data-bs-target="#exampleModal">
+                    <i class="fas fa-motorcycle"></i> Pedir delivery
+                </button>
+            </div>
+        </div>
+
+
+
+        <!-- Modal -->
+        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Ingrese sus datos para el delivery</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="deliveryForm">
+                            <div class="mb-3 ">
+                                <label for="recipient-name" class="col-form-label">Nombre:</label>
+                                <input type="text" class="form-control border border-black" id="recipient-name">
+                            </div>
+                            <div class="mb-3">
+                                <label for="recipient-phone" class="col-form-label">Teléfono:</label>
+                                <input type="text" class="form-control border border-black" id="recipient-phone">
+                            </div>
+                            <div class="mb-3">
+                                <label for="recipient-address" class="col-form-label">Dirección:</label>
+                                <input type="text" class="form-control border border-black" id="recipient-address">
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button id="btnmodalmensaje" type="button" class="btn btn-primary">Enviar mensaje</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="emptyWishlist" class="empty-wishlist d-none">
+            <i class="fas fa-heart"></i>
+            <h3>Tu lista de deseos está vacía</h3>
+            <p>Agrega productos que te gusten desde nuestra tienda</p>
+            <a href="productos.php" class="btn btn-primary mt-3">Explorar productos</a>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-light  pb-3 ps-5 pe-5 fs-5">
+        <div class="container-fluid">
+            <div class="row gy-4">
+                <div class="col-12 col-md-3">
+                    <div
+                        class="d-flex align-items-center mb-3 justify-content-center justify-content-md-start text-center text-md-start">
+                        <a href="index.php">
+                            <img src="imagenes/logosinfondo.png" width="80" height="80" alt="Studio & Progetto Logo"
+                                class="me-2 me-lg-3 flex-shrink-0">
+                        </a>
+
+                        <span class="logo-text d-inline-block lh-1 fw-bold text-break">
+                            <!-- Versión para TABLET (md) más pequeña -->
+                            <span class="d-none d-md-inline d-lg-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+
+                            <!-- Versión para DESKTOP (lg+) tamaño normal -->
+                            <span class="d-none d-lg-inline">
+                                <span class="fs-4">Studio &</span><br>
+                                <span class="fs-3">Progetto</span>
+                            </span>
+
+                            <!-- (opcional) Versión para móvil xs/sm, si la necesitas -->
+                            <span class="d-inline d-md-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+                        </span>
+                    </div>
+
+                    <p class="small text-center text-md-start">
+                        Studio & Progetto es tu tienda online donde encontrarás útiles escolares,
+                        universitarios, de
+                        oficina y más.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Enlaces Rápidos</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="index.php" class="text-light text-decoration-none">Inicio</a>
+                        </li>
+                        <li class="mb-2"><a href="productos.php" class="text-light text-decoration-none">Productos</a>
+                        </li>
+                        <li class="mb-2"><a href="nosotros.html" class="text-light text-decoration-none">Sobre
+                                Nosotros</a></li>
+                        <li class="mb-2"><a href="lista-deseo.html" class="text-light text-decoration-none">Lista de
+                                Deseos</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Soporte</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="contacto.html" class="text-light text-decoration-none">Contacto</a>
+                        </li>
+                        <li class="mb-2"><a href="preguntasFrecuentes.html"
+                                class="text-light text-decoration-none">Preguntas frecuentes</a>
+                        </li>
+                        <li class="mb-2"><a href="politicasPrivacidad.html"
+                                class="text-light text-decoration-none">Política de privacidad</a>
+                        </li>
+                        <li class="mb-2"><a href="terminosCondiciones.html" class="text-light text-decoration-none">Términos y
+                                condiciones</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-3 text-md-start text-center">
+                    <h5 class="fw-semibold mb-3">Síguenos</h5>
+                    <div class="social-icons d-flex justify-content-center  justify-content-md-start     ">
+                        <a href="https://www.facebook.com/profile.php?id=61576368759571" target="_blank"
+                            aria-label="Facebook" class="icon facebook">
+                            <i class="fab fa-facebook-f"></i>
+                            <span class="tooltip">Facebook</span>
+                        </a>
+                        <a href="https://www.instagram.com/studioprogettosac/?utm_source=ig_web_button_share_sheet"
+                            target="_blank" aria-label="Instagram" class="icon instagram">
+                            <i class="fab fa-instagram"></i>
+                            <span class="tooltip">Instagram</span>
+                        </a>
+                        <a href="https://www.tiktok.com/@tu_usuario" target="_blank" aria-label="TikTok"
+                            class="icon tiktok">
+                            <i class="fab fa-tiktok"></i>
+                            <span class="tooltip">TikTok</span>
+                        </a>
+                    </div>
+
+                    <p class="text-center text-md-start mt-4 ">
+                        <i class="fas fa-envelope me-2"></i>studioprogettosac@gmail.com<br>
+                        <i class="fas fa-phone me-2"></i>+51 939 275 406
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="border-top border-secondary text-center text-secondary small mt-4 pt-3">
+                <div class="row">
+                    <div class="col-12">
+                        © 2025 Studio & Progetto. <i class="fas fa-heart text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- Botón flotante de WhatsApp -->
+    <a id="whatsapp-btn" href="https://wa.me/51939275406" target="_blank" aria-label="Chatea con nosotros en WhatsApp"
+        class="btn btn-success rounded-circle d-flex align-items-center justify-content-center position-fixed"
+        style="width: 60px; height: 60px; bottom: 20px; right: 20px; z-index: 1035;">
+        <i class="fab fa-whatsapp fa-2x"></i>
+    </a>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+
+        // ====== LISTA DE DESEOS ======
+        function getWishlist() {
+            return JSON.parse(localStorage.getItem('wishlist')) || [];
+        }
+
+        function saveWishlist(wishlist) {
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            updateWishlistCount();
+        }
+
+        function updateWishlistCount() {
+            const wishlist = getWishlist();
+            const totalItems = wishlist.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('wishlistCountMobile').textContent = totalItems;
+            document.getElementById('wishlistCountDesktop').textContent = totalItems;
+        }
+
+        function renderWishlist() {
+            const wishlist = getWishlist();
+            const wishlistContainer = document.getElementById('wishlistContainer');
+            const emptyWishlist = document.getElementById('emptyWishlist');
+            const wishlistTotal = document.getElementById('wishlistTotal');
+            const btnWhatsApp = document.getElementById('btnWhatsApp');
+            const btnRecojer = document.getElementById('btnRecojer');
+
+            if (wishlist.length === 0) {
+                wishlistContainer.innerHTML = '';
+                emptyWishlist.classList.remove('d-none');
+                wishlistTotal.classList.add('d-none');
+                btnWhatsApp.classList.add('d-none');
+                btnRecojer.classList.add('d-none');
+                return;
+            }
+
+            emptyWishlist.classList.add('d-none');
+            wishlistTotal.classList.remove('d-none');
+            btnWhatsApp.classList.remove('d-none');
+            btnRecojer.classList.remove('d-none');
+
+            wishlistContainer.innerHTML = '';
+            let totalAmount = 0;
+
+            wishlist.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalAmount += itemTotal;
+
+                const wishlistItem = document.createElement('div');
+                wishlistItem.className = 'wishlist-item';
+                wishlistItem.innerHTML = `
+            <div class="wishlist-item-img">
+                <i class="${item.image}"></i>
+            </div>
+            <div class="wishlist-item-details">
+                <h5>${item.name}</h5>
+                <p class="product-brand mb-1">${item.brand || 'Sin marca'}</p>
+                <p class="mb-1">Precio unitario: S/${item.price.toFixed(2)}</p>
+                <div class="quantity-control">
+                    <span>Cantidad:</span>
+                    <div class="d-flex align-items-center">
+                        <div class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</div>
+                        <span class="mx-2">${item.quantity}</span>
+                        <div class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</div>
+                    </div>
+                </div>
+            </div>
+            <div class="wishlist-item-actions">
+                <p class="mb-0 fw-bold">S/${itemTotal.toFixed(2)}</p>
+                <button class="btn-remove" onclick="removeFromWishlist(${item.id})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+                wishlistContainer.appendChild(wishlistItem);
+            });
+
+            document.getElementById('totalAmount').textContent = totalAmount.toFixed(2);
+        }
+
+        function updateQuantity(productId, newQuantity) {
+            if (newQuantity < 1) {
+                removeFromWishlist(productId);
+                return;
+            }
+            const wishlist = getWishlist();
+            const itemIndex = wishlist.findIndex(item => item.id === productId);
+            if (itemIndex !== -1) {
+                wishlist[itemIndex].quantity = newQuantity;
+                saveWishlist(wishlist);
+                renderWishlist();
+            }
+        }
+
+        function removeFromWishlist(productId) {
+            const wishlist = getWishlist();
+            const updatedWishlist = wishlist.filter(item => item.id !== productId);
+            saveWishlist(updatedWishlist);
+            renderWishlist();
+        }
+
+        // ====== WHATSAPP ======
+        function generateWhatsAppMessage() {
+            const wishlist = getWishlist();
+            let message = "¡Hola! Me interesan los siguientes productos:\n\n";
+
+            wishlist.forEach(item => {
+                message += `• ${item.name} (${item.brand || 'Sin marca'}) - Cantidad: ${item.quantity} - S/${(item.price * item.quantity).toFixed(2)}\n`;
+            });
+
+            const total = wishlist.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            message += `\nTotal: S/${total.toFixed(2)}\n`;
+            return message;
+        }
+
+        // --- Recoger en tienda ---
+        function sendToWhatsAppStore() {
+            const message = generateWhatsAppMessage();
+            const phoneNumber = "51939275406";
+            window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        // --- Delivery (solo datos del modal) ---
+        function sendToWhatsAppDelivery() {
+            const nombre = document.getElementById("recipient-name")?.value.trim();
+            const telefono = document.getElementById("recipient-phone")?.value.trim();
+            const direccion = document.getElementById("recipient-address")?.value.trim();
+
+            if (!nombre || !telefono || !direccion) {
+                alert("Por favor complete todos los campos antes de enviar.");
+                return;
+            }
+
+            // Generamos el mensaje de productos igual que el de recoger en tienda
+            let message = generateWhatsAppMessage();
+
+            // Agregamos los datos del delivery
+            message += `\n\n🚚 *Datos de entrega:*\n`;
+            message += `👤 Nombre: ${nombre}\n`;
+            message += `📞 Teléfono: ${telefono}\n`;
+            message += `🏠 Dirección: ${direccion}\n`;
+
+            const phoneNumber = "51939275406";
+            window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, "_blank");
+        }
+
+        // ====== INICIALIZACIÓN ======
+        document.addEventListener("DOMContentLoaded", function () {
+            renderWishlist();
+            updateWishlistCount();
+
+            // Botón verde
+            document.getElementById("btnWhatsApp").addEventListener("click", sendToWhatsAppStore);
+            // Botón azul
+            document.getElementById("btnmodalmensaje").addEventListener("click", sendToWhatsAppDelivery);
+
+            // Resetear formulario al cerrar modal
+            const deliveryForm = document.getElementById("deliveryForm");
+            const modal = document.getElementById("exampleModal");
+            modal.addEventListener("hidden.bs.modal", () => deliveryForm.reset());
+
+            // Mensaje dinámico en botón flotante
+            const hora = new Date().getHours();
+            let saludo = (hora >= 6 && hora < 12) ? "¡Buenos días" :
+                (hora >= 12 && hora < 19) ? "¡Buenas tardes" : "¡Buenas noches";
+            const texto = `${saludo}, Studio & Progetto!\n\n` +
+                "Quisiera más información sobre sus productos y servicios.\n\n" +
+                "Me interesa conocer:\n" +
+                "1) Catálogo completo\n" +
+                "2) Precios y disponibilidad\n" +
+                "3) Servicios (impresión, escaneo, anillado, etc.)\n" +
+                "4) Promociones activas\n" +
+                "5) Dirección y horario de atención\n\n" +
+                "Gracias, quedo atent@ a su respuesta.";
+            document.getElementById("whatsapp-btn").href =
+                `https://wa.me/51939275406?text=${encodeURIComponent(texto)}`;
+        });
+
+    </script>
+    </body>
+
+</html>

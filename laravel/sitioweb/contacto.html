@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <title>Studio & Progetto</title>
+
+    <meta name="description"
+        content="Tienda online de útiles escolares, universitarios y de oficina. Productos de arquitectura, diseño y servicios de impresión en Studio & Progetto.">
+
+    <meta name="keywords"
+        content="útiles escolares, útiles universitarios, oficina, productos de arquitectura, diseño, servicios de impresión, papelería, librería, Studio & Progetto">
+
+
+    <meta name="author" content="Nesch0811">
+
+
+    <meta property="og:title" content="Studio & Progetto">
+    <meta property="og:description"
+        content="Encuentra útiles escolares, universitarios, de oficina, arquitectura y diseño. También ofrecemos servicios variados.">
+    <meta property="og:image" content="https://tusitio.com/imagenes/logosinfondo.png">
+    <meta property="og:url" content="https://tusitio.com">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" href="imagenes/logosinfondo.png" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+
+
+</head>
+
+<style>
+    /* VARIABLES Y ESTILOS GLOBALES */
+    :root {
+        --header-height-mobile: 145px;
+        /* Altura total del header en móvil */
+        --header-height-desktop: 120px;
+        /* Altura total del header en desktop */
+    }
+
+    /* Ajuste del padding-top del body para móviles */
+    @media (max-width: 768px) {
+        body {
+            padding-top: var(--header-height-mobile) !important;
+        }
+    }
+
+    /* Ajuste del padding-top del body para desktop */
+    @media (min-width: 769px) {
+        body {
+            padding-top: var(--header-height-desktop) !important;
+        }
+    }
+
+    .horarios {
+        margin-top: 0;
+        /* Eliminamos el margen superior ya que usamos padding-top en body */
+    }
+
+    /* HEADER FIXED - ESTRUCTURA CORREGIDA */
+    .top-banner {
+        height: 40px;
+        z-index: 1032;
+    }
+
+    .navbar-mobile-main {
+        top: 40px;
+        height: 55px;
+        z-index: 1031;
+    }
+
+    .navbar-mobile-search {
+        top: 95px;
+        z-index: 1030;
+    }
+
+    /* Asegurar que el contenido no quede detrás del header fixed */
+    .main-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .contact-section {
+        padding: 5rem 0;
+        background: linear-gradient(135deg, #1a2a44 0%, #010616 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .contact-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        background: white;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .contact-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        background: var(--gradient);
+        color: rgb(31, 30, 30);
+        padding: 2rem;
+        text-align: center;
+        border-bottom: none;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.8rem;
+    }
+
+    .card-body {
+        padding: 2.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+    }
+
+    .form-control {
+        border: 2px solid #1a2a44;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s;
+        font-size: 1rem;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.15);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .error-message {
+        color: #e63946;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: none;
+    }
+
+    .btn-submit {
+        background: var(--gradient);
+        border: none;
+        border-radius: 10px;
+        padding: 0.875rem 2rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    .file-upload {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .file-upload-btn {
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+    }
+
+    .file-upload-btn:hover {
+        border-color: var(--primary);
+        background: rgba(67, 97, 238, 0.05);
+    }
+
+    .file-upload input[type="file"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-info {
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+
+    .remove-file-btn {
+        background: none;
+        border: none;
+        color: #e63946;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        display: none;
+    }
+
+    .contact-image {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .contact-image img {
+        max-width: 100%;
+        height: auto;
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-15px);
+        }
+
+        100% {
+            transform: translateY(0px);
+        }
+    }
+
+    .alert {
+        border-radius: 10px;
+        border: none;
+        padding: 1rem 1.5rem;
+        display: none;
+        margin-top: 1.5rem;
+    }
+
+    .alert-success {
+        background: rgba(76, 201, 240, 0.1);
+        color: #118ab2;
+        border-left: 4px solid #4cc9f0;
+    }
+
+    .alert-danger {
+        background: rgba(230, 57, 70, 0.1);
+        color: #e63946;
+        border-left: 4px solid #e63946;
+    }
+
+    .form-icon {
+        position: absolute;
+        right: 15px;
+        top: 42px;
+        color: #6c757d;
+    }
+
+    .floating-label {
+        position: relative;
+    }
+
+    .floating-label label {
+        position: absolute;
+        top: 0.75rem;
+        left: 1rem;
+        transition: all 0.2s;
+        pointer-events: none;
+        background: white;
+        padding: 0 0.25rem;
+        color: #6c757d;
+    }
+
+    .floating-label input:focus+label,
+    .floating-label input:not(:placeholder-shown)+label,
+    .floating-label textarea:focus+label,
+    .floating-label textarea:not(:placeholder-shown)+label {
+        top: -0.5rem;
+        font-size: 0.75rem;
+        color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+        .contact-image {
+            order: -1;
+            margin-bottom: 2rem;
+        }
+
+        .contact-image img {
+            max-height: 200px;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+    }
+
+    /* PRELOADER */
+    #preloader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #1a2a44;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    #overlayer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9998;
+    }
+
+    .preloader-content {
+        text-align: center;
+        color: white;
+    }
+
+    .preloader-logo {
+        max-width: 150px;
+        margin-bottom: 20px;
+    }
+
+    .preloader-text {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+</style>
+
+<body>
+
+    <div id="overlayer"></div>
+    <div id="preloader">
+        <div class="preloader-content">
+            <img src="imagenes/studio/logosinfondo.png" alt="Logo Studio & Progetto" class="preloader-logo">
+            <h2 class="preloader-text">STUDIO & PROGETTO</h2>
+        </div>
+    </div>
+
+    <!-- TOP BANNER CORREGIDO -->
+     <!-- TOP BANNER-->
+    <div class="container-fluid bg-white text-dark py-0 py-sm-1 py-md-2 fixed-top"
+        style="z-index: 1032; height: 40px; display: flex; align-items: center;">
+        <div class="row w-100">
+            <div class="col-12 text-center d-flex align-items-center justify-content-center flex-wrap banner-text">
+                <i class="fas fa-truck me-1 text-menu fs-7 fs-sm-6 fs-md-5 fs-lg-4"></i>
+                <span class="fw-bold text-menu fs-7 fs-sm-6 fs-md-5 fs-lg-4">DELIVERY GRATIS</span>
+                <span class="fw-bold text-menu ms-1 fs-7 fs-sm-6 fs-md-5 fs-lg-4">por compras mayores a</span>
+                <span class="fw-bold text-dark ms-1 fs-7 fs-sm-6 fs-md-5 fs-lg-4">S/99</span>
+                <span class="fw-bold text-dark ms-2 fs-7 fs-sm-6 fs-md-5 fs-lg-4">Válido solo para la ciudad de
+                    Trujillo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR CORREGIDO -->
+    <nav class="navbar navbar-dark bg-menu fixed-top px-4 mb-5" style="top: 40px; z-index: 1031;">
+        <div class="container-fluid py-1">
+
+            <!-- === LAYOUT PARA MÓVILES === -->
+            <div class="d-flex d-md-none w-100 align-items-center fixed-top mt-1"
+                style="top: 44px; left: 0; right: 0; background-color: #1A2A44; padding: 6px 15px; z-index: 1032;">
+
+                <!-- Botón hamburguesa -->
+                <div class="me-auto">
+                    <button class="btn btn-outline-light btn-custom d-flex align-items-center justify-content-center"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                        style="font-size: clamp(1rem, 2vw, 0.9rem); height: 40px; width: 40px;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+
+                <!-- Logo -->
+                <div class="position-absolute start-50 translate-middle-x">
+                    <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none" href="index.php">
+                        <img src="imagenes/logosinfondo.png" alt="Logo" class="me-2 img-fluid"
+                            style="max-height: 45px; min-height: 35px;">
+                        <span class="logo-text lh-1 fw-bold text-white" style="font-size: clamp(1rem, 3.5vw, 1.8rem);">
+                            Studio &<br><span>Progetto</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Lista de deseos -->
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <a href="lista-deseo.html"
+                        class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center position-relative"
+                        style="font-size: clamp(0.9rem, 1.8vw, 0.8rem); height: 40px; width: 40px;">
+                        <i class="fa fa-heart text-danger"></i>
+                        <span
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success d-flex align-items-center justify-content-center"
+                            style="min-width: 18px; height: 18px; font-size: 0.65rem; padding: 0;">0</span>
+                    </a>
+
+                    <!-- Icono de Iniciar Sesión (Móvil) -->
+                    <a href="/ProyectoWeb/mi_sistema_mvc/public/auth/login" 
+                        class="btn btn-outline-light d-inline-flex align-items-center justify-content-center"
+                        style="font-size: 1rem; height: 40px; width: 40px;" title="Iniciar Sesión">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Buscador móvil -->
+            <div class="w-100 d-flex d-md-none fixed-top"
+                style="top: 95px; left: 0; right: 0; padding: 0 15px 15px 15px; z-index: 1032; background-color: #1A2A44;">
+                <form class="w-100">
+                    <div class="input-group">
+                        <input class="form-control border-0" type="search" placeholder="¿Qué producto deseas?"
+                            aria-label="Buscar productos"
+                            style="font-size: clamp(0.8rem, 2vw, 0.9rem); height: 40px; box-shadow: 0 2px 8px var(--shadow-color);">
+                        <button class="btn btn-outline-light btn-custom" type="submit"
+                            style="height: 40px; width: 45px;">
+                            <i class="fas fa-search" style="font-size: clamp(0.85rem, 2vw, 1rem);"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- === LAYOUT PARA DESKTOP / TABLET === -->
+            <div class="row w-100 align-items-center g-3 d-none d-md-flex">
+
+                <!-- Logo -->
+                <div class="col-md-3 col-lg-2">
+                    <a class="navbar-brand d-flex align-items-center m-0 text-decoration-none" href="index.php">
+                        <img src="imagenes/logosinfondo.png" alt="Logo"
+                            style="width: clamp(35px, 6vw, 50px); height: clamp(35px, 6vw, 50px);" class="me-2">
+                        <span class="logo-text lh-1 fw-bold text-white"
+                            style="font-size: clamp(0.9rem, 2.8vw, 1.3rem);">
+                            Studio &<br><span>Progetto</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Botón Categorías -->
+                <div class="col-md-2 col-lg-2">
+                    <button
+                        class="btn btn-outline-light btn-custom w-100 d-flex align-items-center justify-content-center gap-2 shadow-custom"
+                        data-bs-toggle="collapse" data-bs-target="#sidebarMenu" style="height: 45px;">
+                        <i class="fas fa-bars"></i>
+                        <span>CATEGORÍAS</span>
+                    </button>
+                </div>
+
+                <!-- Buscador -->
+                <div class="col-md-4 col-lg-5">
+                    <form class="d-flex w-100">
+                        <div class="input-group">
+                            <input class="form-control border-0" type="search" placeholder="¿Qué necesitas studiolover?"
+                                aria-label="Buscar productos"
+                                style="font-size: clamp(0.85rem, 2.2vw, 1rem); height: 45px; box-shadow: 0 2px 8px var(--shadow-color);">
+                            <button class="btn btn-outline-light btn-custom" type="submit"
+                                style="height: 45px; width: 50px;">
+                                <i class="fas fa-search" style="font-size: clamp(0.9rem, 2.2vw, 1.1rem);"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Deseos + Iniciar Sesión -->
+                <div class="col-md-3 col-lg-3">
+                    <div class="d-flex justify-content-end align-items-center gap-2">
+                        <!-- Lista de Deseos -->
+                        <a href="lista-deseo.html"
+                            class="btn btn-light btn-custom d-inline-flex align-items-center justify-content-center"
+                            style="font-size: clamp(0.7rem, 2vw, 0.85rem); height: 45px; white-space: nowrap;">
+                            <i class="fa fa-heart me-1 text-danger"></i>
+                            <span class="d-none d-lg-inline">Lista de deseos</span>
+                            <span class="d-none d-md-inline d-lg-none">Deseos</span>
+                            <span class="badge bg-success ms-1" id="wishlistCountDesktop">0</span>
+                        </a>
+
+                        <!-- Iniciar Sesión -->
+                       <a href="/ProyectoWeb/mi_sistema_mvc/public/auth/login" 
+                            class="btn btn-outline-light btn-custom d-inline-flex align-items-center justify-content-center"
+                            style="font-size: clamp(0.7rem, 2vw, 0.85rem); height: 45px; white-space: nowrap;">
+                            <i class="fas fa-user me-1"></i>
+                            <span class="d-none d-lg-inline">Iniciar sesión</span>
+                            <span class="d-none d-md-inline d-lg-none">Login</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+        </div>
+    </nav>
+
+    
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-content">
+        <!-- Horarios de Atención -->
+        <section class="horarios py-5 bg-dark text-white" id="horarios">
+            <div class="container">
+                <!-- Título -->
+                <div class="row mb-5">
+                    <div class="col text-center">
+                        <h2 class="fw-bold display-6 animate__animated animate__fadeInDown">
+                            <i class="fas fa-clock text-success me-2"></i> Horarios de Atención
+                        </h2>
+                        <p class=" mt-2 animate__animated animate__fadeInUp">
+                            Siempre disponibles para ti. Visítanos en tienda o contáctanos online, ¡te atenderemos con
+                            gusto!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Contenido -->
+                <div class="row g-4 align-items-stretch">
+                    <!-- Info de horarios -->
+                    <div class="col-12 col-lg-6 d-flex">
+                        <div
+                            class="p-4 bg-menu text-banner rounded shadow-lg animate__animated animate__fadeInLeft h-100 d-flex flex-column justify-content-center">
+                            <h4 class="fw-bold mb-3">
+                                <i class="fas fa-calendar-alt text-success me-2"></i> Días de Atención
+                            </h4>
+                            <ul class="list-unstyled fs-5 flex-grow-1">
+                                <li class="mb-3">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <b>Lunes a Sábados:</b> 8:30am - 8:30pm
+                                </li>
+                                <li class="mb-4">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <b>Domingos y Feriados:</b> Atención especial (consultar disponibilidad)
+                                </li>
+                            </ul>
+
+                            <!-- Botón de WhatsApp -->
+                            <a href="https://wa.me/51939275406" target="_blank"
+                                class="btn btn-outline-success w-100 d-flex align-items-center justify-content-center gap-2 shadow-sm"
+                                style="height: 50px; font-weight: 600;">
+                                <i class="fab fa-whatsapp fa-lg"></i>
+                                <span>Contáctanos por WhatsApp</span>
+                            </a>
+
+                            <p class="mt-3 text-banner">
+                                Nuestro equipo está listo para atenderte en tienda o a través de nuestros canales
+                                digitales.
+                                ¡Tu tiempo es importante, por eso nos adaptamos a ti!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Imagen / Diseño -->
+                    <div class="col-12 col-lg-6 d-flex">
+                        <div
+                            class="text-center bg-transparent rounded shadow-lg p-3 w-100 h-100 d-flex flex-column justify-content-center animate__animated animate__zoomIn">
+                            <!-- Imagen con borde y estilo -->
+                            <img src="imagenes/horario de atencion.jpg" alt="Horarios de atención"
+                                class="img-fluid mx-auto d-block rounded-4 border border-3 border-menu shadow-lg"
+                                style="max-width: 350px;">
+
+                            <!-- Texto debajo -->
+                            <p class="mt-3 text-light fst-italic">
+                                "Estamos aquí para acompañarte en cada paso de tu aprendizaje y trabajo."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Ubicación -->
+        <section class="py-5 bg-light location-map-section" id="Ubicacion">
+            <div class="container">
+
+                <!-- Título -->
+                <div class="row mb-5">
+                    <div class="col text-center">
+                        <h2 class="fw-bold display-6 text-dark animate__animated animate__fadeInDown">
+                            <i class="fas fa-map-marked-alt text-success me-2"></i> Visítanos
+                        </h2>
+                        <p class="text-muted mt-2 animate__animated animate__fadeInUp">
+                            Encuentra nuestra tienda y vive la experiencia <b>Studio & Progetto</b>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Contenido -->
+                <div class="row g-4 align-items-center">
+                    <!-- Mapa -->
+                    <div class="col-12 col-lg-7">
+                        <div
+                            class="ratio ratio-16x9 shadow-lg rounded overflow-hidden animate__animated animate__zoomIn">
+                            <iframe
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3900.1234567890123!2d-79.01234567890123!3d-8.123456789012345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91ad3f1234567890%3A0x123456789abcdef!2sCalle%20Las%20Gemas%20626%2C%20Urb.%20Santa%20In%C3%A9s%2C%20Trujillo%2C%20Per%C3%BA!5e0!3m2!1ses!2spe!4v1680000000000!5m2!1ses!2spe"
+                                allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                                title="Ubicación de Studio & Progetto">
+                            </iframe>
+                        </div>
+                    </div>
+                    <!-- Información -->
+                    <div class="col-12 col-lg-5">
+                        <div
+                            class="p-4 bg-white rounded shadow-lg h-100 animate__animated animate__fadeInRight d-flex flex-column justify-content-center">
+                            <p class="mb-3 fs-5">
+                                <i class="fas fa-map-marker-alt text-success me-2"></i>
+                                <b>Calle Las Gemas 626</b>, Urb. Santa Inés, Trujillo, Perú
+                            </p>
+                            <p class="mb-3 fs-5">
+                                <i class="fas fa-phone text-success me-2"></i>
+                                <a href="tel:+51939275406" class="text-dark text-decoration-none">+51 939 275 406</a>
+                            </p>
+                            <p class="mb-4 fs-5">
+                                <i class="fas fa-clock text-success me-2"></i>
+                                Lunes a Sábado <br> <small class="text-muted">8:30am - 8:30pm</small>
+                            </p>
+                            <a href="https://www.google.com/maps?q=Calle+Las+Gemas+626,+Trujillo,+Perú" target="_blank"
+                                class="btn btn-success btn-lg w-100 d-flex align-items-center justify-content-center gap-2 shadow-sm"
+                                aria-label="Cómo llegar" style="transition: transform 0.3s;">
+                                <i class="fas fa-directions"></i> Cómo llegar
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Contact Form -->
+        <section class="contact-section">
+            <div class="container">
+                <div class="row align-items-stretch">
+                    <!-- Formulario col-6 -->
+                    <div class="col-12 col-lg-6 d-flex">
+                        <div class="contact-card w-100 text-dark">
+                            <div class="card-header ">
+                                <h3>Contáctanos</h3>
+                                <p class="mb-0">Estamos aquí para ayudarte</p>
+                            </div>
+                            <div class="card-body">
+                                <form id="contactForm" enctype="multipart/form-data">
+                                    <!-- Nombre -->
+                                    <div class="form-group floating-label">
+                                        <input type="text" id="name" name="name" class="form-control" placeholder=" "
+                                            required>
+                                        <label for="name">Nombre completo</label>
+
+                                        <div id="name-error" class="error-message"></div>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="form-group floating-label">
+                                        <input type="email" id="email" name="email" class="form-control" placeholder=" "
+                                            required>
+                                        <label for="email">Correo electrónico</label>
+                                        <div id="email-error" class="error-message"></div>
+                                    </div>
+
+                                    <!-- Teléfono -->
+                                    <div class="form-group floating-label">
+                                        <input type="tel" id="phone" name="phone" class="form-control" placeholder=" "
+                                            required>
+                                        <label for="phone">Teléfono</label>
+
+                                        <div id="phone-error" class="error-message"></div>
+                                    </div>
+
+                                    <!-- Mensaje -->
+                                    <div class="form-group floating-label">
+                                        <textarea id="message" name="message" rows="4" class="form-control"
+                                            placeholder=" " required></textarea>
+                                        <label for="message">Mensaje</label>
+
+                                        <div id="message-error" class="error-message"></div>
+                                    </div>
+
+                                    <!-- Subir archivo -->
+                                    <div class="form-group">
+                                        <label for="file" class="form-label">Adjuntar archivo (opcional)</label>
+                                        <div class="file-upload">
+                                            <div class="file-upload-btn">
+
+                                                <p class="mb-1">Haz clic para subir un archivo</p>
+                                                <small class="text-muted">Se permiten todo tipo de archivos, pero el
+                                                    límite
+                                                    es 25 MB.</small>
+                                            </div>
+                                            <input type="file" id="file" name="file" class="form-control">
+                                        </div>
+                                        <div id="file-info" class="file-info"></div>
+                                        <button type="button" id="removeFileBtn" class="remove-file-btn">
+                                            <i class="fas fa-trash"></i> Eliminar archivo
+                                        </button>
+                                        <div id="file-error" class="error-message"></div>
+                                    </div>
+
+                                    <!-- Botón -->
+                                    <button type="submit" class="btn btn-submit">
+                                        <span class="btn-text">Enviar mensaje</span>
+                                        <span class="btn-icon"><i class="fas fa-paper-plane"></i></span>
+                                    </button>
+                                </form>
+
+                                <!-- Mensajes -->
+                                <div id="successMessage" class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i> ¡Tu mensaje fue enviado con éxito!
+                                </div>
+                                <div id="errorMessage" class="alert alert-danger">
+                                    <i class="fas fa-exclamation-circle me-2"></i> Hubo un error al enviar el mensaje.
+                                    Inténtalo de nuevo.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Imagen col-6 -->
+                    <div class="col-12 col-lg-6 contact-image">
+                        <img src="imagenes/studio/logosinfondo.png" alt="Imagen de contacto" class="img-fluid">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-light  pb-3 ps-5 pe-5 fs-5">
+        <div class="container-fluid">
+            <div class="row gy-4">
+                <div class="col-12 col-md-3">
+                    <div
+                        class="d-flex align-items-center mb-3 justify-content-center justify-content-md-start text-center text-md-start">
+                        <a href="index.php">
+                            <img src="imagenes/logosinfondo.png" width="80" height="80" alt="Studio & Progetto Logo"
+                                class="me-2 me-lg-3 flex-shrink-0">
+                        </a>
+
+                        <span class="logo-text d-inline-block lh-1 fw-bold text-break">
+                            <!-- Versión para TABLET (md) más pequeña -->
+                            <span class="d-none d-md-inline d-lg-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+
+                            <!-- Versión para DESKTOP (lg+) tamaño normal -->
+                            <span class="d-none d-lg-inline">
+                                <span class="fs-4">Studio &</span><br>
+                                <span class="fs-3">Progetto</span>
+                            </span>
+
+                            <!-- (opcional) Versión para móvil xs/sm, si la necesitas -->
+                            <span class="d-inline d-md-none">
+                                <span class="fs-6">Studio &</span><br>
+                                <span class="fs-6">Progetto</span>
+                            </span>
+                        </span>
+                    </div>
+
+                    <p class="small text-center text-md-start">
+                        Studio & Progetto es tu tienda online donde encontrarás útiles escolares,
+                        universitarios, de
+                        oficina y más.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Enlaces Rápidos</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="index.php" class="text-light text-decoration-none">Inicio</a>
+                        </li>
+                        <li class="mb-2"><a href="productos.php" class="text-light text-decoration-none">Productos</a>
+                        </li>
+                        <li class="mb-2"><a href="nosotros.html" class="text-light text-decoration-none">Sobre
+                                Nosotros</a></li>
+                        <li class="mb-2"><a href="lista-deseo.html" class="text-light text-decoration-none">Lista de
+                                Deseos</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <h5 class="fw-semibold mb-3">Soporte</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="contacto.html" class="text-light text-decoration-none">Contacto</a>
+                        </li>
+                        <li class="mb-2"><a href="preguntasFrecuentes.html"
+                                class="text-light text-decoration-none">Preguntas frecuentes</a>
+                        </li>
+                        <li class="mb-2"><a href="politicasPrivacidad.html"
+                                class="text-light text-decoration-none">Política de privacidad</a>
+                        </li>
+                        <li class="mb-2"><a href="terminosCondiciones.html" class="text-light text-decoration-none">Términos y
+                                condiciones</a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-3 text-md-start text-center">
+                    <h5 class="fw-semibold mb-3">Síguenos</h5>
+                    <div class="social-icons d-flex justify-content-center  justify-content-md-start     ">
+                        <a href="https://www.facebook.com/profile.php?id=61576368759571" target="_blank"
+                            aria-label="Facebook" class="icon facebook">
+                            <i class="fab fa-facebook-f"></i>
+                            <span class="tooltip">Facebook</span>
+                        </a>
+                        <a href="https://www.instagram.com/studioprogettosac/?utm_source=ig_web_button_share_sheet"
+                            target="_blank" aria-label="Instagram" class="icon instagram">
+                            <i class="fab fa-instagram"></i>
+                            <span class="tooltip">Instagram</span>
+                        </a>
+                        <a href="https://www.tiktok.com/@tu_usuario" target="_blank" aria-label="TikTok"
+                            class="icon tiktok">
+                            <i class="fab fa-tiktok"></i>
+                            <span class="tooltip">TikTok</span>
+                        </a>
+                    </div>
+
+                    <p class="text-center text-md-start mt-4 ">
+                        <i class="fas fa-envelope me-2"></i>studioprogettosac@gmail.com<br>
+                        <i class="fas fa-phone me-2"></i>+51 939 275 406
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="border-top border-secondary text-center text-secondary small mt-4 pt-3">
+                <div class="row">
+                    <div class="col-12">
+                        © 2025 Studio & Progetto. <i class="fas fa-heart text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+ 
+    <!-- Menú lateral con collapse -->
+    <div class="collapse sidebar-menu" id="sidebarMenu">
+        <!-- Header con logo -->
+        <div class="sidebar-header">
+            <button class="close-btn" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                title="Cerrar menú">&times;</button>
+            <div class="d-flex align-items-center justify-content-center">
+                <img src="imagenes/logosinfondo.png" alt="Logo" class="me-3" style="height: 50px;">
+                <div class="logo-text">Studio & Progetto</div>
+            </div>
+        </div>
+
+        <!-- Lista de categorías -->
+        <ul class="sidebar-categories">
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('arte&manualidades')">
+                    <i class="fas fa-paint-brush me-3"></i>ARTE & MANUALIDADES
+                </a>
+                <div class="sidebar-submenu" id="arte&manualidades">
+                    <a href="productos.php?cat[]=6">Acuarela x12 colores</a>
+                    <a href="productos.php?cat[]=6">Bajalenguas</a>
+                    <a href="productos.php?cat[]=6">Bolsa de Escarcha</a>
+                    <a href="productos.php?cat[]=6">Chenille</a>
+                    <a href="productos.php?cat[]=6">Corrospum</a>
+                    <a href="productos.php?cat[]=6">Ganchos naturales</a>
+                    <a href="productos.php?cat[]=6">Goma Eva</a>
+                    <a href="productos.php?cat[]=6">Ojos Movibles</a>
+                      <a href="productos.php?cat[]=6">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('cartones&bases')">
+                    <i class="fas fa-layer-group me-3"></i>CARTONES & BASES
+                </a>
+                <div class="sidebar-submenu" id="cartones&bases">
+                    <a href="productos.php?cat[]=2">Base de Corte</a>
+                    <a href="productos.php?cat[]=2">Cartones Corrugados</a>
+                    <a href="productos.php?cat[]=2">Cartones Maquetas</a>
+                    <a href="productos.php?cat[]=2">Esferas de Tecnopor</a>
+                    <a href="productos.php?cat[]=2">Liner</a>
+                    <a href="productos.php?cat[]=2">Plancha de corcho</a>
+                    <a href="productos.php?cat[]=2">Texturas adhesivas</a>
+                      <a href="productos.php?cat[]=2">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('coleccionacademica')">
+                    <i class="fas fa-graduation-cap me-3"></i>COLECCIÓN ACADÉMICA
+                </a>
+                <div class="sidebar-submenu" id="coleccionacademica">
+                    <a href="productos.php?cat[]=9">Bitácora Canson</a>
+                    <a href="productos.php?cat[]=9">Block Canson</a>
+                    <a href="productos.php?cat[]=9">Folder Escolar</a>
+                    <a href="productos.php?cat[]=9">Tablero Acrílico</a>
+                    <a href="productos.php?cat[]=9">Tablero de Madera</a>
+                    <a href="productos.php?cat[]=9">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('dibujotecnico')">
+                    <i class="fas fa-pencil-ruler me-3"></i>MATERIALES DE DIBUJO TÉCNICO
+                </a>
+                <div class="sidebar-submenu" id="dibujotecnico">
+                    <a href="productos.php?cat[]=3">Borradores</a>
+                    <a href="productos.php?cat[]=3">Compáces con alargadera</a>
+                    <a href="productos.php?cat[]=3">Cutters</a>
+                    <a href="productos.php?cat[]=3">Lápices de Colores</a>
+                    <a href="productos.php?cat[]=3">Lápices de Dibujo (2B, 4B, 6B)</a>
+                    <a href="productos.php?cat[]=3">Papeles milimetrados</a>
+                    <a href="productos.php?cat[]=3">Portaminas 0.5 / 0.7 mm</a>
+                    <a href="productos.php?cat[]=3">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('escolares&oficina')">
+                    <i class="fas fa-briefcase me-3"></i>ESCOLARES & OFICINA
+                </a>
+                <div class="sidebar-submenu" id="escolares&oficina">
+                    <a href="productos.php?cat[]=7">Alfileres</a>
+                    <a href="productos.php?cat[]=7">Blinder</a>
+                    <a href="productos.php?cat[]=7">Caja de tizas de colores</a>
+                    <a href="productos.php?cat[]=7">Chinches de colores</a>
+                    <a href="productos.php?cat[]=7">Clips Metálicos</a>
+                    <a href="productos.php?cat[]=7">Fasteners</a>
+                    <a href="productos.php?cat[]=7">Grapas Metálicas</a>
+                     <a href="productos.php?cat[]=7">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                 <a href="#" onclick="toggleSubmenu('limpieza&emergencia')">
+                    <i class="fas fa-broom me-3"></i>LIMPIEZA & BÁSICOS DE EMERGENCIA
+                </a>
+                <div class="sidebar-submenu" id="limpieza&emergencia">
+                    <a href="productos.php?cat[]=8">Bicarbonato de Sodio</a>
+                    <a href="productos.php?cat[]=8">Encendedores con diseño</a>
+                    <a href="productos.php?cat[]=8">Hisopos</a>
+                    <a href="productos.php?cat[]=8">Navaja de Afeitar</a>
+                    <a href="productos.php?cat[]=8">Papel Higiénico</a>
+                    <a href="productos.php?cat[]=8">Pilas</a>
+                    <a href="productos.php?cat[]=8">Velas</a>
+                     <a href="productos.php?cat[]=8">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('maquetas&arquitectura')">
+                    <i class="fas fa-city me-3"></i>MAQUETAS & ARQUITECTURA
+                </a>
+                <div class="sidebar-submenu" id="maquetas&arquitectura">
+                    <a href="productos.php?cat[]=1">Acerrín</a>
+                    <a href="productos.php?cat[]=1">Árboles de 6cm</a>
+                    <a href="productos.php?cat[]=1">Escalas de Colores</a>
+                    <a href="productos.php?cat[]=1">Flores Secas</a>
+                    <a href="productos.php?cat[]=1">Inmuebles en miniatura</a>
+                    <a href="productos.php?cat[]=1">Palmeras</a>
+                    <a href="productos.php?cat[]=1">Pasto de colores</a>
+                      <a href="productos.php?cat[]=1">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('maderas')">
+                    <i class="fas fa-tree me-3"></i>MADERAS
+                </a>
+                <div class="sidebar-submenu" id="maderas">
+                    <a href="productos.php?cat[]=5">Madera Balsa</a>
+                    <a href="productos.php?cat[]=5">Madera Caoba</a>
+                    <a href="productos.php?cat[]=5">Madera Caoba Laminada</a>
+                    <a href="productos.php?cat[]=5">Varilla Cuadrada</a>
+                    <a href="productos.php?cat[]=5">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="#" onclick="toggleSubmenu('papeleria')">
+                    <i class="fas fa-file-alt me-3"></i>PAPELERÍA
+                </a>
+                <div class="sidebar-submenu" id="papeleria">
+                    <a href="productos.php?cat[]=4">Block de dibujo A4 / A3</a>
+                    <a href="productos.php?cat[]=4">Cartulinas de colores</a>
+                    <a href="productos.php?cat[]=4">Cartulina Escolar</a>
+                    <a href="productos.php?cat[]=4">Papel de Regalo</a>
+                    <a href="productos.php?cat[]=4">Papeles Bond</a>
+                    <a href="productos.php?cat[]=4">Papeles Carta</a>
+                    <a href="productos.php?cat[]=4">Ver Todos</a>
+                </div>
+            </li>
+
+            <li>
+                <a href="productos.php">
+                    <i class="fas fa-box-open me-3"></i>TODOS LOS PRODUCTOS
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a id="whatsapp-btn" href="https://wa.me/51939275406" target="_blank" aria-label="Chatea con nosotros en WhatsApp"
+        class="btn btn-success rounded-circle d-flex align-items-center justify-content-center position-fixed"
+        style="width: 60px; height: 60px; bottom: 20px; right: 20px; z-index: 1035;">
+        <i class="fab fa-whatsapp fa-2x"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        jQuery(window).on("load", function () {
+            setTimeout(function () {
+                jQuery("#preloader").fadeOut(700);
+                jQuery("#overlayer").fadeOut(700);
+            }, 1500);
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            jQuery("#preloader, #overlayer").show();
+        });
+
+        // El resto de tu JavaScript permanece igual
+        const fileInput = document.getElementById('file');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+
+        fileInput.addEventListener('change', function () {
+            if (fileInput.files.length > 0) {
+                removeFileBtn.style.display = 'inline-block';
+            } else {
+                removeFileBtn.style.display = 'none';
+            }
+        });
+
+        removeFileBtn.addEventListener('click', function () {
+            fileInput.value = "";
+            removeFileBtn.style.display = 'none';
+            hideError('file-error');
+        });
+
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // Limpiar mensajes anteriores
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const message = document.getElementById('message').value.trim();
+            const file = fileInput.files[0];
+
+            let isValid = true;
+
+            // Validar nombre
+            if (name.length < 2) {
+                showError('name-error', 'El nombre debe tener al menos 2 caracteres');
+                isValid = false;
+            } else hideError('name-error');
+
+            // Validar email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('email-error', 'Por favor ingresa un email válido');
+                isValid = false;
+            } else {
+                hideError('email-error');
+            }
+
+            // Validar teléfono
+            const phoneRegex = /^[+]?[\d\s\-\(\)]{8,}$/;
+            if (!phoneRegex.test(phone)) {
+                showError('phone-error', 'Por favor ingresa un teléfono válido');
+                isValid = false;
+            } else hideError('phone-error');
+
+            // Validar mensaje
+            if (message.length < 10) {
+                showError('message-error', 'El mensaje debe tener al menos 10 caracteres');
+                isValid = false;
+            } else hideError('message-error');
+
+            // Validar archivo (opcional)
+            if (file) {
+                const maxSize = 25 * 1024 * 1024; // 25 MB
+                if (file.size > maxSize) {
+                    const extraMB = ((file.size - maxSize) / (1024 * 1024)).toFixed(2);
+                    showError('file-error', `El archivo supera el límite de 25 MB por ${extraMB} MB.`);
+                    isValid = false;
+                } else {
+                    hideError('file-error');
+                }
+            } else {
+                hideError('file-error'); // si no hay archivo, no pasa nada
+            }
+
+            if (!isValid) return;
+
+            // Deshabilitar botón mientras se envía
+            const submitBtn = document.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="btn-text">Enviando...</span><span class="btn-icon"><i class="fas fa-spinner fa-spin"></i></span>';
+            submitBtn.disabled = true;
+
+            // Enviar formulario usando Formspree
+            const formData = new FormData(this);
+
+            fetch('https://formspree.io/f/mnnvvdnz', {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('successMessage').style.display = 'block';
+                        document.getElementById('contactForm').reset();
+                        removeFileBtn.style.display = 'none';
+                    } else {
+                        return response.json().then(data => {
+                            if (Object.hasOwnProperty.call(data, 'errors')) {
+                                document.getElementById('errorMessage').textContent =
+                                    data.errors.map(error => error.message).join(', ');
+                            } else {
+                                document.getElementById('errorMessage').textContent =
+                                    'Hubo un problema al enviar el formulario.';
+                            }
+                            document.getElementById('errorMessage').style.display = 'block';
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('errorMessage').style.display = 'block';
+                })
+                .finally(() => {
+                    // Restaurar botón
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                });
+        });
+
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.classList.remove('show');
+        }
+
+        // Configurar WhatsApp con mensaje dinámico
+        document.addEventListener("DOMContentLoaded", function () {
+            const hora = new Date().getHours();
+            let saludo;
+            if (hora >= 6 && hora < 12) {
+                saludo = "¡Buenos días";
+            } else if (hora >= 12 && hora < 19) {
+                saludo = "¡Buenas tardes";
+            } else {
+                saludo = "¡Buenas noches";
+            }
+
+            const texto =
+                `${saludo}, Studio & Progetto!\n\n` +
+                "Quisiera más información sobre sus productos y servicios.\n\n" +
+                "Me interesa conocer:\n" +
+                "1) Catálogo completo\n" +
+                "2) Precios y disponibilidad\n" +
+                "3) Servicios (impresión, escaneo, anillado, etc.)\n" +
+                "4) Promociones activas\n" +
+                "5) Dirección y horario de atención\n\n" +
+                "Gracias, quedo atent@ a su respuesta.";
+
+            const mensaje = encodeURIComponent(texto);
+            document.getElementById("whatsapp-btn").href =
+                `https://wa.me/51939275406?text=${mensaje}`;
+
+
+        });
+
+        /* BUSCADOR GLOBAL GAA */
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Configurar todos los formularios de búsqueda del navbar
+            const setupSearchForm = (form) => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const searchInput = this.querySelector('input[type="search"]');
+                    const searchTerm = searchInput ? searchInput.value.trim() : '';
+
+                    if (searchTerm) {
+                        // Redirigir a productos.php con el término de búsqueda
+                        window.location.href = `productos.php?search=${encodeURIComponent(searchTerm)}`;
+                    }
+                });
+            };
+
+            // Configurar todos los formularios de búsqueda
+            const searchForms = document.querySelectorAll('nav form');
+            searchForms.forEach(setupSearchForm);
+
+            // También configurar la tecla Enter en los inputs de búsqueda
+            const searchInputs = document.querySelectorAll('nav input[type="search"]');
+            searchInputs.forEach(input => {
+                input.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const form = this.closest('form');
+                        if (form) {
+                            const searchTerm = this.value.trim();
+                            if (searchTerm) {
+                                window.location.href = `productos.php?search=${encodeURIComponent(searchTerm)}`;
+                            }
+                        }
+                    }
+                });
+            });
+
+            // Procesar parámetro de búsqueda si estamos en productos.php
+            if (window.location.pathname.includes('productos.php')) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchParam = urlParams.get('search');
+
+                if (searchParam) {
+                    // Esperar a que la página cargue completamente
+                    setTimeout(() => {
+                        const searchInput = document.getElementById('productSearch');
+                        if (searchInput) {
+                            searchInput.value = searchParam;
+                            // Disparar el evento de búsqueda
+                            const inputEvent = new Event('input', { bubbles: true });
+                            searchInput.dispatchEvent(inputEvent);
+                        }
+                    }, 100);
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -129,6 +129,9 @@
 .report-stock-alerts-list small { display: block; margin-top: .15rem; color: var(--muted); font-size: .7rem; }
 .report-stock-alerts-state { flex: none; padding: .35rem .55rem; border-radius: 99px; background: #e9942b1a; color: #9a5c09; font-size: .68rem; font-weight: 750; }
 .report-stock-alerts-state.is-empty { background: #de51641a; color: #b52e42; }
+.report-cash-state { display: inline-flex; align-items: center; flex: none; padding: .45rem .7rem; border-radius: 99px; font-size: .72rem; font-weight: 750; white-space: nowrap; }
+.report-cash-state.is-open { background: #1395741a; color: #11795f; }
+.report-cash-state.is-closed { background: #66758a1a; color: var(--muted); }
 
 .report-detail { display: grid; gap: 1rem; }
 .report-detail .module-header,
@@ -173,6 +176,7 @@
 .report-detail .report-table { max-height: 70vh; overflow: auto; padding: 0; border-radius: 14px; box-shadow: none; }
 .report-detail .report-table table { min-width: 620px; }
 .report-detail .report-table--sales table { min-width: 860px; }
+.report-detail .report-table--cash table { min-width: 1200px; }
 .report-detail .report-table thead th { position: sticky; top: 0; z-index: 1; background: var(--raised, #edf2f7); color: var(--muted); }
 .report-detail .report-table td { font-variant-numeric: tabular-nums; }
 .report-detail .report-table td:first-child small { display: block; margin-top: .15rem; color: var(--muted); }
@@ -184,6 +188,7 @@
 body.admin-app #content .report-detail .report-table { overflow: auto; padding: 0; }
 body.admin-app #content .report-detail .report-table table { min-width: 620px; table-layout: auto; }
 body.admin-app #content .report-detail .report-table--sales table { min-width: 860px; }
+body.admin-app #content .report-detail .report-table--cash table { min-width: 1200px; }
 
 @media (max-width: 1150px) {
     .report-center .rc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
